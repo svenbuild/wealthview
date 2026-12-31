@@ -4,6 +4,8 @@ What is new for people who use WealthView. A part "Security" means: update soon.
 
 ## Unreleased
 
+## 1.2.0 (2026-12-31)
+
 - Your own logos: tap the logo on the page of a coin, fund or account, or on a source, and pick a picture. "Reset" brings the earlier one back.
 
 ## 1.1.0 (2026-12-31)
