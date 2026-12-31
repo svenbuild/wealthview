@@ -1,0 +1,94 @@
+{
+ "symbols": [
+  {
+   "symbol": "ETHBTC",
+   "status": "TRADING",
+   "baseAsset": "ETH",
+   "quoteAsset": "BTC"
+  },
+  {
+   "symbol": "BTCUSDT",
+   "status": "TRADING",
+   "baseAsset": "BTC",
+   "quoteAsset": "USDT"
+  },
+  {
+   "symbol": "ETHUSDT",
+   "status": "TRADING",
+   "baseAsset": "ETH",
+   "quoteAsset": "USDT"
+  },
+  {
+   "symbol": "USDCUSDT",
+   "status": "TRADING",
+   "baseAsset": "USDC",
+   "quoteAsset": "USDT"
+  },
+  {
+   "symbol": "XMRUSDT",
+   "status": "BREAK",
+   "baseAsset": "XMR",
+   "quoteAsset": "USDT"
+  },
+  {
+   "symbol": "DAIUSDT",
+   "status": "BREAK",
+   "baseAsset": "DAI",
+   "quoteAsset": "USDT"
+  },
+  {
+   "symbol": "WOOBTC",
+   "status": "BREAK",
+   "baseAsset": "WOO",
+   "quoteAsset": "BTC"
+  },
+  {
+   "symbol": "WOOUSDT",
+   "status": "TRADING",
+   "baseAsset": "WOO",
+   "quoteAsset": "USDT"
+  },
+  {
+   "symbol": "SUIUSDT",
+   "status": "TRADING",
+   "baseAsset": "SUI",
+   "quoteAsset": "USDT"
+  },
+  {
+   "symbol": "SUIBTC",
+   "status": "TRADING",
+   "baseAsset": "SUI",
+   "quoteAsset": "BTC"
+  },
+  {
+   "symbol": "PEPEUSDT",
+   "status": "TRADING",
+   "baseAsset": "PEPE",
+   "quoteAsset": "USDT"
+  },
+  {
+   "symbol": "TAOBTC",
+   "status": "BREAK",
+   "baseAsset": "TAO",
+   "quoteAsset": "BTC"
+  },
+  {
+   "symbol": "TAOUSDT",
+   "status": "TRADING",
+   "baseAsset": "TAO",
+   "quoteAsset": "USDT"
+  },
+  {
+   "symbol": "BABYUSDT",
+   "status": "TRADING",
+   "baseAsset": "BABY",
+   "quoteAsset": "USDT"
+  },
+  {
+   "symbol": "BABYEUR",
+   "status": "BREAK",
+   "baseAsset": "BABY",
+   "quoteAsset": "EUR"
+  }
+ ]
+}

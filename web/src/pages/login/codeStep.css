@@ -1,0 +1,19 @@
+/* Code step of the login (two-factor login). Builds on login.css. */
+.login-code {
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+}
+.login-code::placeholder {
+  color: var(--line);
+}
+.login-hint {
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-xs);
+  color: var(--muted);
+}
+.login-links {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}

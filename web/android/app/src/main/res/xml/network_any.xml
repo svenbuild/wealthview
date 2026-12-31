@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An app for any server (its address is chosen on the first start): also with a certificate authority of one's own that the
+     user installed on the phone, and without https in the home network, which the app allows only there and after a warning
+     (server/ServerCheck.kt). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

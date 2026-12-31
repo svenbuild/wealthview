@@ -1,0 +1,167 @@
+/* Settings page: groups of rows (label left, control right), the price source of a coin and its inline form.
+   Scoped to .manage. */
+
+/* Two columns of groups, one after the other where they have no room. */
+.manage .settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  column-gap: var(--column-gap);
+}
+/* The longer one; what is left over stands under the first. */
+.manage .settings > div:nth-child(2) {
+  grid-row: span 2;
+}
+@media (max-width: 1100px) {
+  .manage .settings {
+    display: block;
+    max-width: 760px;
+  }
+}
+.manage .settings-group h2 {
+  margin-bottom: var(--space-1);
+  font-size: var(--font-xl);
+}
+.manage .settings-group > .note {
+  margin: var(--space-2) 0;
+}
+.manage .settings-group .list {
+  margin: 0;
+}
+.manage .settings-group .list > li + li,
+.manage .setting-row + .setting-row {
+  border-top: 1px solid var(--line);
+}
+.manage .setting-row,
+.manage .asset-setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  min-height: 60px;
+  padding: var(--space-3) 0;
+}
+.manage .setting-row.with-icon,
+.manage .asset-setting {
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+}
+.manage .setting-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.manage .setting-label {
+  font-size: var(--font-lg);
+  font-weight: 600;
+}
+.manage .setting-sub {
+  font-size: var(--font-sm);
+  color: var(--muted);
+}
+.manage .setting-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+.manage .setting-control .currency-toggle > span {
+  display: none;
+}
+.manage .settings .facts {
+  margin-top: var(--space-2);
+}
+
+/* Price source of one coin: "Unpriced" or "No price yet" when it has none, and a button; while editing a small form. */
+.manage .price-source {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  min-width: 0;
+  text-align: right;
+}
+.manage .price-form {
+  display: grid;
+  grid-template-columns: minmax(120px, 220px) auto auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+.manage .price-form .field-error {
+  grid-column: 1 / -1;
+}
+.manage .price-form input[aria-invalid='true'] {
+  border-color: var(--negative);
+}
+
+@media (max-width: 900px) {
+  /* The form for a coin's price needs the width: it goes under the name. */
+  .manage .asset-setting:has(.price-form) {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+  .manage .asset-setting:has(.price-form) > :last-child {
+    grid-column: 2;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .manage .price-form {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .manage .price-form input {
+    grid-column: 1 / -1;
+  }
+  /* A row whose control is a wide button (two-factor): the button goes under the text. */
+  .manage .setting-row.stacked {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .manage .setting-row.stacked .setting-control {
+    justify-content: flex-start;
+  }
+}
+.manage .settings-subhead {
+  margin: var(--space-4) 0 0;
+  color: var(--muted);
+  font-size: var(--font-sm);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* What a newer version brings, and the command that gets it. */
+.manage .update-news {
+  padding-bottom: var(--space-3);
+}
+.manage .update-news ul {
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-5);
+  font-size: var(--font-sm);
+  line-height: 1.5;
+}
+.manage .copy-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-2);
+}
+.manage .copy-line code {
+  overflow-wrap: anywhere;
+  font-size: var(--font-sm);
+}
+
+/* The address for the phone: the code and the text beside it. */
+.manage .phone-address {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.manage .phone-address .qr-code {
+  flex: none;
+  width: 132px;
+  height: 132px;
+}
+.manage .phone-address .mono {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

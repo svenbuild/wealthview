@@ -1,0 +1,13 @@
+node_modules/
+dist/
+data/
+artifacts/
+*.log
+.env
+.env.*
+/docker/secrets/
+*.jks
+*.keystore
+*.db
+*.db-wal
+*.db-shm

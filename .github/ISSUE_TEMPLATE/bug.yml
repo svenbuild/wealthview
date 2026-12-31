@@ -1,0 +1,27 @@
+name: Something is broken
+description: A wrong number, an error, a page that does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never post real amounts, account numbers, addresses, keys or files of your bank.** Replace them with invented ones, and turn on "Hide amounts" before a screenshot.
+  - type: textarea
+    id: what
+    attributes: { label: "What happened, and what did you expect?" }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: "How can somebody else see it?", description: Best with the demo or invented data. }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Version, description: Settings, About }
+    validations: { required: true }
+  - type: dropdown
+    id: where
+    attributes: { label: "Where?", options: [Browser on a computer, Browser on a phone, Android app, Installing or updating, A source or its files] }
+    validations: { required: true }
+  - type: textarea
+    id: log
+    attributes: { label: Log, description: "docker compose logs --tail 50 wealthview. It holds no keys, but look through it before you post it.", render: text }

@@ -1,0 +1,13 @@
+{
+  "error": [],
+  "result": {
+    "ZCHF": { "balance": "397.7000", "hold_trade": "0.0000" },
+    "XXBT": { "balance": "0.0064800000", "hold_trade": "0.0000000000" },
+    "XETH": { "balance": "0.0100000000", "hold_trade": "0.0000000000" },
+    "ETH.S": { "balance": "0.0201000000", "hold_trade": "0.0000000000" },
+    "ETH2.S": { "balance": 0.5, "hold_trade": 0 },
+    "USDT.F": { "balance": "12.50000000", "hold_trade": "0.00000000" },
+    "KFEE": { "balance": "950.00", "hold_trade": "0.00" },
+    "ZUSD": { "balance": "26.8000", "hold_trade": "5.0000", "credit": "100.0000", "credit_used": "0.0000" }
+  }
+}

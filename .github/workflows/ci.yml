@@ -1,0 +1,104 @@
+name: CI
+
+# Runs for every pull request, also from strangers: read rights only and no secret, so nothing in a pull request can reach one.
+# Never use `pull_request_target` here. Actions are pinned to a commit; Dependabot proposes newer ones.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # New weaknesses in packages turn up without a change here.
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Types, lint, tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test -- --maxWorkers=100%
+      - run: npx playwright install --only-shell chromium
+      - name: Build, and open every page with demo data
+        run: npm run screenshots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: screenshots
+          path: artifacts/screenshots
+          if-no-files-found: ignore
+          retention-days: 7
+
+  packages:
+    name: Packages, licenses, secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - *node
+      - run: npm ci --ignore-scripts
+      - name: Known weaknesses in what is part of the running app
+        run: npm audit --json | node scripts/third-party.mjs --audit
+      - run: npm run third-party -- --check
+      - name: No secret in any commit
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
+
+  docker:
+    name: Docker (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - *checkout
+      - name: Build, start, back up, restore
+        run: sh docker/smoke.sh
+
+  android:
+    name: Android app
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - *checkout
+      - *node
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci --ignore-scripts
+      - name: Tests and debug APK
+        run: npm run android:build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-debug-apk
+          path: web/android/app/build/outputs/apk/debug/*.apk
+          retention-days: 7

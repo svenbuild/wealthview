@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The texts are examples, shown only in the list of widgets (previewLayout). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    tools:ignore="HardcodedText">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="24dp"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/WidgetText"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="@string/widget_label" />
+
+            <TextView
+                android:id="@+id/age"
+                style="@style/WidgetText"
+                android:text="14:32" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/worth"
+            style="@style/WidgetText"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:autoSizeMaxTextSize="28sp"
+            android:autoSizeMinTextSize="14sp"
+            android:autoSizeTextType="uniform"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center_vertical"
+            android:text="25'000.00 CHF"
+            android:textColor="@color/app_text" />
+
+        <TextView
+            android:id="@+id/today"
+            style="@style/WidgetText"
+            android:text="Today  +120.00  +0.48%"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/month"
+            style="@style/WidgetText"
+            android:layout_marginTop="2dp"
+            android:text="1M  +880.00  +3.65%"
+            android:textSize="13sp" />
+
+        <ImageView
+            android:id="@+id/line"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_weight="1"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY"
+            android:src="@drawable/widget_example_line" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/refresh"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:contentDescription="@string/widget_refresh">
+
+        <ImageView
+            android:id="@+id/arrow"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="11dp"
+            android:layout_marginEnd="16dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_refresh" />
+
+        <ProgressBar
+            android:id="@+id/busy"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="11dp"
+            android:layout_marginEnd="16dp"
+            android:indeterminateTint="@color/app_accent"
+            android:visibility="gone" />
+    </FrameLayout>
+</FrameLayout>

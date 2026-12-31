@@ -1,0 +1,767 @@
+/* Controls and feedback of every screen (login and update screens included): buttons, fields, select, check box,
+   switch, radio, notes, toasts, status dots, facts, the shared sheet (components/layout/Sheet.tsx). Loaded after
+   base.css. Values only from styles/tokens.css. Tap targets are at least 44px on phones. */
+
+/* ---- Buttons: secondary (default), primary, quiet, danger; small; round icon button ---- */
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--font-md);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast),
+    opacity var(--motion-fast);
+  touch-action: manipulation;
+}
+/* Under a finger: everything that can be tapped answers at once. */
+button:active:not(:disabled),
+a:active {
+  opacity: 0.6;
+}
+@media (hover: hover) {
+  button:hover,
+  .button:hover {
+    background: var(--surface-3);
+    text-decoration: none;
+  }
+}
+button.primary,
+.button.primary {
+  background: var(--accent);
+  color: var(--bg);
+}
+@media (hover: hover) {
+  button.primary:hover:not(:disabled),
+  .button.primary:hover {
+    background: var(--accent);
+    opacity: 0.88;
+  }
+}
+button.quiet,
+.button.quiet {
+  min-height: 0;
+  padding: var(--space-1) 0;
+  background: none;
+  color: var(--accent);
+}
+@media (hover: hover) {
+  button.quiet:hover,
+  .button.quiet:hover {
+    background: none;
+    text-decoration: underline;
+  }
+}
+button.danger {
+  background: var(--negative-soft);
+  color: var(--negative);
+}
+@media (hover: hover) {
+  button.danger:hover:not(:disabled) {
+    background: var(--negative-soft);
+    opacity: 0.85;
+  }
+}
+button.danger.primary {
+  background: var(--negative);
+  color: var(--bg);
+}
+button.small,
+.button.small {
+  min-height: var(--control-small);
+  padding: 0 var(--space-3);
+  font-size: var(--font-sm);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (hover: hover) {
+  button:disabled:hover {
+    background: var(--surface-2);
+  }
+}
+@media (hover: hover) {
+  button.primary:disabled:hover {
+    background: var(--accent);
+  }
+}
+.round-button {
+  width: var(--control-height);
+  min-width: var(--control-height);
+  padding: 0;
+  color: var(--text-2);
+}
+@media (hover: hover) {
+  .round-button:hover {
+    color: var(--text);
+  }
+}
+.icon-button {
+  padding-left: var(--space-3);
+}
+.icon-button:not(.primary) .icon {
+  color: var(--text-2);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ---- Fields ---- */
+
+/* :where() adds no weight, so focus, error and the login field's own rules win over the base rule. */
+input:where(:not([type='checkbox'], [type='radio'])),
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-medium);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--font-md);
+  color-scheme: dark;
+  transition: border-color var(--motion-fast);
+}
+textarea {
+  min-height: 96px;
+  padding: var(--space-2) var(--space-3);
+  resize: vertical;
+  font-family: var(--font-mono);
+  font-size: var(--font-xs);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+@media (hover: hover) {
+  input:hover:where(:not(:disabled)),
+  select:hover:where(:not(:disabled)),
+  textarea:hover:where(:not(:disabled)) {
+    border-color: var(--line-strong);
+  }
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+input:disabled,
+select:disabled,
+textarea:disabled {
+  opacity: 0.55;
+}
+input[type='date'] {
+  padding-right: var(--space-2);
+}
+input[type='date']::-webkit-calendar-picker-indicator {
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+/* Select: drawn closed like a field with a chevron (components/layout/Select.tsx). Open it is drawn here too, where the
+   browser can (Chrome and Android's web view from version 135 on); elsewhere the system's own list opens. */
+.select {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.select select {
+  appearance: none;
+  padding-right: 36px;
+  cursor: pointer;
+}
+.select .icon {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  margin-top: -8px;
+  color: var(--muted);
+  transform: rotate(90deg);
+  pointer-events: none;
+}
+.select.inline {
+  display: inline-block;
+  width: auto;
+}
+.select.inline select {
+  width: auto;
+}
+
+@supports (appearance: base-select) {
+  .select select,
+  .select select::picker(select) {
+    appearance: base-select;
+  }
+  .select select {
+    align-items: center;
+  }
+  .select select::picker-icon {
+    display: none;
+  }
+  .select select::picker(select) {
+    min-width: anchor-size(width);
+    max-width: calc(100vw - 2 * var(--space-4));
+    max-height: min(340px, 60vh);
+    margin: var(--space-1) 0;
+    padding: var(--space-1);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-medium);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: var(--font-md);
+    font-weight: 400;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      opacity var(--motion-fast),
+      transform var(--motion-fast),
+      overlay var(--motion-fast) allow-discrete,
+      display var(--motion-fast) allow-discrete;
+  }
+  .select select:open::picker(select) {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    .select select:open::picker(select) {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  .select option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-small);
+    outline: none;
+  }
+  @media (hover: hover) {
+    .select option:hover {
+      background: var(--surface-3);
+    }
+  }
+  .select option:focus-visible {
+    background: var(--surface-3);
+  }
+  .select option:checked {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .select option:disabled {
+    color: var(--muted);
+  }
+  .select option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
+}
+@media (pointer: coarse) {
+  .select option {
+    min-height: 48px;
+  }
+}
+
+/* Check box, switch and radio: drawn from tokens instead of the system look. */
+input[type='checkbox'],
+input[type='radio'] {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface-2);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
+}
+input[type='checkbox']:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+input[type='checkbox']:checked::after {
+  content: '';
+  position: absolute;
+  left: 5.5px;
+  top: 2px;
+  width: 5px;
+  height: 10px;
+  border: solid var(--bg);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+input[type='radio'] {
+  border-radius: var(--radius-full);
+}
+input[type='radio']:checked {
+  border: 6px solid var(--accent);
+  background: var(--bg);
+}
+/* Switch (an on/off setting): the same check box, drawn as a track with a knob. */
+input[type='checkbox'].switch {
+  width: 42px;
+  height: 26px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--surface-3);
+}
+/* A finger's size of room around it. */
+input[type='checkbox'].switch::before {
+  content: '';
+  position: absolute;
+  inset: -9px -1px;
+}
+input[type='checkbox'].switch::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--text-2);
+  transform: none;
+  transition: transform var(--motion-fast);
+}
+input[type='checkbox'].switch:checked {
+  background: var(--accent);
+}
+input[type='checkbox'].switch:checked::after {
+  background: var(--bg);
+  transform: translateX(16px);
+}
+input:disabled {
+  cursor: default;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  cursor: pointer;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  align-content: start;
+}
+.field > label,
+.field-label,
+fieldset.field > legend {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.field-help {
+  font-size: var(--font-xs);
+  color: var(--muted);
+}
+.field-error {
+  font-size: var(--font-xs);
+  color: var(--negative);
+}
+.field-invalid input,
+.field-invalid select,
+.field-invalid textarea {
+  border-color: var(--negative);
+}
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* ---- Feedback: notes, toasts, status dots, tags ---- */
+
+.note {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-sm);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.note-ok,
+.note-problem {
+  padding: 2px 0 2px var(--space-3);
+}
+.note-ok {
+  --edge-color: var(--positive);
+}
+.note-problem {
+  --edge-color: var(--negative);
+  color: var(--negative);
+}
+/* A short confirmation after an action, at the bottom of the screen (above the tab bar on phones). */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--toast-bottom);
+  z-index: 50;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-full);
+  background: var(--surface-3);
+  color: var(--text);
+  font-size: var(--font-md);
+  font-weight: 600;
+  transform: translateX(-50%);
+  animation: toast-in var(--motion-slow) var(--ease);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+/* Status: a colored dot before plain text (the color is in the dot only). */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.status::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--status-color, var(--muted));
+}
+.status-ok {
+  --status-color: var(--positive);
+}
+.status-problem {
+  --status-color: var(--negative);
+}
+.status-busy {
+  --status-color: var(--accent);
+}
+.status-busy::before {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.status-off {
+  color: var(--text-2);
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+/* Small pill next to a value: stale price, incomplete history, hidden, edited (components/Marker.tsx). */
+.marker {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  line-height: 17px;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+.marker-warning {
+  color: var(--warning);
+}
+.marker-muted {
+  color: var(--muted);
+}
+.sub {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--font-xs);
+  color: var(--muted);
+}
+.sub-warning {
+  color: var(--warning);
+}
+.lead {
+  margin: 0 0 var(--space-4);
+  max-width: 720px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--font-xs);
+  overflow-wrap: anywhere;
+}
+
+/* Label / value rows (facts of an entry, backup, versions). */
+.facts {
+  display: grid;
+  grid-template-columns: minmax(96px, max-content) minmax(0, 1fr);
+  margin: 0;
+  font-size: var(--font-md);
+}
+.facts dt,
+.facts dd {
+  min-width: 0;
+  margin: 0;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.facts > :nth-last-child(-n + 2),
+.facts .facts-row:last-child > * {
+  border-bottom: 0;
+}
+.facts dt {
+  padding-right: var(--space-4);
+  color: var(--muted);
+}
+.facts dd {
+  overflow-wrap: anywhere;
+}
+.facts-row {
+  display: contents;
+}
+/* A name that is changed in place: a field only once it is touched. */
+.sheet .account-label {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  margin-left: calc(-1 * var(--space-2));
+  border-color: transparent;
+  background: transparent;
+  font-weight: 600;
+  color: var(--text);
+}
+.sheet .account-label:focus {
+  border-color: var(--line-strong);
+}
+@media (hover: hover) {
+  .sheet .account-label:hover {
+    border-color: var(--line-strong);
+  }
+}
+
+/* ---- Sheet: bottom sheet on phones, side panel or centred dialog on wide screens ---- */
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: flex-end;
+  background: var(--scrim);
+  animation: fade-in var(--motion-slow) ease-out;
+  transition: opacity var(--motion-fast);
+}
+/* It leaves the way it came (Sheet.tsx closes it at the end). */
+.sheet-backdrop.leaving {
+  background: none;
+  pointer-events: none;
+  transition: background-color var(--motion-slow);
+}
+.sheet-backdrop.leaving .sheet {
+  transform: translateX(100%);
+  transition: transform var(--motion-slow) ease-in;
+}
+.sheet-dialog.leaving .sheet {
+  opacity: 0;
+  transform: scale(0.98);
+  transition:
+    opacity var(--motion-slow),
+    transform var(--motion-slow);
+}
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 100%);
+  height: 100%;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  outline: none;
+  animation: slide-left 0.3s var(--ease);
+}
+.sheet-dialog {
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+.sheet-dialog .sheet {
+  width: min(440px, 100%);
+  height: auto;
+  max-height: 85vh;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  animation: pop var(--motion-slow) var(--ease);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5);
+}
+.sheet-head h2 {
+  min-width: 0;
+  font-size: var(--font-2xl);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-2) var(--space-5) var(--space-5);
+}
+.sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5) calc(var(--space-3) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+/* Parts of a sheet: a sentence-case heading over a group. */
+.sheet-part {
+  margin-top: var(--space-6);
+}
+.sheet-part > h3 {
+  margin-bottom: var(--space-3);
+  font-size: var(--font-lg);
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slide-left {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* ---- Phones ---- */
+
+@media (max-width: 900px) {
+  /* 16px stops phones from zooming into a focused field. */
+  input:where(:not([type='checkbox'], [type='radio'])),
+  select,
+  textarea {
+    font-size: var(--font-xl);
+  }
+  .sheet-backdrop,
+  .sheet-dialog {
+    align-items: flex-end;
+    justify-content: stretch;
+    padding: 0;
+  }
+  .sheet,
+  .sheet-dialog .sheet {
+    position: relative;
+    width: 100%;
+    height: auto;
+    max-height: calc(min(100%, 100dvh) - 48px);
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: var(--radius-large) var(--radius-large) 0 0;
+    animation: slide-up 0.32s var(--ease);
+  }
+  .sheet-backdrop.leaving .sheet {
+    opacity: 1;
+    transform: translateY(100%);
+    transition: transform var(--motion-slow) ease-in;
+  }
+  .sheet::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: var(--radius-full);
+    background: var(--surface-3);
+  }
+  .sheet-head {
+    padding: 20px var(--space-3) var(--space-2) var(--space-4);
+  }
+  .sheet-body {
+    padding: var(--space-2) var(--space-4) var(--space-4);
+  }
+  .sheet-actions {
+    padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+  }
+  .sheet-actions > * {
+    flex: 1 1 140px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* System colors can make a custom switch and its knob the same color. */
+@media (forced-colors: active) {
+  input[type='checkbox'],
+  input[type='radio'] {
+    appearance: auto;
+  }
+  [aria-pressed='true'],
+  [aria-current='page'] {
+    text-decoration: underline;
+  }
+}

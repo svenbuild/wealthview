@@ -1,0 +1,75 @@
+{
+ "error": [],
+ "result": {
+  "BABYUSD": {
+   "altname": "BABYUSD",
+   "wsname": "BABY/USD",
+   "base": "BABY",
+   "quote": "ZUSD",
+   "status": "online"
+  },
+  "SUIEUR": {
+   "altname": "SUIEUR",
+   "wsname": "SUI/EUR",
+   "base": "SUI",
+   "quote": "ZEUR",
+   "status": "online"
+  },
+  "SUIUSD": {
+   "altname": "SUIUSD",
+   "wsname": "SUI/USD",
+   "base": "SUI",
+   "quote": "ZUSD",
+   "status": "online"
+  },
+  "TAOUSD": {
+   "altname": "TAOUSD",
+   "wsname": "TAO/USD",
+   "base": "TAO",
+   "quote": "ZUSD",
+   "status": "online"
+  },
+  "USDTZUSD": {
+   "altname": "USDTUSD",
+   "wsname": "USDT/USD",
+   "base": "USDT",
+   "quote": "ZUSD",
+   "status": "online"
+  },
+  "WOOUSD": {
+   "altname": "WOOUSD",
+   "wsname": "WOO/USD",
+   "base": "WOO",
+   "quote": "ZUSD",
+   "status": "online"
+  },
+  "XBTCHF": {
+   "altname": "XBTCHF",
+   "wsname": "XBT/CHF",
+   "base": "XXBT",
+   "quote": "CHF",
+   "status": "online"
+  },
+  "XDGUSD": {
+   "altname": "XDGUSD",
+   "wsname": "XDG/USD",
+   "base": "XXDG",
+   "quote": "ZUSD",
+   "status": "online"
+  },
+  "XETHZUSD": {
+   "altname": "ETHUSD",
+   "wsname": "ETH/USD",
+   "base": "XETH",
+   "quote": "ZUSD",
+   "status": "online"
+  },
+  "XXBTZUSD": {
+   "altname": "XBTUSD",
+   "wsname": "XBT/USD",
+   "base": "XXBT",
+   "quote": "ZUSD",
+   "status": "online"
+  }
+ }
+}

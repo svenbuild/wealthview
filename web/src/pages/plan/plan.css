@@ -1,0 +1,480 @@
+/* Plan page: two columns (what is paid; the savings account, the last month, the years to come), one after the other on phones. */
+.app .plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--column-gap);
+  align-items: start;
+}
+@media (min-width: 1101px) {
+  .app .plan > div > .card:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+/* Everything here is in francs; the top says so. */
+.app .plan .currency-code {
+  display: none;
+}
+/* Beside a big number or a sum, quiet like the unit on the Overview. */
+.app .plan-chf {
+  font-size: var(--font-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.app .plan .sum {
+  max-width: none;
+  gap: var(--space-2);
+}
+/* What something is made of: one bar. */
+.app .plan-split {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  margin: var(--space-4) 0;
+}
+.app .plan-split > i {
+  min-width: 2px;
+}
+/* The top: two numbers, a bar, and what makes them. */
+.app .plan-overview {
+  margin-bottom: var(--space-6);
+}
+.app .plan-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3) var(--space-6);
+}
+.app .plan-top > .quiet {
+  margin-left: auto;
+  font-size: var(--font-sm);
+}
+.app .plan-top > div > span {
+  font-size: var(--font-sm);
+  color: var(--muted);
+}
+.app .plan-top b {
+  display: block;
+}
+.app .plan-top b > .num {
+  font-size: var(--font-hero);
+  line-height: 1.1;
+  color: var(--text);
+}
+.app .plan-top b.negative > .num {
+  color: var(--negative);
+}
+/* The other number, for this salary alone: smaller, at the height of the big ones' feet. */
+.app .plan-top > .plan-only {
+  align-self: flex-end;
+  padding-bottom: 7px;
+}
+.app .plan-only > b {
+  display: inline;
+}
+.app .plan-only > b > .num {
+  font-size: var(--font-4xl);
+}
+.app .plan-only > span {
+  display: block;
+}
+.app .plan-only > small {
+  margin-left: var(--space-2);
+  font-size: var(--font-sm);
+  color: var(--muted);
+}
+.app .plan-came {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  margin: 0 0 var(--space-5);
+  font-size: var(--font-sm);
+  color: var(--muted);
+}
+.app .plan-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-5) var(--column-gap);
+}
+.app .plan-two h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding-bottom: var(--space-2);
+  font-size: var(--font-md);
+}
+.app .plan-two h2 > i {
+  width: 9px;
+  height: 9px;
+}
+.app .plan-two h2 > span {
+  margin-left: auto;
+  font-size: var(--font-lg);
+}
+.app .plan-two ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .plan-two li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--line);
+}
+.app .plan-two li > :last-child {
+  margin-left: auto;
+}
+.app .plan-two li > small:first-child {
+  flex: none;
+  width: 74px;
+}
+.app .plan-two small {
+  color: var(--muted);
+}
+.app .plan-off {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  color: var(--text-2);
+}
+
+/* Questions */
+.app .plan-ask {
+  margin: 0 0 var(--space-3);
+}
+.app .plan-questions > li {
+  padding: var(--space-4) 0;
+}
+.app .plan-questions > li:first-child {
+  padding-top: 0;
+}
+.app .plan-questions > li:last-child {
+  padding-bottom: 0;
+}
+.app .plan-questions > .asked .plan-ask {
+  color: var(--accent);
+}
+
+/* Fixed costs */
+.app .plan-found {
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-medium);
+}
+.app .plan-found-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.app .plan-found ul {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.app .plan-found li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+}
+.app .plan-found li > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.app .plan-found small {
+  display: block;
+  font-size: var(--font-xs);
+  color: var(--muted);
+}
+.app .plan-x {
+  position: relative;
+  justify-self: end;
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+}
+/* A finger's size of room around it. */
+.app .plan-x::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+@media (hover: hover) {
+  .app .plan-x:hover {
+    color: var(--text);
+  }
+}
+.app .plan-fold .icon {
+  color: var(--muted);
+  vertical-align: -2px;
+  transition: transform var(--motion-slow);
+}
+.app .plan-fold[aria-expanded='true'] .icon {
+  transform: rotate(90deg);
+}
+.app .plan-total {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-lg);
+  font-weight: 600;
+}
+.app .plan-total small {
+  font-size: var(--font-sm);
+  font-weight: 400;
+  color: var(--muted);
+}
+.app .plan-total small + small::before {
+  content: ' · ';
+}
+.app .plan-inner {
+  margin-left: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+/* Short lines: a day, what, how much. */
+.app .plan-lines li {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 9px 0;
+}
+/* The name, on one line. */
+.app .plan-lines li > span:nth-child(2),
+.app .plan-two li > span:nth-child(2) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app .plan-lines small {
+  font-size: var(--font-sm);
+  color: var(--muted);
+}
+.app ul.plan-lines li {
+  grid-template-columns: minmax(0, 1fr) auto 32px;
+  align-items: center;
+  padding: var(--space-1) 0;
+}
+
+/* Savings account */
+.app .plan-balance {
+  margin: 0;
+  font-size: var(--font-4xl);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.app .plan-balance > .num {
+  text-align: left;
+}
+.app .plan-pot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--space-3);
+  width: 100%;
+  min-height: 0;
+  padding: var(--space-3) 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: var(--font-lg);
+  font-weight: 400;
+  text-align: left;
+}
+.app .plan-pot > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.app .plan-pot > .num {
+  font-weight: 700;
+}
+.app .plan-pot small {
+  display: block;
+  font-size: var(--font-xs);
+  color: var(--muted);
+}
+.app .plan-pot > small {
+  flex: 1 0 100%;
+  white-space: normal;
+}
+@media (hover: hover) {
+  .app button.plan-pot:hover b {
+    color: var(--accent);
+  }
+}
+.app .plan-rail {
+  display: flex;
+  flex: 1 0 100%;
+  height: 4px;
+  margin: 5px 0;
+  background: var(--surface-3);
+}
+.app .plan-rail > i {
+  display: block;
+  height: 100%;
+}
+/* Used for its purpose already: reached, but no longer there. */
+.app .plan-rail > .used {
+  opacity: 0.45;
+}
+/* Day, what for, amount: the choice gives way on a phone. */
+.app ul.plan-taken > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+.app .plan-taken .select {
+  justify-self: end;
+  max-width: 100%;
+}
+.app .plan-new {
+  margin-top: var(--space-2);
+}
+.app .plan-tip {
+  margin: var(--space-4) 0 0;
+  color: var(--text-2);
+}
+
+/* Sheets */
+.app .plan-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-3);
+}
+.app .plan-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 48px;
+  font-size: var(--font-lg);
+}
+.app label.plan-switch {
+  cursor: pointer;
+}
+.app .plan-lock {
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 1100px) {
+  .app .plan {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Text that can be tapped, within a line. */
+.app .plan-found small > button,
+.app .plan-name {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: left;
+}
+.app .plan-name {
+  color: inherit;
+}
+.app .plan-outlook {
+  width: 100%;
+  margin-top: var(--space-3);
+  border-collapse: collapse;
+  font-size: var(--font-sm);
+}
+.app .plan-outlook :is(th, td) {
+  padding: var(--space-2) 0 var(--space-2) var(--space-2);
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font-weight: 400;
+}
+.app .plan-outlook thead th,
+.app .plan-outlook small {
+  font-size: var(--font-xs);
+  color: var(--muted);
+}
+.app .plan-outlook tr > :first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.app .plan-outlook small {
+  display: block;
+}
+.app .plan-outlook .total :is(th, td) {
+  font-weight: 600;
+}
+.app .plan-scope {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-sm);
+}
+/* What is paid in at the bottom, the growth on it, with the numbers in and over them. */
+.app .plan-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: var(--font-sm);
+}
+.app .plan-columns > li {
+  display: flex;
+  flex-direction: column;
+}
+.app .plan-columns b {
+  font-size: var(--font-2xl);
+}
+.app .plan-columns .growth {
+  color: var(--series-6);
+}
+.app .plan-columns .grown {
+  margin: var(--space-2) 0 2px;
+  background: var(--series-6);
+}
+.app .plan-columns .paid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.25;
+  font-style: normal;
+  color: var(--bg);
+  background: var(--series-1);
+}
+.app .plan-columns .paid > .num {
+  font-size: var(--font-lg);
+  font-weight: 600;
+}
+.app .plan-columns .when {
+  margin-top: var(--space-2);
+  color: var(--muted);
+}
+.app .plan-outlook {
+  table-layout: fixed;
+}
+.app .plan-outlook tbody + tbody > tr:first-child > th {
+  padding-top: var(--space-4);
+  font-weight: 600;
+}
+.app .plan-result {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-lg);
+}
+.app .plan-report h3 {
+  margin: var(--space-4) 0 var(--space-1);
+}
+.app .plan-report .month-pick {
+  font-size: var(--font-sm);
+}

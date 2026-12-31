@@ -1,0 +1,155 @@
+name: Release
+
+# Started by the tag that `npm run release` pushes (docs/RELEASE.md). That command has already put a draft of the release with the signed
+# Android app here; the key of the app is never on GitHub. This builds the images, tries them, and makes the release visible as the last
+# step: when anything fails, nobody sees anything and `latest` stays where it was.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  # A beta becomes the version for everybody by unticking "pre-release" on its page.
+  release:
+    types: [released]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  draft:
+    name: The draft with the app is there
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # A draft is only shown to who may write.
+      contents: write
+    outputs:
+      version: ${{ steps.look.outputs.version }}
+      beta: ${{ steps.look.outputs.beta }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          test "$version" = "$(jq -r .version package.json)"
+          release="$(gh release view "$GITHUB_REF_NAME" --json isDraft,isPrerelease,assets)"
+          test "$(jq -r .isDraft <<< "$release")" = true
+          jq -e '[.assets[].name] | (map(select(test("^wealthview-[0-9]+\\.apk$"))) | length == 1) and index("manifest.json") and index("SHA256SUMS")' <<< "$release"
+          mkdir "$RUNNER_TEMP/app" && cd "$RUNNER_TEMP/app"
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"
+          sha256sum --check --strict SHA256SUMS
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "beta=$(jq -r .isPrerelease <<< "$release")" >> "$GITHUB_OUTPUT"
+
+  check:
+    name: Types, lint, tests
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck && npm run lint && npm test -- --maxWorkers=100%
+
+  image:
+    name: Image (${{ matrix.arch }})
+    needs: draft
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      # The whole history: the version before is looked up in it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: docker build -f docker/Dockerfile -t candidate --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" --label "org.opencontainers.image.version=${{ needs.draft.outputs.version }}" --label "org.opencontainers.image.licenses=AGPL-3.0-only" .
+      - name: Start it, back up, restore
+        run: sh docker/smoke.sh
+      - name: Update from the first and the last version, with data in them
+        run: |
+          versions="$(git tag --list 'v*.*.*' --sort=v:refname | grep -vx "$GITHUB_REF_NAME" | sed 's/^v//')"
+          for old in $(printf '%s\n' "$versions" | sed -n '1p;$p' | sort -u); do
+            node scripts/upgrade-test.mjs "$IMAGE:$old" candidate
+          done
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag candidate "$IMAGE:build-${{ needs.draft.outputs.version }}-${{ matrix.arch }}"
+          docker push "$IMAGE:build-${{ needs.draft.outputs.version }}-${{ matrix.arch }}"
+
+  publish:
+    name: Make it visible
+    needs: [draft, check, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: One image for both kinds of computers
+        id: image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.draft.outputs.version }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create -t "$IMAGE:$VERSION" "$IMAGE:build-$VERSION-amd64" "$IMAGE:build-$VERSION-arm64"
+          echo "digest=$(docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{json .Manifest}}' | jq -r .digest)" >> "$GITHUB_OUTPUT"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.image.outputs.digest }}
+          push-to-registry: true
+      - name: For everybody
+        if: needs.draft.outputs.beta != 'true'
+        env:
+          VERSION: ${{ needs.draft.outputs.version }}
+        run: docker buildx imagetools create -t "$IMAGE:latest" -t "$IMAGE:${VERSION%%.*}" -t "$IMAGE:${VERSION%.*}" "$IMAGE:$VERSION"
+      - name: The release is visible, now that everything is there
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
+
+  beta-for-everybody:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      packages: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version="${TAG#v}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create -t "$IMAGE:latest" -t "$IMAGE:${version%%.*}" -t "$IMAGE:${version%.*}" "$IMAGE:$version"

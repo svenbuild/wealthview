@@ -1,0 +1,500 @@
+/* Sources page: one block per source (status, progress, counts, Sync), the generated form parts of the sheet (lists
+   of wallets, choices), the test result and the delete confirmation. Scoped to .manage. */
+
+.manage .source-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr));
+  gap: 0 var(--column-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.manage .source-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: var(--space-4);
+  margin: 0;
+}
+.manage .source-head {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+.manage .source-title {
+  display: grid;
+  min-width: 0;
+}
+.manage .source-title b {
+  font-size: var(--font-xl);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.manage .source-title small {
+  font-size: var(--font-sm);
+  color: var(--muted);
+}
+.manage .source-status {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: 600;
+}
+.manage .source-status .sub {
+  margin: 0;
+  font-weight: 500;
+}
+/* Progress of a sync: filled to the share done, or a short bar moving back and forth while the total is unknown. */
+.manage .progress {
+  position: relative;
+  display: block;
+  height: 2px;
+  margin-top: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--surface-3);
+}
+.manage .progress > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  transition: width var(--motion-slow);
+}
+.manage .progress.waiting > span {
+  width: 30%;
+  animation: progress-wait 1.4s ease-in-out infinite;
+}
+@keyframes progress-wait {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+.manage .source-foot {
+  align-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--font-sm);
+}
+.manage .source-access {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.manage .source-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.manage .source-actions label.button {
+  position: relative;
+}
+.manage .source-actions label.button:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.manage .kind-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border-bottom: 1px solid var(--line);
+}
+.manage .kind-picker button {
+  margin-bottom: -1px;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+}
+.manage .kind-picker button[aria-pressed='true'] {
+  border-bottom-color: var(--text);
+}
+
+/* Lists of wallets or addresses */
+.manage .list-field {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+.manage .list-field > legend {
+  float: left;
+  width: 100%;
+  padding: 0 0 var(--space-1);
+}
+.manage .list-field > * {
+  width: 100%;
+}
+.manage .list-field > button {
+  width: auto;
+}
+.manage .list-empty {
+  margin: 0;
+  font-size: var(--font-sm);
+}
+.manage .list-item {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-medium);
+  background: var(--surface-2);
+}
+.manage .list-item input:not([type='checkbox']):not([type='radio']),
+.manage .list-item select,
+.manage .list-item textarea {
+  background: var(--surface);
+}
+.manage .list-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-sm);
+  font-weight: 600;
+}
+
+/* Multiselect as a row of check boxes */
+.manage .choice-field > legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+}
+.manage .choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+}
+
+/* Write-only secret in a text area: masked where the browser supports it. */
+.manage .secret-text {
+  -webkit-text-security: disc;
+}
+
+.manage .test-result {
+  display: grid;
+  gap: 2px;
+}
+.manage .confirm-box {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-medium);
+  background: var(--negative-soft);
+}
+.manage .confirm-box p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .manage .source-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .manage .source-card:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+/* The setup of a bank in steps: a number, or a check once it is done. */
+.sheet .setup-steps {
+  display: grid;
+  gap: var(--space-5);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sheet .setup-steps:first-child {
+  margin-top: 0;
+}
+.sheet .setup-steps .facts {
+  margin-top: var(--space-3);
+}
+.sheet .setup-steps > li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.sheet .setup-steps > li.waits {
+  opacity: 0.5;
+}
+.sheet .setup-steps > li.waits h3 {
+  margin-bottom: 0;
+}
+.sheet .setup-steps h3 {
+  margin: 2px 0 var(--space-2);
+  font-size: var(--font-lg);
+}
+.sheet .setup-steps h3 small {
+  font-weight: 500;
+  color: var(--muted);
+}
+.sheet .setup-steps .lead,
+.sheet .setup-steps p {
+  margin: 0 0 var(--space-3);
+}
+.sheet .setup-steps .form {
+  margin: 0;
+}
+.sheet .step-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-full);
+  font-size: var(--font-sm);
+  font-weight: 600;
+}
+.sheet .step-mark.done {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--bg);
+}
+:is(.sheet, .choose) .drop-files {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 72px;
+  padding: var(--space-3);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-medium);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+:is(.sheet, .choose) .drop-files.over,
+:is(.sheet, .choose) .drop-files:focus-within {
+  border-color: var(--accent);
+}
+.sheet .bank-steps {
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-4);
+  line-height: 1.6;
+}
+.sheet .mail-server {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px;
+  gap: var(--space-3);
+}
+.sheet .which-account {
+  margin-bottom: var(--space-3);
+}
+.sheet .source-details > .form {
+  margin-top: var(--space-4);
+}
+.manage .source-question {
+  justify-self: start;
+}
+@media (max-width: 480px) {
+  .manage .kind-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.sheet .source-details > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* A page of the provider, in a new tab. */
+.sheet .open-page {
+  justify-self: start;
+  margin-bottom: var(--space-3);
+}
+.sheet .setup-steps .buttons .open-page {
+  margin-bottom: 0;
+}
+.sheet .setup-steps .buttons {
+  margin-bottom: var(--space-3);
+}
+
+/* What to tick at the provider, and what to enter there. */
+.sheet .rights,
+.sheet .copy-rows,
+.sheet .where {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.sheet .rights > div,
+.sheet .where > div,
+.sheet .copy-row {
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--font-sm);
+}
+.sheet .where > div {
+  grid-template-columns: 72px minmax(0, 1fr);
+}
+.sheet .rights dt,
+.sheet .copy-row dt,
+.sheet .where dd {
+  color: var(--muted);
+}
+.sheet .rights dd,
+.sheet .copy-row dd,
+.sheet .where dd {
+  margin: 0;
+}
+.sheet .rights dd,
+.sheet .copy-row dd {
+  font-weight: 600;
+}
+.sheet .copy-row dd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.sheet .copy-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sheet .copy-rows + p {
+  margin-top: var(--space-4);
+}
+.sheet .copy-key {
+  margin-bottom: var(--space-3);
+}
+.sheet .copy-rows + .copy-key {
+  margin-top: var(--space-3);
+}
+.sheet .copy-key pre {
+  margin: 0 0 var(--space-2);
+  max-height: 120px;
+  overflow: auto;
+  padding: var(--space-3);
+  border-radius: var(--radius-medium);
+  background: var(--surface-2);
+  font-size: var(--font-xs);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sheet .copy,
+.setup-command .copy {
+  flex: none;
+  min-width: 72px;
+}
+
+/* A wallet: what it can be, and the key of a data service. */
+.sheet .wallet-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+}
+.sheet .wallet-types legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+.sheet .wallet-types button[aria-pressed='true'] {
+  border-color: var(--text);
+}
+.sheet .setup-steps div > .field {
+  margin-bottom: var(--space-3);
+}
+.sheet .service-key {
+  margin-top: var(--space-3);
+}
+
+/* Savings plans: name, amount, day. */
+.sheet .plan-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px 64px;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.sheet .plan-rows small {
+  color: var(--muted);
+}
+.sheet .plan-row {
+  display: contents;
+}
+
+/* One of several setups: what comes after it, and the way on. */
+.sheet .setup-flow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+  font-size: var(--font-sm);
+}
+
+/* The start: what do you have? */
+.manage .choose {
+  display: grid;
+  gap: var(--space-4);
+}
+.manage .choose h2 {
+  margin: 0;
+  font-size: var(--font-3xl);
+}
+.manage .choose .lead {
+  margin: 0;
+}
+.manage .choose > button {
+  justify-self: start;
+}
+.manage .choose-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: var(--space-3);
+}
+.manage .choose-kinds button {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  height: auto;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-medium);
+  background: transparent;
+  text-align: left;
+}
+.manage .choose-kinds button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+.manage .choose-kinds b,
+.manage .choose-kinds small {
+  display: block;
+}
+.manage .choose-kinds small {
+  color: var(--muted);
+  font-weight: 500;
+}
+.sheet .setup-steps .paste-back {
+  margin-top: var(--space-4);
+}
+.sheet .setup-steps .scan {
+  margin-bottom: var(--space-3);
+}
+@media (max-width: 480px) {
+  .sheet .copy-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+.sheet .facts-row dd {
+  display: flex;
+  align-items: center;
+}

@@ -1,0 +1,18 @@
+{
+  "error": [],
+  "result": {
+    "apiKeyName": "restricted",
+    "apiKey": "PUBLIC-KEY-PLACEHOLDER",
+    "nonce": "1763700000000",
+    "nonceWindow": 0,
+    "permissions": ["query-funds", "query-ledger", "query-closed-trades"],
+    "iban": "AA00 TEST 0000 0000",
+    "validUntil": "0",
+    "queryFrom": "1735689600",
+    "queryTo": "0",
+    "createdTime": "1763600000",
+    "modifiedTime": "1763600000",
+    "ipAllowlist": ["203.0.113.10"],
+    "lastUsed": "1763700000"
+  }
+}

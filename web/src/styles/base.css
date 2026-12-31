@@ -1,0 +1,159 @@
+/* Base styles shared by every screen; loaded before the component styles (main.tsx), which build on them. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--font-md);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  /* Pulling the page down is the app's own gesture (layout/Refresh.tsx), not the browser's reload. */
+  overscroll-behavior-y: contain;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+/* Links inside text also need to stand out without color or a mouse. */
+p a:not(.button),
+dd a:not(.button) {
+  text-decoration-line: underline;
+}
+@media (hover: hover) {
+  a:hover {
+    text-decoration: underline;
+  }
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 700;
+}
+
+b,
+strong {
+  font-weight: 700;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.muted {
+  color: var(--muted);
+}
+.positive {
+  color: var(--positive);
+}
+.negative {
+  color: var(--negative);
+}
+
+/* Boxes with one colored side (the box sets --edge-color): the color is a line along the straight part of the
+   left side only, so it never bends around the rounded corners. */
+.warning-list,
+.note-ok,
+.note-problem {
+  position: relative;
+}
+.warning-list::before,
+.note-ok::before,
+.note-problem::before {
+  content: '';
+  position: absolute;
+  top: var(--radius-medium);
+  bottom: var(--radius-medium);
+  left: -1px;
+  width: 1px;
+  background: var(--edge-color);
+}
+
+/* The app's start: nothing at first (it is nearly always faster), then one calm word in the middle. */
+.starting {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--muted);
+  animation: fade-in var(--motion-slow) 0.4s both;
+}
+
+/* Replaced as soon as the module starts. Give a slow connection time before offering help. */
+.start-help {
+  padding: var(--space-4);
+  text-align: center;
+  animation-delay: 4s;
+}
+
+/* Login and full-screen messages (components/layout/SystemScreen.tsx): one column on the black page. */
+.center-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--space-4) + env(safe-area-inset-top)) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+}
+.panel,
+.login-card {
+  width: 100%;
+}
+.panel {
+  max-width: 400px;
+  padding: var(--space-4) 0;
+}
+.panel-mark {
+  display: block;
+  width: 44px;
+  height: 20px;
+  margin-bottom: var(--space-5);
+}
+.panel h1 {
+  font-size: var(--font-3xl);
+  letter-spacing: -0.015em;
+  margin-bottom: var(--space-3);
+}
+.panel p {
+  margin: 0 0 var(--space-4);
+  line-height: 1.55;
+}
+.panel-detail {
+  padding: var(--space-3);
+  border-radius: var(--radius-medium);
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.panel-action {
+  width: 100%;
+}
+.error {
+  color: var(--negative);
+  font-size: var(--font-sm);
+}
+/* A strip above the page (the update banner), a thin line below. */
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-4) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  font-size: var(--font-sm);
+}

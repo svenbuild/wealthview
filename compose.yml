@@ -1,0 +1,47 @@
+# WealthView, ready to run. Save this file in a folder of its own, or paste it into Portainer or the Docker app of your NAS:
+#   docker compose up -d
+# Then open http://localhost:8080, or http://<address of this machine>:8080 from another device at home. The page asks for
+# a setup code, so nobody else can be first:
+#   docker exec wealthview wv setup-code
+# Everything else (https, backups, updates, another port or folder): docs/INSTALL.md
+name: wealthview-app
+
+services:
+  wealthview:
+    image: ghcr.io/svenbuild/wealthview:latest
+    container_name: wealthview
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - data:/data
+    # All optional: leave it as it is, or write a value in place of the ${...}.
+    environment:
+      # Behind a reverse proxy (docs/HTTPS.md): its address, or "uniquelocal" for one in the same Docker network.
+      # Then also write "127.0.0.1:8080:8080" above: whoever reaches the port past the proxy could guess passwords without a limit.
+      WV_TRUST_PROXY: ${WV_TRUST_PROXY:-}
+      # The address in the browser, https://wealth.example.com. Only Revolut needs it.
+      WV_PUBLIC_URL: ${WV_PUBLIC_URL:-}
+      # 1: a mail server or an AI you name may be in your own network.
+      WV_ALLOW_PRIVATE_SERVERS: ${WV_ALLOW_PRIVATE_SERVERS:-}
+      # You run a changed WealthView: where its source code is.
+      WV_SOURCE_URL: ${WV_SOURCE_URL:-}
+    # The server writes to /data only and needs no rights on the machine.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    # Time for a running sync to finish.
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  # Database, backups and master key. Stays when the container is updated or removed; "docker compose down -v" deletes it.
+  data:
+    name: wealthview-data

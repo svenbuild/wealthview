@@ -1,0 +1,3058 @@
+/*
+ * Styles of the app shell and the shared components. A page is black; its parts are divided by thin lines and space,
+ * not by boxes. No shadows, no CSS gradients, colors and radii only from styles/tokens.css. Every rule except the uPlot
+ * and view transition ones sits under .app (the shell root), so it wins over the same class names in styles/base.css
+ * and styles/controls.css.
+ */
+.app {
+  /* Space above and below the parts of a page. */
+  --card-pad: 24px;
+  /* Between two columns; a thin line runs in its middle. */
+  --column-gap: 56px;
+  /* How far a chart runs over the page's margin, up to the screen's edge. */
+  --gutter: 0px;
+
+  min-height: 100vh;
+}
+.app.app-desktop {
+  display: grid;
+  grid-template-columns: var(--nav-width) minmax(0, 1fr);
+}
+
+/* ---- Brand ---- */
+
+.app .app-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+}
+@media (hover: hover) {
+  .app .app-brand:hover {
+    text-decoration: none;
+  }
+}
+.app .app-mark {
+  display: block;
+  width: 29px;
+  height: 13px;
+}
+.app .app-wordmark {
+  font-size: var(--font-sm);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.app .app-wordmark span {
+  color: var(--accent);
+}
+.app .app-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.app .app-status .error {
+  font-size: var(--font-xs);
+}
+.app .badge {
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+  border-radius: var(--radius-full);
+  padding: 2px 9px;
+  line-height: 16px;
+}
+
+/* ---- Desktop sidebar ---- */
+
+.app .app-side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  height: 100vh;
+  overflow-y: auto;
+  padding: 22px 14px 18px;
+  border-right: 1px solid var(--line);
+}
+.app .app-side-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 10px;
+}
+.app .app-side > .app-status {
+  margin-top: -12px;
+  padding: 0 10px;
+}
+.app .app-side-groups {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.app .app-side-link,
+.app .app-side-more a,
+.app .app-logout,
+.app .app-side-foot .privacy-toggle {
+  display: flex;
+  justify-content: flex-start;
+  min-height: 40px;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: var(--radius-medium);
+  background: none;
+  color: var(--muted);
+  font-size: var(--font-md);
+  font-weight: 600;
+  text-align: left;
+}
+@media (hover: hover) {
+  .app .app-side-link:hover,
+  .app .app-side-more a:hover,
+  .app .app-logout:hover:not(:disabled),
+  .app .app-side-foot .privacy-toggle:hover {
+    color: var(--text);
+    background: var(--surface);
+    text-decoration: none;
+  }
+}
+.app .app-side-link.active,
+.app .app-side-more a.active {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.app .app-side-more .app-more-link.active .icon,
+.app .app-side-link.active .icon {
+  color: var(--accent);
+}
+.app .app-side-more {
+  display: grid;
+  gap: 2px;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.app .app-side-more a {
+  font-size: var(--font-sm);
+  font-weight: 500;
+  padding: 7px 10px;
+}
+.app .app-side-more .icon {
+  width: 18px;
+  height: 18px;
+}
+.app .app-side-foot {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+/* The narrow sidebar: the label above the three pills. */
+.app .app-side-foot .currency-toggle {
+  padding: 0 10px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.app .icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.app .currency-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--font-sm);
+  color: var(--muted);
+}
+.app .currency-setting {
+  display: grid;
+  gap: var(--space-1);
+}
+/* Mixed display mode: the currency after each amount and price, quiet like the hero's unit. */
+.app .currency-code {
+  font-size: var(--font-xs);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* ---- Phone: top bar, tab bar, More sheet ---- */
+
+/* Behind the clock and the symbols of the phone: what scrolls away does not shine through. */
+.app::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  height: env(safe-area-inset-top);
+  background: var(--bg);
+}
+
+.app .app-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: calc(52px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 6px 0 var(--space-4);
+  background: var(--bg);
+}
+.app .app-top .app-status {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-end;
+  margin-left: var(--space-2);
+}
+/* The signs at the top: load everything again, hide the amounts, more. */
+.app .top-button {
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  color: var(--text-2);
+}
+.app .app-side-top .top-button {
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+}
+@media (hover: hover) {
+  .app .top-button:hover {
+    color: var(--text);
+  }
+}
+.app .top-button.active,
+.app .top-button[aria-pressed='true'] {
+  color: var(--accent);
+}
+.app .top-button.spinning {
+  color: var(--accent);
+}
+.app .top-button.spinning .icon {
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+/* The arrow that comes down with a pulled page; its color changes once letting go is enough. */
+.app .pull-arrow {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  color: var(--muted);
+  opacity: 0;
+  pointer-events: none;
+}
+.app .pull-arrow.ready {
+  color: var(--accent);
+}
+.app .app-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+.app .app-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-size: var(--font-2xs);
+  font-weight: 600;
+}
+.app .app-tab .icon {
+  transition: transform var(--motion-slow) var(--ease);
+}
+@media (hover: hover) {
+  .app .app-tab:hover {
+    background: none;
+    text-decoration: none;
+  }
+}
+/* A finger leaves no hover behind. */
+@media (hover: hover) {
+  .app .app-tab:hover {
+    color: var(--text);
+  }
+}
+.app .app-tab.active {
+  color: var(--accent);
+}
+.app .app-tab:active .icon {
+  transform: scale(0.86);
+}
+.app .app-tab:focus-visible {
+  outline-offset: -4px;
+}
+/* More sheet (the shared sheet): the setup pages as grouped rows, the display settings, log out. */
+.app .more-links,
+.app .more-group {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+.app .more-links {
+  border-top: 0;
+}
+.app .more-sheet .app-more-link,
+.app .more-group .app-logout {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: var(--font-xl);
+  font-weight: 600;
+}
+.app .more-sheet .app-more-link + .app-more-link {
+  border-top: 1px solid var(--line);
+}
+@media (hover: hover) {
+  .app .more-sheet .app-more-link:hover {
+    text-decoration: none;
+  }
+}
+.app .more-sheet .app-more-link > .icon:first-child {
+  color: var(--muted);
+}
+.app .more-sheet .app-more-link.active > .icon:first-child {
+  color: var(--accent);
+}
+.app .more-sheet .app-more-link > .icon:last-child {
+  margin-left: auto;
+  color: var(--muted);
+}
+.app .more-sheet .app-more-link.active > span {
+  color: var(--accent);
+}
+.app .more-group .currency-toggle {
+  min-height: 54px;
+  font-size: var(--font-xl);
+  font-weight: 600;
+  color: var(--text);
+}
+.app .more-group .app-logout {
+  color: var(--negative);
+}
+.app .app-side-more .app-more-link > .icon:last-child {
+  display: none;
+}
+
+/* ---- Main column, tab rows of a destination ---- */
+
+.app .app-main {
+  position: relative;
+  min-width: 0;
+  padding: 28px 40px 40px;
+  /* A page swiped or pulled aside is cut off at the edge instead of making the page scroll sideways. */
+  overflow-x: clip;
+}
+/* The whole width of the window; on a very wide screen it stops growing and stands in the middle. */
+.app main,
+.app .group-tabs,
+.app .app-footer {
+  max-width: 2200px;
+  margin-inline: auto;
+}
+.app .group-tabs {
+  display: flex;
+  gap: 26px;
+  margin-bottom: var(--space-5);
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+}
+.app .group-tabs a {
+  flex: none;
+  padding: 0 0 12px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+.app .group-tabs a {
+  transition:
+    color var(--motion-fast),
+    border-color var(--motion-slow);
+}
+@media (hover: hover) {
+  .app .group-tabs a:hover {
+    color: var(--text);
+    text-decoration: none;
+  }
+}
+.app .group-tabs a.active {
+  color: var(--text);
+  border-bottom-color: var(--text);
+}
+/* The views: which part of the wealth every number counts. One line, sideways when it is long. */
+.app .views {
+  position: relative;
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+.app .views button {
+  flex: none;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  background: none;
+  color: var(--muted);
+}
+@media (hover: hover) {
+  .app .views button:hover {
+    color: var(--text);
+  }
+}
+.app .views button[aria-pressed='true'] {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.app .views em {
+  font-style: normal;
+  color: var(--accent);
+}
+.app .views svg {
+  color: var(--muted);
+}
+.app .app-footer {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+  font-size: var(--font-xs);
+  color: var(--muted);
+}
+
+/* ---- Page parts ---- */
+
+.app .page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  margin-bottom: 20px;
+}
+.app .page-title {
+  min-width: 0;
+}
+.app .page-head h1,
+.app .asset-head h1 {
+  font-size: var(--font-4xl);
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+.app .page-description {
+  margin: 4px 0 0;
+  font-size: var(--font-sm);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.app .page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.app .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* The coin page: back, and the coins before and after it in the list. */
+.app .asset-page {
+  position: relative;
+}
+.app .asset-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  margin: -10px 0 6px;
+}
+.app .back-link,
+.app .neighbour {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.app .back-link {
+  margin: 0 auto 0 -4px;
+}
+@media (hover: hover) {
+  .app .back-link:hover,
+  .app .neighbour:hover {
+    color: var(--text);
+    text-decoration: none;
+  }
+}
+/* Beside the page, drawn in by the finger. */
+.app .swipe-hint {
+  position: absolute;
+  top: 28vh;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  width: 96px;
+  color: var(--muted);
+}
+.app .swipe-hint.next {
+  left: calc(100% + var(--gutter));
+}
+.app .swipe-hint.previous {
+  right: calc(100% + var(--gutter));
+}
+.app.app-desktop .swipe-hint {
+  display: none;
+}
+.app .asset-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: var(--space-4);
+}
+.app .asset-head-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+}
+
+/* A titled part of a page: a thin line above it, no box. */
+.app .card {
+  min-width: 0;
+  margin: 0;
+  padding: var(--card-pad) 0;
+  border-top: 1px solid var(--line);
+}
+/* The first part follows the page's title or its tabs: no second line there. */
+.app main > .card:first-child,
+.app main > :first-child > .card:first-child,
+.app .page-head + .card,
+.app .page-head + div > .card:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.app .block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  min-height: 28px;
+  margin-bottom: var(--space-3);
+}
+.app .block-head h2 {
+  font-size: var(--font-xl);
+  letter-spacing: -0.005em;
+}
+.app .block-aside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-sm);
+  color: var(--muted);
+}
+.app .with-info {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+/* The explanation behind an "i": quiet, with room for a finger around it. */
+.app .info {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  min-height: 0;
+  margin-left: 6px;
+  padding: 0;
+  vertical-align: middle;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-full);
+  background: none;
+  font-size: var(--font-xs);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--muted);
+}
+.app .info::after {
+  content: '';
+  position: absolute;
+  inset: -15px;
+}
+.app .info[aria-expanded='true'] {
+  border-color: var(--text);
+  color: var(--text);
+}
+@media (hover: hover) {
+  .app .info:hover {
+    border-color: var(--text);
+    color: var(--text);
+  }
+}
+.app .info-tip {
+  position: fixed;
+  /* Over the sheet of the menu too. */
+  z-index: 60;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 16px));
+  padding: var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-medium);
+  background: var(--surface);
+  font-size: var(--font-sm);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text);
+  pointer-events: none;
+}
+.app .card-note {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-sm);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.app .empty {
+  margin: 0;
+  padding: var(--space-3) 0;
+  color: var(--muted);
+}
+.app .note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-xs);
+}
+.app .card-link {
+  display: inline-flex;
+  margin-top: var(--space-4);
+  font-weight: 600;
+}
+/* The large main action. */
+.app .button-pill {
+  min-height: 46px;
+  padding: 0 22px;
+  font-size: var(--font-lg);
+  font-weight: 700;
+}
+.app .error.card {
+  font-size: var(--font-md);
+}
+
+/* Loading placeholders: quiet blocks in the shape of what comes. */
+.app .skeleton {
+  display: block;
+  background: var(--surface-2);
+  border-radius: var(--radius-medium);
+}
+.app .skeleton-big {
+  width: 58%;
+  height: 40px;
+}
+.app .skeleton-line {
+  width: 36%;
+  height: 16px;
+  margin-top: var(--space-3);
+}
+.app .skeleton-block {
+  height: 180px;
+  margin-top: var(--space-5);
+}
+.app .page-loading .skeleton-big {
+  width: 40%;
+  height: 28px;
+}
+
+/* Something new is coming in for a while (another range, currency): what is there steps back. At once would flicker. */
+.app .waiting > * {
+  opacity: 0.45;
+  transition: opacity var(--motion-slow) 0.25s;
+}
+.app .waiting > .range {
+  opacity: 1;
+}
+
+/* A message in place of a page (unknown address), and the first run: nothing connected yet. */
+.app .message-card,
+.app .first-run {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  max-width: 560px;
+  padding: 32px 0;
+}
+.app .message-card h1,
+.app .first-run h1 {
+  font-size: var(--font-4xl);
+  letter-spacing: -0.015em;
+}
+.app .message-card p {
+  margin: 0 0 var(--space-2);
+  line-height: 1.55;
+}
+.app .first-run {
+  position: relative;
+  padding-bottom: 120px;
+  overflow: hidden;
+}
+.app .first-run p {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-lg);
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.app .first-run-art {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 96px;
+}
+.app .first-run-art polygon {
+  fill: var(--data);
+  opacity: 0.07;
+}
+.app .first-run-art polyline {
+  fill: none;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.app .first-run-worth {
+  stroke: var(--data);
+  opacity: 0.5;
+}
+.app .first-run-invested {
+  stroke: var(--muted);
+  stroke-dasharray: 4 5;
+  opacity: 0.5;
+}
+
+/* ---- Hero: the page's one big number ---- */
+
+.app .hero {
+  min-width: 0;
+  padding-bottom: var(--card-pad);
+}
+.app .hero-label {
+  font-size: var(--font-md);
+  font-weight: 500;
+  color: var(--muted);
+}
+.app .hero-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  --font-hero-size: var(--font-hero);
+
+  margin-top: 2px;
+  font-size: var(--font-hero-size);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+/* A first digit 1 has room at its left (all digits are equally wide): the number still starts at the margin. */
+.app .hero-value > .starts-with-one {
+  margin-left: -0.1em;
+}
+/* The currency is a switch: a dotted line under it says so. */
+.app .currency-switch {
+  position: relative;
+  min-height: 0;
+  padding: 0 0 1px;
+  border: 0;
+  border-bottom: 1px dotted var(--muted);
+  border-radius: 0;
+  background: none;
+  font-size: var(--font-lg);
+  letter-spacing: 0;
+  color: var(--accent);
+}
+/* Large enough for a finger. */
+.app .currency-switch::after {
+  content: '';
+  position: absolute;
+  inset: -14px -16px -12px -10px;
+}
+@media (hover: hover) {
+  .app .currency-switch:hover {
+    background: none;
+    border-bottom-color: var(--accent);
+  }
+}
+/* One line per change, their labels and numbers in columns. */
+.app .hero-changes {
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+  gap: 2px 14px;
+  margin-top: 6px;
+}
+.app .hero-changes .hero-change {
+  display: contents;
+}
+.app .hero-changes .hero-change > * {
+  justify-self: start;
+}
+.app .hero-changes .hero-change > :last-child:not(:nth-child(3)) {
+  grid-column: 2 / -1;
+}
+.app .hero-change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  min-height: 22px;
+  margin: 6px 0 0;
+  font-size: var(--font-lg);
+}
+/* Idle and hovered line in one place; the hidden one keeps its room (see HeroLine). */
+.app .hero-line {
+  display: grid;
+}
+.app .hero-line > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.app .hero-line > [aria-hidden='true'] {
+  visibility: hidden;
+}
+.app .hero-line-hovered > * {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.app .hero-change-label,
+.app .hero-change-note {
+  color: var(--muted);
+  font-weight: 500;
+}
+.app .hero-change > .num {
+  font-weight: 700;
+}
+.app .hero-change-note {
+  font-size: var(--font-md);
+}
+.app .hero-chart {
+  margin: 10px calc(-1 * var(--gutter)) 0;
+}
+.app .hero-chart .skeleton {
+  margin: 0 var(--gutter);
+}
+.app .hero-chart-empty {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0 var(--gutter);
+}
+.app .hero-chart-empty svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.app .hero-chart-empty line {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+  vector-effect: non-scaling-stroke;
+}
+.app .hero-chart-empty p {
+  position: relative;
+  max-width: 260px;
+  margin: 0;
+  font-size: var(--font-sm);
+  color: var(--muted);
+  text-align: center;
+}
+/* The tools of a time chart: "Reset zoom" while zoomed, then Log and Move, small, at the end of the line above the plot.
+   On a hero chart they make room for the values under a finger. */
+.app .chart-tools {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  transition: opacity var(--motion-fast);
+}
+.app .chart-tools.compact {
+  right: calc(var(--gutter) - 8px);
+}
+.app .chart-tools + .chart-readout:not(.compact) {
+  padding-right: 40px;
+}
+.app .chart-tools.away {
+  opacity: 0;
+  pointer-events: none;
+}
+.app .chart-tool {
+  min-width: 32px;
+  min-height: 30px;
+  padding: 0 8px;
+  background: none;
+  font-size: var(--font-xs);
+  color: var(--muted);
+}
+@media (hover: hover) {
+  .app .chart-tool:hover {
+    color: var(--text);
+  }
+}
+.app .chart-tool[aria-pressed='true'] {
+  color: var(--accent);
+}
+/* Every button is laid out as flex (controls.css): hidden must still hide it. */
+.app .chart-tool[hidden] {
+  display: none;
+}
+.app .hero-asof {
+  margin: 14px 0 0;
+  font-size: var(--font-xs);
+  color: var(--muted);
+}
+
+/* Key figures: label / value pairs without boxes. */
+.app .figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px var(--space-5);
+  margin: 0;
+}
+/* Three or six of them: no half empty row. */
+.app .figures:has(> :nth-child(3):last-child),
+.app .figures:has(> :nth-child(6):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.app .hero > .figures {
+  margin-top: var(--card-pad);
+}
+.app .figure {
+  min-width: 0;
+}
+.app .figure dt {
+  font-size: var(--font-xs);
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app .figure dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 3px 0 0;
+  font-size: var(--font-xl);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+.app .figure dd .num {
+  text-align: left;
+}
+.app .figure-pct {
+  font-size: var(--font-xs);
+  font-weight: 600;
+}
+/* ---- Text tabs (one of a few), range selector ---- */
+
+.app .seg {
+  display: inline-flex;
+  gap: var(--space-5);
+}
+.app .seg button {
+  min-height: 36px;
+  padding: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--muted);
+  font-size: inherit;
+}
+@media (hover: hover) {
+  .app .seg button:hover {
+    color: var(--text-2);
+  }
+}
+.app .seg button[aria-pressed='true'] {
+  color: var(--text);
+}
+/* All ranges in one row, each with its gain; a line glides to the picked one. */
+.app .range {
+  margin-top: var(--space-2);
+}
+.app .range-pills {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+}
+.app .range-pills::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 12.5%;
+  height: 1px;
+  background: var(--text);
+  transform: translateX(calc(var(--at) * 100%));
+  transition: transform var(--motion-slow) var(--ease);
+}
+.app .range-pills button {
+  flex-direction: column;
+  gap: 1px;
+  min-height: 46px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.app .range-pills button > b {
+  font-size: var(--font-sm);
+}
+.app .range-pills button > small {
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  opacity: 0.8;
+}
+.app .range-pills button[aria-pressed='true'] {
+  color: var(--text);
+}
+@media (hover: hover) {
+  .app .range-pills button:hover {
+    color: var(--text);
+  }
+}
+.app .range-pills button[aria-pressed='true'] > small {
+  opacity: 1;
+}
+.app .show-all {
+  margin: var(--space-3) var(--space-4) 0 0;
+}
+.app .range-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+/* ---- Calendar ---- */
+
+.calendar-sheet .sheet-body {
+  display: grid;
+  gap: var(--space-4);
+}
+.app .day-input {
+  font-variant-numeric: tabular-nums;
+}
+.app .day-input.active {
+  border-color: var(--accent);
+}
+.app .day-field {
+  position: relative;
+  display: block;
+}
+.app .day-field .day-input {
+  width: 100%;
+  padding-right: 44px;
+}
+.app .day-pop {
+  position: absolute;
+  z-index: 25;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(340px, calc(100vw - 32px));
+  padding: var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+}
+.app .day-pop.from-right {
+  right: 0;
+  left: auto;
+}
+.app .day-input[aria-invalid] {
+  border-color: var(--negative);
+}
+.app .day-open {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+@media (hover: hover) {
+  .app .day-open:hover {
+    color: var(--text);
+  }
+}
+.app .day-time {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px;
+  gap: var(--space-2);
+}
+.app .calendar-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.app .calendar-quick button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-sm);
+}
+.app .calendar-quick button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--bg);
+}
+.app .calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.app .calendar-head > .round-button:first-child {
+  margin-right: auto;
+}
+.app .calendar-head > .round-button:last-child {
+  margin-left: auto;
+}
+.app .calendar-head select {
+  min-height: 40px;
+  border: 0;
+  background-color: transparent;
+  field-sizing: content;
+  font-size: var(--font-lg);
+  font-weight: 700;
+}
+.app .calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  row-gap: 2px;
+}
+.app .calendar-weekday {
+  padding-bottom: var(--space-1);
+  font-size: var(--font-xs);
+  text-align: center;
+  color: var(--muted);
+}
+.app .calendar-day {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: var(--font-md);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+@media (hover: hover) {
+  .app .calendar-day:hover {
+    border-radius: var(--radius-medium);
+    background: var(--surface-3);
+  }
+}
+.app .calendar-day:disabled {
+  background: none;
+  color: var(--line-strong);
+}
+.app .calendar-day.inside {
+  background: var(--surface-3);
+}
+.app .calendar-day.end {
+  background: var(--accent);
+  font-weight: 700;
+  color: var(--bg);
+}
+.app .calendar-day.first {
+  border-radius: var(--radius-medium) 0 0 var(--radius-medium);
+}
+.app .calendar-day.last {
+  border-radius: 0 var(--radius-medium) var(--radius-medium) 0;
+}
+.app .calendar-day.first.last {
+  border-radius: var(--radius-medium);
+}
+@media (max-width: 900px) {
+  .app .calendar-day,
+  .app .calendar-quick button {
+    min-height: 44px;
+  }
+}
+
+/* ---- Asset logos and rows ---- */
+
+/* Round, as exchanges and CoinGecko show coin logos: a logo published on a square canvas loses only its corners. */
+.app .asset-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+.app .asset-icon img,
+.app .source-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.app .asset-icon-letters {
+  background: color-mix(in srgb, var(--asset) 20%, var(--surface));
+  color: var(--asset);
+  font-size: calc(var(--icon-size) * 0.42);
+  font-weight: 700;
+  line-height: 1;
+}
+/* Source logos: the provider's app icon in the rounded square app icons are shown in, or a line icon of its type. */
+.app .source-logo {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--logo-size);
+  height: var(--logo-size);
+  border-radius: var(--radius-medium);
+  overflow: hidden;
+  vertical-align: middle;
+}
+.app .source-logo.small {
+  border-radius: var(--radius-small);
+}
+.app .source-logo-letters {
+  background: color-mix(in srgb, var(--asset) 20%, var(--surface));
+  color: var(--asset);
+  font-size: calc(var(--logo-size) * 0.4);
+  font-weight: 700;
+  line-height: 1;
+}
+.app .source-logo-letters::before {
+  content: attr(data-letters);
+}
+.app .source-logo-generic {
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.app .asset-symbol {
+  font-weight: 700;
+}
+.app .list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* One row of a list (components/list/List.tsx): icon, title over a muted line, figure over a small figure. */
+.app .list-row {
+  display: grid;
+  grid-template-columns: 32px minmax(72px, 1fr) minmax(0, auto);
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 58px;
+  padding: 9px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+.app .list > li + li {
+  border-top: 1px solid var(--line);
+}
+.app .list-row.no-icon {
+  grid-template-columns: minmax(72px, 1fr) minmax(0, auto);
+}
+/* A row under the mouse: its name lights up. */
+@media (hover: hover) {
+  .app button.list-row:hover {
+    background: none;
+  }
+}
+@media (hover: hover) {
+  .app .invested a:hover b,
+  .app button.list-row:hover .list-row-main b,
+  .app .coin-row:hover .coin-name b,
+  .app .warning-row:hover b {
+    color: var(--accent);
+  }
+}
+.app .list-row-main,
+.app .list-row-end {
+  display: grid;
+  min-width: 0;
+}
+.app .list-row-main b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app .list-row-main b,
+.app .list-row-end > .num {
+  font-size: var(--font-lg);
+  font-weight: 700;
+}
+.app .list-row-main small,
+.app .list-row-end small {
+  font-size: var(--font-xs);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A small source logo in a row's muted line (the account of a transaction). */
+.app .list-row-main small .source-logo {
+  margin: -2px 2px 0 0;
+}
+.app .list-row-end {
+  justify-items: end;
+  text-align: right;
+}
+/* A long second figure (reported balance and difference) wraps instead of squeezing the name. */
+.app .list-row-end small {
+  white-space: normal;
+}
+.app .list-row-end small > span {
+  white-space: nowrap;
+}
+/* With currency codes (mixed mode) it wraps early: "for 1'808.03 CHF, cost 1'438.19 CHF" takes two lines on a phone. */
+.app .list-row-end small:has(.currency-code) {
+  max-width: 32vw;
+}
+.app .list-row.muted .list-row-main b,
+.app .list-row.muted .list-row-end > .num {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+/* ---- Overview: the net worth and the key figures, beside them what it is made of ---- */
+
+.app .overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(400px, 32%, 560px);
+  grid-template-rows: auto auto auto 1fr;
+  grid-template-areas:
+    'alerts alerts'
+    'hero holdings'
+    'totals holdings'
+    'under holdings';
+  column-gap: var(--column-gap);
+}
+.app .overview > .alerts {
+  grid-area: alerts;
+}
+.app .overview > .hero {
+  grid-area: hero;
+}
+.app .overview > .holdings {
+  grid-area: holdings;
+}
+.app .overview > .holdings.under {
+  grid-area: under;
+}
+.app .overview > .totals {
+  grid-area: totals;
+}
+.app .totals {
+  padding-bottom: var(--card-pad);
+}
+.app .holdings-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--font-lg);
+  font-weight: 700;
+}
+.app .holdings-head > .seg {
+  margin-right: auto;
+}
+.app .holdings-head > button {
+  min-height: 44px;
+  color: var(--text-2);
+}
+.app .holdings-head > button.primary {
+  min-height: var(--control-small);
+  color: var(--bg);
+}
+.app .holdings-head select {
+  min-height: 44px;
+  padding: 0 22px 0 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--text-2);
+  field-sizing: content;
+  font-size: var(--font-md);
+  font-weight: 600;
+}
+.app .holdings-head .select .icon {
+  right: 0;
+}
+/* A view's name, then the button that deletes it. */
+.sheet form + .danger,
+.sheet form + .confirm-box {
+  margin-top: var(--space-4);
+}
+/* While rows are picked, what they add up to stays in sight. */
+.app .holdings-head.picking {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex-wrap: wrap;
+  padding: calc(env(safe-area-inset-top) + 6px) 0 var(--space-2);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.app .picked-total {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: var(--font-md);
+}
+.app .picked-total > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+/* One grid for the whole list, through all of its groups: the shares, and the values, stand under each other to the pixel. */
+.app .held {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto auto;
+  column-gap: 14px;
+  margin: 0;
+  padding: 0;
+}
+.app .held.picking {
+  grid-template-columns: 20px 32px minmax(0, 1fr) auto;
+}
+.app .held > div,
+.app .held ul,
+.app .held li,
+.app .held .group-head,
+.app .held .coin-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+.app .held ul {
+  margin: 0;
+  padding: 0;
+}
+.app .held,
+.app .held ul {
+  list-style: none;
+}
+/* With large text a row with two lines is taller: then all are. */
+.app ul.held,
+.app .held ul {
+  grid-auto-rows: 1fr;
+}
+.app .held > div > .show-all {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+/* The gaps are those of the grid too. */
+.app .held .group-head {
+  gap: normal;
+}
+.app .held .group-name {
+  grid-column: 1 / -3;
+}
+/* A fund or share: a tile with the logo of who issues it, like the one of a source. */
+.app .asset-icon.asset-mark {
+  position: relative;
+  overflow: visible;
+  border-radius: var(--radius-small);
+}
+.app .asset-icon.asset-mark img {
+  border-radius: var(--radius-small);
+}
+.app .contract-icon {
+  position: relative;
+  display: inline-grid;
+}
+.app .source-logo:has(.logo-badge) {
+  position: relative;
+  overflow: visible;
+}
+.app .source-logo:has(.logo-badge) img {
+  border-radius: var(--radius-medium);
+}
+.app .logo-badge {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border: 2px solid var(--bg);
+  border-radius: var(--radius-full);
+  background: var(--surface-3);
+  color: var(--text);
+}
+.app .logo-badge.gold {
+  background: var(--warning);
+  color: var(--bg);
+}
+.app .note-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+}
+.app .fee-switch {
+  grid-column: 1 / -1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+.app .fee-switch .currency-switch {
+  font-size: var(--font-sm);
+  color: var(--text-2);
+}
+/* The line of a group over its rows: its name, share and sum; it opens the view of the same name. */
+.app .group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: var(--space-4);
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: none;
+  font-size: var(--font-md);
+  font-weight: 700;
+  color: var(--text-2);
+}
+.app .group-head .icon {
+  color: var(--muted);
+}
+.app .group-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+@media (hover: hover) {
+  .app .group-head:hover b {
+    color: var(--accent);
+  }
+}
+.app .group-share {
+  margin-left: auto;
+  font-size: var(--font-sm);
+  font-weight: 500;
+  color: var(--muted);
+}
+.app .group-value {
+  display: grid;
+  min-width: 92px;
+  text-align: right;
+  color: var(--text);
+}
+.app .group-value small {
+  font-size: var(--font-xs);
+  font-weight: 600;
+}
+.app .group-head > .num:last-child {
+  min-width: 92px;
+  text-align: right;
+  color: var(--text);
+}
+/* An account or a fund: who keeps it, or its long name, on a line of its own. */
+.app .coin-name.stacked > span {
+  display: grid;
+  gap: 1px;
+}
+.app .coin-name.stacked small,
+.app .coin-name.stacked b {
+  line-height: 1.25;
+}
+/* A coin or source: name over a thin bar as long as its share, share, value over the move of the last day. */
+.app .coin-row {
+  align-items: center;
+  min-height: 58px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+}
+@media (hover: hover) {
+  .app .coin-row:hover {
+    text-decoration: none;
+  }
+}
+.app label.coin-row {
+  cursor: pointer;
+}
+.app label.coin-row > .coin-percent {
+  display: none;
+}
+.app .coin-row > :not(input) {
+  transition: opacity var(--motion-slow);
+}
+.app .left-out .coin-row > :not(input) {
+  opacity: 0.4;
+}
+.app .coin-name {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.app .coin-name > span {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.app .coin-name b {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--font-lg);
+}
+.app .coin-name small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--font-sm);
+  color: var(--muted);
+}
+.app .coin-share {
+  position: relative;
+  height: 2px;
+  background: var(--surface-3);
+}
+.app .coin-share::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--coin);
+  transform: scaleX(var(--share));
+  transform-origin: left;
+  transition: transform 0.5s var(--ease);
+}
+.app .coin-percent {
+  text-align: right;
+  font-size: var(--font-sm);
+  color: var(--muted);
+}
+.app .coin-end {
+  display: grid;
+  justify-items: end;
+  line-height: 1.35;
+}
+.app .coin-end > .num:first-child {
+  font-size: var(--font-lg);
+  font-weight: 700;
+}
+.app .coin-end .price-change {
+  font-size: var(--font-sm);
+}
+.app .price-change .unit {
+  font-size: var(--font-2xs);
+  color: var(--muted);
+}
+/* The app opens: the coins rise in one after the other and their bars grow. */
+.app .holdings.opening li {
+  animation: rise 0.45s var(--ease) backwards;
+  animation-delay: calc(0.12s + min(var(--row), 9) * 0.045s);
+}
+.app .holdings.opening .coin-share::after {
+  animation: grow 0.6s var(--ease) backwards;
+  animation-delay: calc(0.2s + min(var(--row), 9) * 0.045s);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---- Bar rows ---- */
+
+.app .bar-list {
+  display: grid;
+  gap: 10px;
+}
+.app .bar-item {
+  display: grid;
+  grid-template-columns: minmax(56px, 132px) minmax(0, 1fr) minmax(96px, auto);
+  grid-template-areas: 'name rail value';
+  align-items: center;
+  gap: 14px;
+  min-height: 22px;
+  font-size: var(--font-sm);
+}
+.app .with-share .bar-item {
+  grid-template-columns: minmax(56px, 132px) minmax(0, 1fr) minmax(96px, auto) 48px;
+  grid-template-areas: 'name rail value share';
+}
+.app .bar-name {
+  grid-area: name;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.app .bar-name > a,
+.app .bar-name > span:not(.asset-icon) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app .with-icons .bar-name {
+  font-weight: 600;
+}
+.app .bar-name a {
+  color: var(--text);
+}
+@media (hover: hover) {
+  .app .bar-name a:hover {
+    color: var(--accent);
+    text-decoration: none;
+  }
+}
+.app .bar-rail {
+  grid-area: rail;
+  position: relative;
+  height: 4px;
+  background: var(--surface-3);
+  border-radius: var(--radius-full);
+}
+.app .diverging .bar-rail::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 50%;
+  width: 1px;
+  background: var(--line-strong);
+}
+.app .bar-fill-neutral,
+.app .bar-fill-positive,
+.app .bar-fill-negative {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--data);
+  border-radius: var(--radius-full);
+  opacity: 0.85;
+}
+.app .bar-fill-positive {
+  background: var(--positive);
+}
+.app .bar-fill-negative {
+  background: var(--negative);
+}
+.app .bar-value {
+  grid-area: value;
+}
+.app .bar-share {
+  grid-area: share;
+  font-size: var(--font-xs);
+}
+/* ---- Tables ---- */
+
+.app .table-box {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.app .data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--font-sm);
+}
+.app .data-table th,
+.app .data-table td {
+  line-height: 18px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.app .data-table th {
+  padding-top: 0;
+  font-size: var(--font-xs);
+  font-weight: 500;
+  color: var(--muted);
+}
+.app .data-table th:first-child,
+.app .data-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding-left: 0;
+  background: var(--bg);
+}
+.app .data-table th:last-child,
+.app .data-table td:last-child {
+  padding-right: 0;
+}
+.app .data-table th.num,
+.app .data-table td.num {
+  text-align: right;
+}
+@media (hover: hover) {
+  .app .data-table tbody tr:hover td {
+    background: var(--surface);
+  }
+}
+.app .data-table tfoot td {
+  border-bottom: 0;
+  border-top: 1px solid var(--line-strong);
+  font-weight: 700;
+}
+.app .data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.app .data-table a {
+  color: var(--text);
+}
+@media (hover: hover) {
+  .app .data-table a:hover {
+    color: var(--accent);
+    text-decoration: none;
+  }
+}
+.app .table-more {
+  margin: -6px 0 10px;
+  font-size: var(--font-2xs);
+  color: var(--muted);
+}
+.app .table-empty {
+  color: var(--muted);
+}
+
+/* ---- Charts (uPlot) ---- */
+
+.app .chart {
+  position: relative;
+  margin: 0;
+  border: 0;
+}
+.app .chart-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+  font-size: var(--font-xs);
+  color: var(--muted);
+}
+.app .chart-readout-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  min-height: 20px;
+}
+/* Hero charts: slim fixed lines above the plot (the chart reaches the screen's edges, the text keeps the page's margin). */
+.app .chart-readout.compact {
+  margin-bottom: 6px;
+  padding: 0 var(--gutter);
+}
+.app .chart-readout.compact .chart-readout-line {
+  flex-wrap: nowrap;
+  gap: 14px;
+  height: 18px;
+  min-height: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+/* Mixed mode on a phone: values with currency codes may need a second line, so the line always keeps two. */
+@media (max-width: 640px) {
+  .app .chart-readout.compact.codes .chart-readout-line:first-child {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 0 14px;
+    height: 36px;
+  }
+}
+/* The trades under the finger: buys and sells may need a line each, so the note always keeps two lines. */
+.app .chart-readout.compact .chart-readout-note {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0 14px;
+  height: 36px;
+}
+.app .chart-readout-note .chart-readout-item {
+  align-items: center;
+  height: 18px;
+}
+.app .chart-readout-title {
+  min-width: 7em;
+  color: var(--text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.app .chart-readout-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.app .chart-readout-item b {
+  font-weight: 500;
+  color: var(--text);
+}
+.app .swatch {
+  display: inline-block;
+  width: 12px;
+  height: 0;
+  border-top: 2px solid currentColor;
+  transform: translateY(-3px);
+}
+.app .swatch.dashed {
+  border-top-style: dashed;
+}
+.app .chart-canvas {
+  position: relative;
+  width: 100%;
+  /* A finger scrubs (or in the Move mode moves the chart) sideways; vertical drags still scroll the page. No selection
+     or menu on a long press. */
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.app .chart-canvas.move .u-over {
+  cursor: grab;
+}
+/* The app opens: the line draws itself from the left. Only the picture is cut: a finger finds the whole chart. */
+.app .chart-canvas[data-opening] canvas {
+  animation: draw 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.app .chart-empty {
+  display: grid;
+  place-items: center;
+  font-size: var(--font-xs);
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-medium);
+}
+/* On top of uPlot's own stylesheet (AppLayout.tsx loads it before this one). */
+.uplot {
+  width: 100%;
+  font-family: var(--font);
+}
+.u-hz .u-cursor-x {
+  border-right: 1px solid var(--line-strong);
+}
+.u-cursor-pt {
+  border-radius: var(--radius-full);
+}
+
+/* ---- Warnings: one line with the button that fixes it, over the page's number ---- */
+
+.app .alerts {
+  margin: 0 0 var(--space-4);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+.app .alert {
+  --edge-color: var(--warning);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.app .alert.severe {
+  --edge-color: var(--negative);
+}
+.app .alert.busy {
+  --edge-color: var(--accent);
+}
+.app .alert.busy .warning-dot {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.app .alert-main {
+  flex: 1;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: var(--font-md);
+  font-weight: 500;
+  text-align: left;
+}
+@media (hover: hover) {
+  .app .alert-main:hover {
+    background: none;
+    text-decoration: none;
+  }
+}
+.app .alert-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app .alert-more {
+  flex: none;
+  color: var(--muted);
+}
+.app .alert-action {
+  flex: none;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  font-size: var(--font-md);
+  font-weight: 600;
+  line-height: 44px;
+  color: var(--accent);
+}
+@media (hover: hover) {
+  .app .alert-action:hover {
+    background: none;
+    text-decoration: underline;
+  }
+}
+.app .alerts-open {
+  animation: open 0.2s var(--ease);
+}
+.app .alert-detail {
+  display: block;
+  padding: 0 0 var(--space-2) 18px;
+  font-size: var(--font-sm);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.app .alerts-open > .alert {
+  border-top: 1px solid var(--line);
+}
+.app .alerts-open .alert-main {
+  align-items: flex-start;
+  padding: 11px 0;
+}
+.app .alerts-open .warning-dot {
+  margin-top: 6px;
+}
+.app .alerts-open .alert-title {
+  white-space: normal;
+}
+.app .alerts-open small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--font-xs);
+  line-height: 1.45;
+  color: var(--muted);
+}
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* The same as a part of a page: the differences on Reconciliation, the transfers to check on Transactions. */
+.app .warning-list {
+  --edge-color: var(--warning);
+}
+.app .warning-list.severe {
+  --edge-color: var(--negative);
+}
+.app .warning-list::before {
+  display: none;
+}
+.app .warning-list summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  cursor: pointer;
+  list-style: none;
+}
+.app .warning-list summary::-webkit-details-marker {
+  display: none;
+}
+.app .warning-list summary .icon {
+  margin-left: auto;
+  color: var(--muted);
+  transform: rotate(90deg);
+  transition: transform var(--motion-slow);
+}
+.app .warning-list details[open] summary .icon {
+  transform: rotate(-90deg);
+}
+.app .warning-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--edge-color);
+  border-radius: var(--radius-full);
+}
+.app .warning-summary {
+  display: grid;
+  min-width: 0;
+}
+.app .warning-summary small {
+  font-size: var(--font-xs);
+  color: var(--muted);
+}
+.app .warning-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.app .warning-list li + li,
+.app .warning-list details[open] li:first-child {
+  border-top: 1px solid var(--line);
+}
+/* One kind of warning: the whole row is the link to the page that fixes it. */
+.app .warning-row {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 12px 0;
+  color: var(--text);
+  --edge-color: var(--warning);
+}
+.app .warning-row.severe {
+  --edge-color: var(--negative);
+}
+.app .warning-row.busy {
+  --edge-color: var(--accent);
+}
+@media (hover: hover) {
+  .app .warning-row:hover {
+    text-decoration: none;
+  }
+}
+.app .warning-row .warning-dot {
+  align-self: start;
+  margin-top: 6px;
+}
+.app .warning-row.busy .warning-dot {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.app .warning-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.app .warning-body small {
+  font-size: var(--font-xs);
+  color: var(--muted);
+}
+.app .warning-action {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.app .warning-row .icon {
+  color: var(--muted);
+}
+
+/* ---- Asset parts ---- */
+
+.app .key-buy,
+.app .key-sell {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+}
+.app .key-buy {
+  border-bottom: 6px solid var(--positive);
+}
+.app .key-sell {
+  border-top: 6px solid var(--negative);
+}
+.app strong {
+  font-weight: 600;
+}
+
+/* ---- Tabs of a destination (Performance, Activity) ---- */
+
+/* Wide screens: the hero card on the left, the cards marked .side beside it, all other cards below. */
+.app .tab-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(380px, 32%, 560px);
+  grid-auto-flow: row dense;
+  align-items: start;
+  column-gap: var(--column-gap);
+}
+.app .tab-page > * {
+  grid-column: 1 / -1;
+}
+.app .tab-page > .hero {
+  grid-column: 1;
+  grid-row: span 2;
+}
+.app .tab-page > .side {
+  grid-column: 2;
+}
+.app .tab-page > .side:nth-child(2) {
+  padding-top: 0;
+  border-top: 0;
+}
+/* A tab page without side cards: the hero takes the whole width. */
+.app .tab-page:not(:has(> .side)) > .hero {
+  grid-column: 1 / -1;
+  grid-row: auto;
+}
+.app .hero-chart.inset {
+  margin-left: 0;
+  margin-right: 0;
+}
+.app .hero-chart.inset .skeleton {
+  margin: 0;
+}
+.app .hero-change .asset-icon {
+  align-self: center;
+}
+.app .hero-value-missing {
+  font-size: var(--font-3xl);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+}
+.app .figure-missing {
+  font-size: var(--font-sm);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Bars in the narrow side cards: name and value above the bar, as on phones. */
+.app .tab-page > .side .bar-item,
+.app .tab-page > .side .with-share .bar-item {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'name value' 'rail rail';
+  gap: 6px 12px;
+}
+.app .tab-page > .side .with-share .bar-item {
+  grid-template-columns: minmax(0, 1fr) auto 44px;
+  grid-template-areas: 'name value share' 'rail rail rail';
+}
+
+/* ---- Privacy mode ---- */
+
+.app .masked {
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+.app .hero-value > .masked {
+  font-size: var(--font-4xl);
+  line-height: calc(1.12 * var(--font-hero-size));
+}
+.app .privacy-toggle {
+  cursor: pointer;
+}
+.app .privacy-toggle .switch {
+  margin-left: auto;
+}
+.app .privacy-toggle > span {
+  white-space: nowrap;
+}
+.app .app-side-foot .privacy-toggle {
+  gap: 10px;
+}
+.app .privacy-toggle:has(.switch:checked) .icon {
+  color: var(--accent);
+}
+
+/* ---- Tablet and phone ---- */
+
+@media (max-width: 1100px) {
+  .app .overview {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: 'alerts' 'hero' 'holdings' 'totals';
+  }
+  .app .totals {
+    padding-top: var(--card-pad);
+  }
+  .app .tab-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .tab-page > .hero,
+  .app .tab-page > .side {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .app .tab-page > .side:nth-child(2) {
+    padding-top: var(--card-pad);
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* ---- A page with two columns: rows as columns, and no holes ---- */
+
+@media (min-width: 1101px) {
+  /* A long list over the whole width: what stands under each other on a phone has a column of its own. */
+  .app .in-columns .list-row {
+    grid-template-columns: 32px minmax(0, 1.4fr) minmax(0, 1fr);
+    min-height: 50px;
+    padding: 6px 0;
+  }
+  .app .in-columns .list-row.no-icon {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+  .app .in-columns .list-row-main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .app .in-columns .list-row-end {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--space-4);
+  }
+  .app .in-columns .list-row-end > .num {
+    flex: 0 0 170px;
+  }
+  .app .in-columns .list-row-end > small {
+    flex: 1;
+    max-width: none;
+    font-size: var(--font-sm);
+  }
+  .app .in-columns .list-row-main small {
+    font-size: var(--font-sm);
+  }
+  /* What is held as a table: every number in a column of its own, the same ones for the kinds and for all they hold. */
+  .app .invested {
+    display: grid;
+    grid-template-columns: 32px minmax(200px, 1.4fr) repeat(4, minmax(max-content, 1fr));
+    column-gap: var(--space-4);
+  }
+  .app .invested > div,
+  .app .invested ul,
+  .app .invested li,
+  .app .invested .group-head,
+  .app .invested-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+  .app .invested ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .app .invested .group-head {
+    gap: normal;
+  }
+  .app .invested li + li {
+    border-top: 1px solid var(--line);
+  }
+  .app .invested-row {
+    min-height: 50px;
+    color: var(--text);
+  }
+  .app .invested .group-name,
+  .app .invested .invested-wide {
+    grid-column: span 2;
+  }
+  .app .invested :is(.invested-row, .group-head) > .num {
+    text-align: right;
+    font-size: var(--font-md);
+  }
+  .app .invested .invested-row > b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--font-lg);
+  }
+  .app .invested .group-head > .num:first-of-type {
+    color: var(--text-2);
+  }
+  .app .invested-row > .num:last-child {
+    font-size: var(--font-lg);
+    font-weight: 700;
+  }
+  .app .invested-titles {
+    min-height: 0;
+    margin-bottom: calc(-1 * var(--space-3));
+    font-size: var(--font-xs);
+    color: var(--muted);
+  }
+  .app .invested-titles > span {
+    text-align: right;
+  }
+  /* The first section beside the chart begins where the page does. */
+  .app .tab-page > .side:not(.side ~ .side) {
+    padding-top: 0;
+    border-top: 0;
+  }
+  /* The only section beside the chart: as high as that, with bars to match. */
+  .app .tab-page > .side.fill {
+    display: flex;
+    flex-direction: column;
+    grid-row: span 2;
+    align-self: stretch;
+  }
+  .app .side.fill .bar-list {
+    flex: 1;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+  .app .side.fill .bar-item {
+    align-content: center;
+  }
+  .app .side.fill .bar-rail {
+    height: 18px;
+  }
+  /* Under both columns, its rows beside each other. */
+  .app .tab-page > .side.across {
+    grid-column: 1 / -1;
+  }
+  .app .across .list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    column-gap: var(--column-gap);
+  }
+  .app .across .list > li {
+    border-top: 1px solid var(--line);
+  }
+  .app .month-bars button > span {
+    height: 130px;
+  }
+  .app .month-bars i {
+    width: 44%;
+    min-width: 28px;
+  }
+}
+@media (min-width: 1500px) {
+  .app .figures:has(> :nth-child(5):last-child) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  /* Two rows beside each other, with a track of its own between them. */
+  .app .holdings.under .held {
+    grid-template-columns: 32px minmax(0, 1fr) auto auto 14px 32px minmax(0, 1fr) auto auto;
+  }
+  .app .holdings.under .held li {
+    grid-column: 1 / span 4;
+  }
+  .app .holdings.under .held li:nth-child(even) {
+    grid-column: 6 / -1;
+  }
+  .app .month-bars button > span {
+    height: 170px;
+  }
+}
+
+/* Phone layout of the shell (same width as MENU_QUERY in useNarrow.ts). */
+@media (max-width: 900px) {
+  .app {
+    --card-pad: 20px;
+    --gutter: var(--space-4);
+  }
+  .app .app-main {
+    padding: 4px var(--space-4) calc(var(--tab-bar-height) + env(safe-area-inset-bottom) + 24px);
+  }
+  .app .group-tabs {
+    gap: 14px;
+    margin: 0 calc(-1 * var(--space-4)) 14px;
+    padding: 0 var(--space-4);
+  }
+  .app .views {
+    margin: 0 calc(-1 * var(--space-4)) var(--space-3);
+    padding: 0 var(--space-4);
+  }
+  .app .views button {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Tap targets: tabs and small buttons grow to about 44px of touchable height on phones. */
+  .app .seg button {
+    min-height: 44px;
+  }
+  .app .chart-tool {
+    min-width: 38px;
+    min-height: 36px;
+  }
+  .app .chart-tools {
+    top: -9px;
+  }
+  .app .page-head {
+    margin-bottom: var(--space-4);
+  }
+  .app .page-controls .icon-button.label-on-wide {
+    width: var(--control-height);
+    padding: 0;
+  }
+  .app .page-controls .icon-button.label-on-wide span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .app .page-controls {
+    align-items: stretch;
+  }
+  .app .hero-value {
+    --font-hero-size: var(--font-hero-phone);
+  }
+  .app .hero-value-missing {
+    font-size: var(--font-2xl);
+  }
+  /* A long quantity takes a little from its neighbours instead of touching them. */
+  .app .figures:nth-child(n) {
+    grid-template-columns: repeat(3, minmax(min-content, 1fr));
+    gap: 16px 12px;
+  }
+  /* Mixed mode: an amount with its currency code needs half of a phone. */
+  .app .figures:nth-child(n):has(.currency-code) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* A label may take two lines: the labels and the numbers of a row still sit on one line each. */
+  .app .figure {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  .app .figure dt {
+    align-self: end;
+    overflow: visible;
+  }
+  .app .figure dt,
+  .app .figure dd .num {
+    white-space: normal;
+  }
+  .app .figure dd {
+    font-size: var(--font-lg);
+  }
+  .app .held {
+    column-gap: 12px;
+  }
+  .app .holdings-head {
+    gap: 14px;
+  }
+  .app .holdings-head > .seg {
+    gap: var(--space-4);
+  }
+  .app .first-run {
+    padding: 12px 0 116px;
+  }
+  .app .bar-item,
+  .app .with-share .bar-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'name value' 'rail rail';
+    gap: 6px 12px;
+  }
+  .app .with-share .bar-item {
+    grid-template-columns: minmax(0, 1fr) auto 44px;
+    grid-template-areas: 'name value share' 'rail rail rail';
+  }
+  .app .bar-list {
+    gap: 14px;
+  }
+  .app .data-table th,
+  .app .data-table td {
+    padding: 10px 8px;
+  }
+  .app .data-table th {
+    padding-top: 0;
+  }
+  .app .hide-phone {
+    display: none;
+  }
+  .app .warning-action {
+    display: none;
+  }
+  .app .chart-readout-line {
+    gap: 2px 14px;
+  }
+}
+
+/* Very narrow phones: the change lines and the percent on the pills close up. */
+@media (max-width: 370px) {
+  .app .hero-change,
+  .app .hero-changes {
+    column-gap: 8px;
+    font-size: var(--font-md);
+  }
+  .app .range-pills button > small {
+    letter-spacing: -0.04em;
+  }
+}
+
+/* No room for the second way to Assets (the first is the tab bar). */
+
+/* Below 390 px only the mark stays (the link keeps its name "WealthView"). */
+@media (max-width: 389px) {
+  .app .app-top .app-wordmark {
+    display: none;
+  }
+}
+
+/* Fixed navigation would cover the last rows of every printed page. */
+@media print {
+  .app.app-desktop {
+    display: block;
+  }
+  .app .app-side,
+  .app .app-top,
+  .app .app-tabbar {
+    display: none;
+  }
+  .app .list-row,
+  .app .coin-row {
+    break-inside: avoid;
+  }
+}
+
+/* ---- Pages glide (layout/glide.ts names the direction on <html>) ---- */
+
+/* The frame around the pages stays where it is; only the page itself moves. */
+.app .app-top {
+  view-transition-name: top;
+}
+.app .app-side,
+.app .app-tabbar {
+  view-transition-name: bar;
+}
+.app .group-tabs {
+  view-transition-name: tabs;
+}
+.app .toast {
+  view-transition-name: toast;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-group(top),
+::view-transition-group(bar),
+::view-transition-group(tabs),
+::view-transition-group(toast),
+::view-transition-new(top),
+::view-transition-new(bar),
+::view-transition-new(tabs),
+::view-transition-new(toast) {
+  animation: none;
+}
+::view-transition-old(top),
+::view-transition-old(bar),
+::view-transition-old(tabs),
+::view-transition-old(toast) {
+  display: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+/* Another tab or destination: a short step to its side. */
+::view-transition-old(root) {
+  animation: page-out 0.1s ease-out both;
+}
+::view-transition-new(root) {
+  animation: page-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+:root[data-glide='next'],
+:root[data-glide='over'],
+:root[data-glide='swipe-next'] {
+  --from: 28px;
+}
+:root[data-glide='previous'],
+:root[data-glide='off'],
+:root[data-glide='swipe-previous'] {
+  --from: -28px;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 0));
+  }
+}
+/* On a phone a coin comes in over the page it was opened from and leaves to the same side; the next coin pushes. */
+@media (max-width: 900px) {
+  :root[data-glide='over']::view-transition-new(root),
+  :root[data-glide='swipe-next']::view-transition-new(root) {
+    animation: from-right 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  :root[data-glide='over']::view-transition-old(root) {
+    animation: step-back 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  :root[data-glide='off']::view-transition-old(root) {
+    z-index: 1;
+    animation: from-right 0.28s cubic-bezier(0.4, 0, 0.8, 0.6) reverse both;
+  }
+  :root[data-glide='off']::view-transition-new(root) {
+    animation: step-back 0.28s cubic-bezier(0.4, 0, 0.8, 0.6) reverse both;
+  }
+  :root[data-glide='swipe-next']::view-transition-old(root),
+  :root[data-glide='swipe-previous']::view-transition-new(root) {
+    animation: from-left 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  :root[data-glide='swipe-next']::view-transition-old(root) {
+    animation-name: to-left;
+  }
+  :root[data-glide='swipe-previous']::view-transition-old(root) {
+    animation: to-right 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+@keyframes from-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes from-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes to-left {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes to-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes step-back {
+  to {
+    opacity: 0.4;
+    transform: translateX(-24%);
+  }
+}
+
+/* ---- The line of what counts, the sum under a big number, the months of Money ---- */
+
+.app .counted {
+  height: 20px;
+  margin: 0 0 var(--space-2);
+}
+.app .info-face {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--font-xs);
+  color: var(--muted);
+  opacity: 0.75;
+}
+.app .info-face .source-logo {
+  border-radius: var(--radius-small);
+}
+.app .sum {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 340px;
+  margin: var(--space-3) 0 0;
+}
+.app .sum > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.app .sum dt {
+  color: var(--muted);
+}
+.app .sum dt > span:first-child {
+  display: inline-block;
+  width: 14px;
+}
+.app .sum dd {
+  margin: 0;
+  font-weight: 600;
+}
+.app .sum dt > i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+}
+.app .sum dt > small {
+  display: block;
+  padding-left: 14px;
+  font-size: var(--font-xs);
+}
+.app .sum > .sum-total {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+.app .sum > .sum-total dt {
+  color: var(--text);
+  font-weight: 600;
+}
+.app .row-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.app .row-link .list-row-end small:has(.currency-code) {
+  max-width: none;
+  white-space: nowrap;
+}
+.app .rest {
+  border-top: 1px solid var(--line);
+}
+.app .month-pick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: calc(var(--space-3) * -1);
+}
+.app .month-pick button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+}
+.app .month-pick button:disabled {
+  opacity: 0.3;
+}
+.app .month-pick b {
+  min-width: 80px;
+  text-align: center;
+}
+.app .month-bars {
+  margin: 0;
+}
+.app .month-bars figcaption {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-sm);
+  color: var(--muted);
+}
+.app .month-bars figcaption .in {
+  color: var(--series-1);
+}
+.app .month-bars figcaption .out {
+  color: var(--series-6);
+}
+.app .month-bars > div {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.app .month-bars button {
+  display: block;
+  flex: 1 0 45px;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--font-xs);
+}
+.app .month-bars button > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 98px;
+}
+.app .month-bars button > .out {
+  justify-content: flex-start;
+  border-top: 1px solid var(--line);
+}
+.app .month-bars button > .in > .num {
+  color: var(--series-1);
+}
+.app .month-bars button > .out > .num {
+  color: var(--series-6);
+}
+/* The bar takes what the number leaves. */
+.app .month-bars i {
+  flex: 0 1 auto;
+  width: 28px;
+  max-height: calc(100% - 18px);
+  background: var(--series-1);
+  opacity: 0.5;
+}
+.app .month-bars .out i {
+  background: var(--series-6);
+}
+@media (hover: hover) {
+  .app .month-bars button:hover i {
+    opacity: 1;
+  }
+}
+.app .month-bars button[aria-pressed='true'] i {
+  opacity: 1;
+}
+.app .month-bars small {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--muted);
+}
+.app .month-bars button[aria-pressed='true'] small {
+  color: var(--text);
+  font-weight: 600;
+}
+.app .month-bars b {
+  font-size: var(--font-sm);
+  font-weight: 600;
+}
+.app .category-names > li,
+.app .category-names form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.app .category-names > li {
+  padding: var(--space-1) 0;
+}
+.app .category-names form,
+.app .category-names input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---- The page of an account ---- */
+
+.app .entries input[type='search'] {
+  margin-bottom: var(--space-2);
+}
+
+/* ---- Shops the app does not know ---- */
+
+.app .shop-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+}
+.app .shop-list > li > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.app .shop-list form {
+  display: flex;
+  gap: var(--space-2);
+}
+.app .shop-list input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Something new is behind this link: quiet, no number. */
+.app .news-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+}
+.app .top-button {
+  position: relative;
+}
+.app .top-button .news-dot {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+}
+
+/* The way out of the demo needs the room of the name on a phone. */
+.app .leave-demo {
+  white-space: nowrap;
+}
+.app .app-top:has(.leave-demo) .app-wordmark {
+  display: none;
+}

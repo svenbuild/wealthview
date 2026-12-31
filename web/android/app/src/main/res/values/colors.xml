@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Page background and text of the web app (web/src/styles/tokens.css): no white flash while it loads. The background is also the background layer of the app icon. -->
+    <color name="app_background">#000000</color>
+    <color name="app_text">#ECECEE</color>
+    <!-- The home screen widget, the same colors as the web app. -->
+    <color name="app_muted">#8B8B92</color>
+    <color name="app_line">#1F1F23</color>
+    <color name="app_accent">#8FD3C7</color>
+    <color name="app_positive">#6FD08C</color>
+    <color name="app_negative">#F07A7A</color>
+    <color name="app_data">#8DB7E0</color>
+</resources>

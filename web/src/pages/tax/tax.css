@@ -1,0 +1,111 @@
+/* Taxes page: the upload button (a label around a file input),
+   the taxpayer form and the points to check. Scoped to .manage; the groups and rows come from the settings page. */
+
+.manage .tax label.button {
+  position: relative;
+}
+.manage .tax label.button.disabled {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* The taxpayer's details: two columns of labelled fields, one on a phone. */
+.manage .tax-person {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.manage .tax-person label {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--font-sm);
+  color: var(--text-2);
+}
+.manage .tax-person .wide {
+  grid-column: 1 / -1;
+}
+.manage .tax-points {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+  font-size: var(--font-sm);
+  line-height: 1.5;
+}
+/* Funds, shares and accounts: long names wrap, so the table fits a phone. */
+.manage .tax-bank td {
+  vertical-align: top;
+  white-space: normal;
+}
+.manage .tax-bank td:first-child {
+  overflow-wrap: anywhere;
+}
+.manage .tax-bank small {
+  display: block;
+  font-size: var(--font-xs);
+  color: var(--muted);
+}
+@media (max-width: 600px) {
+  .manage .tax-person {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The papers of a year: a row per kind that also takes dropped files, its files under it. */
+.manage .paper-row {
+  padding: var(--space-3) 0;
+}
+.manage .paper-row + .paper-row {
+  border-top: 1px solid var(--line);
+}
+.manage .paper-row.over {
+  outline: 1px dashed var(--accent);
+  outline-offset: var(--space-1);
+}
+.manage .paper-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+/* A camera is at hand on a phone only. */
+.manage .paper-photo {
+  display: none;
+}
+@media (pointer: coarse) {
+  .manage .paper-photo {
+    display: inline-flex;
+  }
+}
+.manage .paper-list {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.manage .paper-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+.manage .paper-list a:not(.button) {
+  overflow-wrap: anywhere;
+}
+.manage .paper-list small {
+  display: block;
+  font-size: var(--font-xs);
+  color: var(--muted);
+}
+.manage .paper-all {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+.manage .paper-all .sub {
+  flex: 1 1 200px;
+  margin: 0;
+}

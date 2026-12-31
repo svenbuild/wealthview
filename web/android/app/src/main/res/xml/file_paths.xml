@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only downloaded updates (cache/updates/) with the system installer, and the places the camera writes a photo to: of the
+     code with the address of the server, and for an upload. -->
+<paths>
+    <cache-path name="updates" path="updates/" />
+    <cache-path name="code" path="code/" />
+    <external-files-path name="photos" path="Pictures/" />
+</paths>

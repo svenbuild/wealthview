@@ -1,0 +1,3 @@
+#!/bin/sh
+# WealthView's commands inside the container; without one it lists them.
+exec node /app/server/dist/cli.js "$@"

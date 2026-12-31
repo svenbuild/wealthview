@@ -1,0 +1,83 @@
+// Reconciliation (DESIGN.md 2.6): the balance computed from the stored entries at the time of the newest snapshot of
+// an account, compared with the balance the source reported then. Computed on request, so it always matches the data.
+import Big from 'big.js';
+import { accountName, MANUAL_SOURCE_ID, TRANSIT_ACCOUNT_ID, type AssetKind, type ReconciliationRow, type SourceKind } from '@wealthview/shared';
+import { FUTURES_ACCOUNT } from '../connectors/kraken/ledger';
+import type { Db } from '../db/db';
+import { keepUntilChanged } from '../db/kept';
+import { listAccounts, listDuplicates } from '../db/repo/accounts';
+import { listAssets } from '../db/repo/assets';
+import { latestSnapshots } from '../db/repo/snapshots';
+import { listSources } from '../db/repo/sources';
+import { pushTo } from './maps';
+import { engineEntries } from './recompute';
+
+/** Relative tolerance: 0.1 % of the position. */
+const DRIFT_SHARE = 0.001;
+
+/** Why a source names no balance; null: nothing special to say. */
+function missingBalance(source: SourceKind | undefined, account: string, asset: AssetKind | undefined): string | null {
+  if (source === 'kraken' && account === FUTURES_ACCOUNT) return 'Kraken reports it only with a Futures key (Sources, Kraken): until then what an open position has made or lost is not included';
+  if (asset !== 'fund' && asset !== 'stock') return null;
+  return source === 'finanzeninvest'
+    ? 'The broker names the units only in its file (Add files on Sources). Until the next one they are worked out from the purchases.'
+    : 'The bank does not send how many units there are. The number is what was held at the start plus every purchase in the bookings of the account: compare it with the statement of the bank.';
+}
+
+/** Kept in memory until something it compares changes, and shared: never change it. */
+export const reconcile = keepUntilChanged(['account', 'asset', 'balance_snapshot', 'entry', 'entry_override', 'source'], (db: Db): ReconciliationRow[] => {
+  const accounts = new Map(listAccounts(db).map((account) => [account.id, account]));
+  const sources = new Map(listSources(db).map((source) => [source.id, source]));
+  const assets = new Map(listAssets(db).map((asset) => [asset.id, asset]));
+  const entries = engineEntries(db);
+  // Accounts another (older) source reads too are left out, like their entries.
+  const duplicates = listDuplicates(db);
+
+  // The runner stores every asset an account knows in each report (0 when left out), so the newest snapshot of an
+  // account and asset is its newest reported balance, compared with the entries up to its own time.
+  const snapshots = new Map(latestSnapshots(db).map((snapshot) => [`${snapshot.accountId}|${snapshot.assetId}`, snapshot]));
+  const entriesByKey = new Map<string, typeof entries>();
+  for (const entry of entries) pushTo(entriesByKey, `${entry.accountId}|${entry.assetId}`, entry);
+  const keys = new Set([...snapshots.keys(), ...entriesByKey.keys()]);
+
+  const rows: ReconciliationRow[] = [];
+  for (const key of keys) {
+    const [accountId, assetId] = key.split('|') as [string, string];
+    const account = accounts.get(accountId);
+    // Hidden assets (spam tokens, or hidden in Settings) are not compared: a scam token's Transfer events are often fake.
+    // Manual accounts have no balance to compare with.
+    if (!account || accountId === TRANSIT_ACCOUNT_ID || account.sourceId === MANUAL_SOURCE_ID || duplicates.has(accountId) || assets.get(assetId)?.hidden) continue;
+    const asset = assets.get(assetId);
+    const source = sources.get(account.sourceId);
+    const snapshot = snapshots.get(key);
+    const time = snapshot?.time ?? null;
+    const computed = (entriesByKey.get(key) ?? [])
+      .filter((entry) => time === null || entry.time <= time)
+      .reduce((sum, entry) => sum.plus(entry.amount), new Big(0));
+    const reported = snapshot ? new Big(snapshot.amount) : null;
+    if (computed.eq(0) && (reported === null || reported.eq(0))) continue;
+
+    const difference = reported === null ? null : reported.minus(computed);
+    // A bank names every cent: a missing booking is small next to the balance.
+    const unit = 10 ** -(asset?.decimals ?? 8);
+    const tolerance = account.type === 'bank' ? unit / 2 : Math.max(Math.abs(computed.toNumber()) * DRIFT_SHARE, unit);
+    const comparable = snapshot !== undefined && snapshot.aligned && account.backfillComplete;
+    rows.push({
+      accountId,
+      accountName: accountName(account),
+      sourceName: source?.name ?? account.sourceId,
+      sourceKind: source?.kind ?? null,
+      assetId,
+      symbol: asset?.symbol ?? assetId,
+      computed: computed.toFixed(),
+      reported: reported?.toFixed() ?? null,
+      difference: comparable ? difference!.toFixed() : null,
+      status: !comparable ? 'unavailable' : Math.abs(difference!.toNumber()) > tolerance ? 'drift' : 'ok',
+      snapshotTime: time,
+      note: snapshot ? null : missingBalance(source?.kind, account.externalId, asset?.kind),
+    });
+  }
+  return rows.sort(
+    (a, b) => a.sourceName.localeCompare(b.sourceName) || a.accountName.localeCompare(b.accountName) || a.symbol.localeCompare(b.symbol),
+  );
+});

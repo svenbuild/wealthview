@@ -1,0 +1,21 @@
+{
+  "L01AAA-DEPOS-IT0001": { "refid": "RDEP01", "time": 1700000000, "type": "deposit", "subtype": "", "aclass": "currency", "asset": "ZCHF", "amount": "1000.0000", "fee": "0.0000", "balance": "1000.0000" },
+  "L02AAA-TRADE-CHF001": { "refid": "TRADE1", "time": 1700000100.1234, "type": "trade", "subtype": "", "aclass": "currency", "asset": "ZCHF", "amount": "-500.0000", "fee": "0.8000", "balance": "499.2000" },
+  "L03AAA-TRADE-BTC001": { "refid": "TRADE1", "time": 1700000100.1234, "type": "trade", "subtype": "", "aclass": "currency", "asset": "XXBT", "amount": "0.0125000000", "fee": "0.0000000000", "balance": "0.0125000000" },
+  "L04AAA-SPEND-CHF001": { "refid": "BUYCR1", "time": 1700000200, "type": "spend", "subtype": "", "aclass": "currency", "asset": "ZCHF", "amount": "-100.0000", "fee": "1.5000", "balance": "397.7000" },
+  "L05AAA-RECEI-ETH001": { "refid": "BUYCR1", "time": 1700000200, "type": "receive", "subtype": "", "aclass": "currency", "asset": "XETH", "amount": "0.0400000000", "fee": "0.0000000000", "balance": "0.0400000000" },
+  "L06AAA-CONVE-ETH001": { "refid": "CONV01", "time": 1700000300, "type": "conversion", "subtype": "", "aclass": "currency", "asset": "XETH", "amount": "-0.0100000000", "fee": "0.0000000000", "balance": "0.0300000000" },
+  "L07AAA-CONVE-DOT001": { "refid": "CONV01", "time": 1700000300, "type": "conversion", "subtype": "", "aclass": "currency", "asset": "DOT", "amount": "5.0000000000", "fee": "0.0000000000", "balance": "5.0000000000" },
+  "L08AAA-WITHD-BTC001": { "refid": "WDBTC1", "time": 1700000400, "type": "withdrawal", "subtype": "", "aclass": "currency", "asset": "XXBT", "amount": "-0.0050000000", "fee": "0.0000200000", "balance": "0.0074800000" },
+  "L09AAA-STAKI-DOT001": { "refid": "STAKE1", "time": 1700000500, "type": "staking", "subtype": "", "aclass": "currency", "asset": "DOT.S", "amount": "0.0500000000", "fee": "0.0000000000", "balance": "2.0500000000" },
+  "L10AAA-EARNR-ETH001": { "refid": "EARNR1", "time": 1700000600, "type": "earn", "subtype": "reward", "aclass": "currency", "asset": "ETH.S", "amount": "0.0001000000", "fee": "0.0000000000", "balance": "0.0201000000" },
+  "L11AAA-EARNA-ETH001": { "refid": "EARNA1", "time": 1700000700, "type": "earn", "subtype": "allocation", "aclass": "currency", "asset": "XETH", "amount": "-0.0200000000", "fee": "0.0000000000", "balance": "0.0100000000" },
+  "L12AAA-EARNA-ETH002": { "refid": "EARNA1", "time": 1700000700, "type": "earn", "subtype": "allocation", "aclass": "currency", "asset": "ETH.S", "amount": "0.0200000000", "fee": "0.0000000000", "balance": "0.0200000000" },
+  "L13AAA-MARGI-USD001": { "refid": "MARGN1", "time": 1700000800, "type": "margin", "subtype": "", "aclass": "currency", "asset": "ZUSD", "amount": "-3.2000", "fee": "0.0000", "balance": "26.8000" },
+  "L14AAA-TRADE-KFE001": { "refid": "TRADE2", "time": 1700000900, "type": "trade", "subtype": "", "aclass": "currency", "asset": "KFEE", "amount": "-50.00", "fee": "0.00", "balance": "950.00" },
+  "L15AAA-TRADE-BTC002": { "refid": "TRADE2", "time": 1700000900, "type": "trade", "subtype": "", "aclass": "currency", "asset": "XXBT", "amount": "-0.0010000000", "fee": "0.0000000000", "balance": "0.0064800000" },
+  "L16AAA-TRADE-USD002": { "refid": "TRADE2", "time": 1700000900, "type": "trade", "subtype": "", "aclass": "currency", "asset": "ZUSD", "amount": "30.0000", "fee": "0.0000", "balance": "30.0000" },
+  "L17AAA-TRANS-DOT001": { "refid": "STKTR1", "time": 1700001000, "type": "transfer", "subtype": "spottostaking", "aclass": "currency", "asset": "DOT", "amount": "-2.0000000000", "fee": "0.0000000000", "balance": "3.0000000000" },
+  "L18AAA-TRANS-DOT002": { "refid": "STKTR1", "time": 1700001000, "type": "transfer", "subtype": "stakingfromspot", "aclass": "currency", "asset": "DOT.S", "amount": "2.0000000000", "fee": "0.0000000000", "balance": "2.0000000000" },
+  "L19AAA-TRANS-ETW001": { "refid": "AIRDR1", "time": 1700001100, "type": "transfer", "subtype": "", "aclass": "currency", "asset": "ETHW", "amount": "0.5000000000", "fee": "0.0000000000", "balance": "0.5000000000" }
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The line in the list of widgets (previewLayout); a placed widget draws its own. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp"
+    android:height="60dp"
+    android:viewportWidth="180"
+    android:viewportHeight="60">
+    <path
+        android:pathData="M3 56L20 44L36 46L54 34L70 38L88 24L104 28L122 10L140 18L158 8L177 12"
+        android:strokeColor="@color/app_data"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.75" />
+</vector>

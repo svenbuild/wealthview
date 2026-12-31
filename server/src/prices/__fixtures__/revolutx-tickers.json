@@ -1,0 +1,88 @@
+{
+ "data": [
+  {
+   "symbol": "BTC/USD",
+   "bid": "59951.43",
+   "ask": "59973.70",
+   "mid": "59962.56",
+   "index_price": "59966.21",
+   "last_price": "59942.14",
+   "low_24h": "57753.17",
+   "high_24h": "60873",
+   "price_change_24h": "2033.86",
+   "volume_24h": "99.04",
+   "quote_volume_24h": "5887590.16",
+   "region": "EEA"
+  },
+  {
+   "symbol": "BABY/USD",
+   "bid": "0.00772729",
+   "ask": "0.00777325",
+   "mid": "0.00775027",
+   "index_price": "0.00802969",
+   "last_price": "0.00770827",
+   "low_24h": "0.00726792",
+   "high_24h": "0.00776544",
+   "price_change_24h": "0.000213",
+   "volume_24h": "280333.61",
+   "quote_volume_24h": "2061.70",
+   "region": "EEA"
+  },
+  {
+   "symbol": "SUI/USD",
+   "bid": "0.6487",
+   "ask": "0.6511",
+   "mid": "0.6499",
+   "index_price": "0.6497",
+   "last_price": "0.6504",
+   "low_24h": "0.6182",
+   "high_24h": "0.6544",
+   "price_change_24h": "0.0322",
+   "volume_24h": "224215.40",
+   "quote_volume_24h": "144563.19",
+   "region": "EEA"
+  },
+  {
+   "symbol": "BABY/USD",
+   "bid": "0.00772729",
+   "ask": "0.00777001",
+   "mid": "0.00774865",
+   "index_price": "0.00802969",
+   "last_price": "0.00771010",
+   "low_24h": "0.00727774",
+   "high_24h": "0.00778958",
+   "price_change_24h": "0.000174",
+   "volume_24h": "10016.29",
+   "quote_volume_24h": "74.95",
+   "region": "UK"
+  },
+  {
+   "symbol": "SUI/USD",
+   "bid": "0.6486",
+   "ask": "0.6501",
+   "mid": "0.6493",
+   "index_price": "0.6497",
+   "last_price": "0.6501",
+   "low_24h": "0.615",
+   "high_24h": "0.6548",
+   "price_change_24h": "0.0307",
+   "volume_24h": "58076.12",
+   "quote_volume_24h": "37250.92",
+   "region": "UK"
+  },
+  {
+   "symbol": "BTC/USD",
+   "bid": "59951.43",
+   "ask": "59973.70",
+   "mid": "59962.56",
+   "index_price": "59966.21",
+   "last_price": "59943.73",
+   "low_24h": "57769",
+   "high_24h": "60767.84",
+   "price_change_24h": "1979.21",
+   "volume_24h": "59.83",
+   "quote_volume_24h": "3565370.12",
+   "region": "UK"
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+// What the money of a month went to, as bars; a tap shows the bookings. What was put into investments stands apart: it
+// was not spent.
+import { useState } from 'react';
+import type { MoneyResponse } from '@wealthview/shared';
+import { WayIcon } from '../AssetIcon';
+import { BarRows } from '../bars/BarRows';
+import { Section } from '../layout/Page';
+import type { IconName } from '../layout/icons';
+import { ListRow } from '../list/List';
+import { Value } from '../Value';
+import { CategoriesSheet } from './CategoriesSheet';
+
+const ICONS: Record<string, IconName> = { food: 'Food', transport: 'Transport', shopping: 'Shopping', subscriptions: 'Sync', leisure: 'Leisure', fixed: 'Home', people: 'Shared', cash: 'Cash' };
+
+/** Its first and last day, for the list of bookings. */
+function span(month: string): Record<string, string> {
+  const last = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 0)).toISOString().slice(0, 10);
+  return { from: `${month}-01`, to: last };
+}
+
+export function Spending({ data, month, shops, onShops, onChanged }: { shops: number; onShops(): void;  data: MoneyResponse; month: MoneyResponse['monthly'][number]; onChanged(): void }) {
+  const [editing, setEditing] = useState(false);
+  const { currency, categories } = data;
+  const rows = data.spending
+    .filter((row) => row.month === month.month)
+    .map((row) => ({ key: row.category, label: categories.find((item) => item.id === row.category)?.name ?? row.category, value: row.value, share: month.out > 0 && row.value > 0 ? row.value / month.out : null }))
+    .sort((a, b) => b.value - a.value);
+  return (
+    <Section
+      title="Where it went"
+      className="side"
+      info="The app sorts by the name of the shop. Wrong? Open the booking and pick another category: it then counts for every booking of that shop."
+      aside={
+        <button type="button" className="quiet" onClick={() => setEditing(true)}>
+          Categories
+        </button>
+      }
+    >
+      <BarRows
+        rows={rows}
+        format="money"
+        currency={currency}
+        icon={(row) => <WayIcon name={ICONS[row.key] ?? 'More'} size={24} />}
+        linkTo={(row) => `/transactions?${new URLSearchParams({ category: row.key, ...span(month.month) })}`}
+        empty="Nothing spent this month"
+      />
+      {shops > 0 ? <ListRow className="rest" icon={<WayIcon name="More" />} title={shops === 1 ? '1 shop to sort' : `${shops} shops to sort`} sub="Say once what it is" onClick={onShops} /> : null}
+      {Math.abs(month.invested) >= 0.005 ? (
+        <ListRow className="rest" icon={<WayIcon name="Investments" />} title={month.invested > 0 ? 'Put into investments' : 'Taken out of investments'} sub="Kept, not spent" end={<Value value={Math.abs(month.invested)} format="money" currency={currency} />} />
+      ) : null}
+      {editing ? <CategoriesSheet categories={categories} onClose={() => setEditing(false)} onChanged={onChanged} /> : null}
+    </Section>
+  );
+}

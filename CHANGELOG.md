@@ -1,0 +1,10 @@
+# Changes
+
+What is new for people who use WealthView. A part "Security" means: update soon.
+
+## Unreleased
+
+- First public version: net worth, investments, money, plan and Swiss taxes in one place, on your own server.
+- Set up in three steps with one file, without any key.
+- Reads Kraken, Revolut X, Revolut, Raiffeisen, Finanzen Invest and hardware wallets, and takes what you write down by hand.
+- An Android app for any WealthView server, with a widget and quiet notifications.

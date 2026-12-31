@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+artifacts
+data
+docker/secrets
+.git
+*.db
+*.log
+**/.env
+**/.env.*
+**/*.jks
+**/*.keystore
+web/android/**/build
+web/android/.gradle
+web/android/app/src/main/assets

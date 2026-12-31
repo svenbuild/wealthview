@@ -1,0 +1,18 @@
+# What the search for secrets (CI) takes for one although it is invented.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ids in the answers for the web tests, and invented keys in tests"
+paths = ['^web/src/api/mock/[\w.-]+\.json$']
+regexes = [
+  'sk-invented-0123456789',
+  'PLAIN-api-secret-0123456789',
+  'api-key-123456',
+  'ExampleOnlyNotARealKey',
+  'CG-inventedKey123',
+  # The example key in the documentation of Kraken's API.
+  'kQH5HW/8p1uGOVjbgWA7FunAmGO8lsSUXNsu3eow76sz84Q18fWxnyRzBHCd3pd5nE9qa99HAZtuZuj6F1huXg==',
+  # The example key of the web3.js documentation.
+  '(?i)4c0883a69102937d6231471b5dbb6204fe5129617082792ae468d01a3f362318',
+]

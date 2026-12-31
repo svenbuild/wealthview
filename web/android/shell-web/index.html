@@ -1,0 +1,284 @@
+<!doctype html>
+<!-- The only page inside the APK (docs/ANDROID.md); everything else is loaded from the server. It has two uses:
+       index.html          the server cannot be reached (?its address, when it can be changed)
+       index.html?setup    asks for the address of the server
+     One file without any other: while a server is set, the app hands out no second file of its own. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#000000" />
+    <title>WealthView</title>
+    <style>
+      /* Same look as the web app's system screens (tokens from web/src/styles/tokens.css). */
+      html,
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #000000;
+        color: #f4f4f5;
+        font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      main {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+        box-sizing: border-box;
+      }
+      section {
+        width: 100%;
+        max-width: 400px;
+        padding: 0 12px;
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .mark {
+        display: block;
+        width: 44px;
+        height: 20px;
+        margin-bottom: 24px;
+      }
+      h1 {
+        margin: 0 0 12px;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+      }
+      p {
+        margin: 0 0 8px;
+        color: #8b8b92;
+        overflow-wrap: anywhere;
+      }
+      p.problem {
+        margin: 12px 0 0;
+        color: #f07a7a;
+      }
+      b {
+        color: #f4f4f5;
+        font-weight: 600;
+      }
+      input {
+        display: block;
+        width: 100%;
+        min-height: 48px;
+        margin: 0;
+        padding: 0 14px;
+        box-sizing: border-box;
+        border: 1px solid #2a2a2f;
+        border-radius: 12px;
+        background: #0b0b0d;
+        color: inherit;
+        font: inherit;
+        font-size: 16px;
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      input:focus {
+        outline: none;
+        border-color: #8fd3c7;
+      }
+      input::placeholder {
+        color: #5c5c63;
+      }
+      button {
+        width: 100%;
+        min-height: 48px;
+        margin-top: 24px;
+        padding: 8px 16px;
+        border: 0;
+        border-radius: 999px;
+        background: #8fd3c7;
+        color: #000000;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 700;
+      }
+      button.second {
+        margin-top: 12px;
+        background: #17171a;
+        color: #f4f4f5;
+      }
+      button:active,
+      button:disabled {
+        opacity: 0.6;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section>
+        <!-- mark --><svg class="mark" viewBox="0 0 595 271" aria-hidden="true"><path fill="#8fd3c7" d="M0.6 6.0A4 4 0 0 1 4.1 0.0L93.8 0.0A4 4 0 0 1 97.3 2.0L166.9 126.0L246.9 8.4A4 4 0 0 1 253.6 8.5L416.3 263.5A4 4 0 0 1 412.9 269.7L328.6 269.7A4 4 0 0 1 325.2 267.8L249.3 145.2L161.5 269.5A6 6 0 0 1 151.4 269.0Z M266.5 6.2A4 4 0 0 1 269.9 0.0L355.2 0.0A4 4 0 0 1 358.6 1.9L435.5 130.4L508.0 2.0A4 4 0 0 1 511.4 0.0L590.6 0.0A4 4 0 0 1 594.1 6.0L442.3 265.2A6 6 0 0 1 432.1 265.4Z"/></svg><!-- /mark -->
+        <div id="down">
+          <h1>No connection</h1>
+          <p id="why">WealthView cannot reach its server. It opens by itself once there is a connection.</p>
+          <button type="button" id="again">Try again</button>
+          <button type="button" id="change" class="second" hidden>Change server</button>
+        </div>
+        <form id="setup" novalidate hidden>
+          <h1><label for="address">Address of your server</label></h1>
+          <input id="address" type="url" inputmode="url" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="wealth.example.org" aria-describedby="problem" />
+          <p id="problem" class="problem" role="alert" hidden></p>
+          <button id="connect">Connect</button>
+          <button type="button" id="scan" class="second" hidden>Scan the code from Settings</button>
+        </form>
+        <div id="open" hidden>
+          <h1>No encryption</h1>
+          <p><b id="open-address"></b> has no https. Everyone in the same network can read your password and your numbers.</p>
+          <p>Use it only in your own home network, never in a hotel, a café or a guest network.</p>
+          <button type="button" id="open-yes">Use it at home</button>
+          <button type="button" id="open-no" class="second">Back</button>
+        </div>
+      </section>
+    </main>
+    <script>
+      const at = (id) => document.getElementById(id);
+
+      /** What the app found out about an address (server/ServerCheck.kt), in words. */
+      const PROBLEMS = {
+        address: () => 'That is not an address. It looks like wealth.example.org or 192.168.1.10:8080.',
+        offline: () => 'This phone has no network.',
+        unknown_name: (host) => `${host} was not found. Check the spelling. A name that exists only at home needs the Wi-Fi at home.`,
+        unreachable: (host) => `${host} does not answer. Is WealthView running, and is this phone in the same network?`,
+        no_https: (host) => `${host} does not answer with https.`,
+        certificate: (host) => `This phone does not trust the certificate of ${host}. If it comes from an authority of your own, install that first: search for "CA certificate" in the settings of the phone. If not, the server does not send the whole chain.`,
+        certificate_name: (host) => `The certificate there is made for another name than ${host}.`,
+        certificate_date: (host) => `The certificate of ${host} is out of date, or the date of this phone is wrong.`,
+        public: (host) => `${host} has no https. Without it the app connects only inside a home network, to an address like http://192.168.1.10:8080.`,
+        moved: (host) => `${host} sends on to another address. It is filled in above: connect again to use it.`,
+        login: (host) => `Another login stands in front of ${host}. The app needs a way to WealthView without it.`,
+        down: (host) => `${host} answers, but WealthView behind it is not running.`,
+        other: (host) => `Something answers at ${host}, but it is not WealthView. ${/:\d+$/.test(host) ? 'Is the port right?' : 'Does the address need its port, like :8080?'}`,
+        server_old: () => 'This server is too old for this app. Update WealthView on the server first.',
+      };
+      const hostOf = (address) => new URL(address).host;
+
+      /**
+       * What an address people type can mean, in the order to try: https first, and plain http only when https was not asked for.
+       * The path is left out: the address of any page of WealthView works.
+       */
+      function meant(typed) {
+        const text = typed.trim();
+        const scheme = /^([a-z][a-z0-9+.-]*):\/\//i.exec(text)?.[1].toLowerCase();
+        if (scheme && scheme !== 'https' && scheme !== 'http') return [];
+        try {
+          const url = new URL(scheme ? text : `https://${text}`);
+          if (!url.hostname || url.username || url.password) return [];
+          return (scheme === 'https' ? ['https'] : ['https', 'http']).map((kind) => new URL(`${kind}://${url.host}`).origin);
+        } catch {
+          return [];
+        }
+      }
+
+      function setUp() {
+        const ask = (method, options = {}) => window.Capacitor.nativePromise('Setup', method, options);
+        const show = (id) => ['down', 'setup', 'open'].forEach((part) => (at(part).hidden = part !== id));
+        const say = (text) => {
+          at('problem').textContent = text;
+          at('problem').hidden = !text;
+        };
+        const busy = (on) => {
+          for (const button of [at('connect'), at('scan')]) button.disabled = on;
+          at('connect').textContent = on ? 'Connecting' : 'Connect';
+        };
+
+        async function connect() {
+          const typed = at('address').value;
+          say('');
+          const found = [];
+          for (const address of meant(typed)) {
+            const { problem, to } = await ask('check', { address });
+            if (!problem) {
+              if (address.startsWith('https:')) return ask('save', { address });
+              at('open-address').textContent = hostOf(address);
+              at('open-yes').onclick = () => ask('save', { address });
+              return show('open');
+            }
+            found.push({ problem, address, to });
+            // Nobody loses the encryption without having asked for http, only because the certificate is wrong.
+            if (problem.startsWith('certificate') && !/^\s*http:/i.test(typed)) break;
+            if (problem === 'offline' || problem === 'unknown_name') break;
+          }
+          // Of two tries the one that says more.
+          const dull = ['unreachable', 'no_https', 'public'];
+          const told = found.find((one) => !dull.includes(one.problem)) ?? found.find((one) => one.problem === 'public' && /^\s*http:/i.test(typed)) ?? found[0];
+          if (told?.to) at('address').value = told.to;
+          say(PROBLEMS[told?.problem ?? 'address'](told && hostOf(told.address)));
+          if (told?.problem === 'unreachable' && !new URL(told.address).port) at('problem').append(' Some addresses need their port, like :8080.');
+        }
+
+        const run = async (work) => {
+          busy(true);
+          await work().catch((error) => say(error.message));
+          busy(false);
+        };
+        at('setup').addEventListener('submit', (event) => {
+          event.preventDefault();
+          at('address').blur();
+          void run(connect);
+        });
+        at('scan').addEventListener('click', () =>
+          run(async () => {
+            const { text } = await ask('scan');
+            // Undefined: went back without a photo. Empty: no code in it.
+            if (text === undefined) return;
+            if (!text) return say('No code found in the photo. Go closer, so that the code fills it.');
+            at('address').value = text;
+            await connect();
+          }),
+        );
+        at('open-no').addEventListener('click', () => show('setup'));
+        show('setup');
+        void ask('state').then(({ address, camera }) => {
+          at('scan').hidden = !camera;
+          if (address) at('address').value = address;
+        });
+      }
+
+      function cannotReach() {
+        let address;
+        // The page before this one is the one that did not load. None: not even the start of the app came (its certificate was refused).
+        const retry = () => (history.length > 1 || !address ? history.back() : location.replace(address));
+        at('again').addEventListener('click', retry);
+
+        // Capacitor's own script is only in the pages of the server: the bridge is asked by hand.
+        const bridge = window.androidBridge;
+        const ask = (methodName) => bridge?.postMessage(JSON.stringify({ callbackId: methodName, pluginId: 'Server', methodName, options: {} }));
+        let next;
+        const look = () => {
+          clearTimeout(next);
+          if (document.visibilityState === 'visible') ask('why');
+        };
+        if (bridge)
+          bridge.onmessage = (event) => {
+            const { callbackId, data } = JSON.parse(event.data);
+            if (callbackId !== 'why' || !data) return;
+            address = data.address;
+            clearTimeout(next);
+            next = setTimeout(look, 5000);
+            if (data.problem) at('why').textContent = PROBLEMS[data.problem](hostOf(address));
+            // WealthView answers again. When its page still does not load, not over and over without a pause.
+            else if (Date.now() - Number(sessionStorage.getItem('opened') ?? 0) > 30_000) {
+              sessionStorage.setItem('opened', String(Date.now()));
+              retry();
+            }
+          };
+        addEventListener('online', look);
+        document.addEventListener('visibilitychange', look);
+        look();
+        at('change').hidden = !location.search;
+        at('change').addEventListener('click', () => ask('change'));
+      }
+
+      if (location.search === '?setup') setUp();
+      else cannotReach();
+    </script>
+  </body>
+</html>

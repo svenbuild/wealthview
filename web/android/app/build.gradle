@@ -1,0 +1,124 @@
+import groovy.json.JsonSlurper
+
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+// One version for everything (DESIGN.md 2.9): versionName = root package.json version,
+// versionCode = major * 10000 + minor * 100 + patch (same rule as versionCodeOf() in shared/src/version.ts).
+def appVersionName = new JsonSlurper().parse(rootProject.file('../../package.json')).version as String
+
+def versionCodeOf(String versionName) {
+    def match = versionName =~ /^(\d+)\.(\d+)\.(\d+)$/
+    if (!match.matches()) throw new GradleException("Version \"${versionName}\" in package.json must be plain semver like 1.4.2")
+    int major = match.group(1) as int
+    int minor = match.group(2) as int
+    int patch = match.group(3) as int
+    if (minor > 99 || patch > 99) throw new GradleException("Version \"${versionName}\": minor and patch must be at most 99")
+    return major * 10000 + minor * 100 + patch
+}
+
+// What `cap sync` wrote from web/capacitor.config.ts: the app id, and the server of an app made for one (WV_APP_ID, WV_SERVER_URL).
+def configFile = file('src/main/assets/capacitor.config.json')
+if (!configFile.exists()) throw new GradleException('Run `npm run android:build`, or `npx cap sync android` in web/, first')
+def shell = new JsonSlurper().parse(configFile)
+
+// Android remembers these four by their class name, also over an update: a placed widget, waiting jobs, the buttons of a
+// shown message. So they are named after the app id, which never changes, and not after the folder of the code.
+def remembered = ['widget.NetWorthWidget', 'widget.WidgetRefresh', 'messages.MessagesJob', 'messages.AnswerReceiver']
+def rememberedSources = layout.buildDirectory.dir('generated/remembered')
+def writeRemembered = tasks.register('writeRemembered') {
+    def appId = shell.appId as String
+    inputs.property('appId', appId)
+    outputs.dir(rememberedSources)
+    doLast {
+        def folder = rememberedSources.get().asFile
+        delete folder
+        remembered.each { name ->
+            def (group, className) = name.tokenize('.')
+            def source = new File(folder, "${appId.replace('.', '/')}/${group}/${className}.java")
+            source.parentFile.mkdirs()
+            source.text = "package ${appId}.${group};\n\npublic class ${className} extends app.wealthview.${name} {}\n"
+        }
+    }
+}
+
+// Release signing (DESIGN.md 2.9): the keystore lives outside the repo; path and passwords come from the environment.
+def keystorePath = System.getenv('WV_KEYSTORE_PATH')
+
+android {
+    namespace = "app.wealthview"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId shell.appId
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode versionCodeOf(appVersionName)
+        versionName appVersionName
+        manifestPlaceholders = [networkSecurity: shell.server.url ? '@xml/network_fixed' : '@xml/network_any']
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storePassword System.getenv('WV_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('WV_KEY_ALIAS')
+                keyPassword System.getenv('WV_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // Without WV_KEYSTORE_PATH the release APK stays unsigned; scripts/release-android.mjs refuses to publish that.
+            signingConfig keystorePath ? signingConfigs.release : null
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant -> variant.sources.java.addStaticSourceDirectory(rememberedSources.get().asFile.path) }
+}
+tasks.named('preBuild') { dependsOn writeRemembered }
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
+    }
+}
+
+// Show every Kotlin unit test in the build log (CI reports the count from it).
+tasks.withType(Test).configureEach {
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat 'full'
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation "androidx.webkit:webkit:$androidxWebkitVersion"
+    implementation project(':capacitor-android')
+    // Reads the QR code with the address of the server out of a photo.
+    implementation "com.google.zxing:core:$zxingVersion"
+    testImplementation "junit:junit:$junitVersion"
+    // The JSON classes Android brings; in a unit test they would be empty shells.
+    testImplementation "org.json:json:$orgJsonVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'

@@ -1,0 +1,92 @@
+/* Update banner and "Update required" screen (DESIGN.md 2.9, design rules of DESIGN.md 5): thin lines, corners
+   from the radius tokens, no shadows, no gradients. The banner spans the screen edge to edge, so it stays
+   square. Builds on .banner, .center-screen and .panel from styles/base.css. */
+
+.banner.update-banner {
+  position: relative;
+}
+.update-banner-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+}
+.update-banner b {
+  font-weight: 600;
+}
+.update-tag {
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  font-size: var(--font-2xs);
+  font-weight: 700;
+  line-height: 18px;
+}
+.update-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.update-notes {
+  overflow-wrap: anywhere;
+}
+
+/* Download progress: a 2px line along the bottom edge. */
+.update-progress {
+  height: 2px;
+  background: var(--line);
+}
+.update-progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.update-banner .update-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+}
+/* The moving end of the fill is round; its start touches the screen edge and stays square. */
+.update-banner .update-progress span {
+  border-radius: 0 var(--radius-full) var(--radius-full) 0;
+}
+
+.panel.update-panel {
+  max-width: 440px;
+}
+.update-versions {
+  margin-bottom: var(--space-4);
+}
+.update-versions dd {
+  text-align: right;
+}
+.update-wide {
+  width: 100%;
+  margin-bottom: var(--space-3);
+}
+.update-panel .update-progress,
+.update-panel .update-progress span {
+  border-radius: var(--radius-full);
+}
+.update-panel .update-progress {
+  margin-bottom: var(--space-3);
+}
+.update-result:not(:empty) {
+  margin-bottom: var(--space-3);
+}
+.update-panel .update-hint {
+  margin: 0;
+  font-size: var(--font-xs);
+}
+
+@media (max-width: 900px) {
+  .update-actions {
+    width: 100%;
+  }
+  .update-actions button {
+    flex: 1;
+  }
+}

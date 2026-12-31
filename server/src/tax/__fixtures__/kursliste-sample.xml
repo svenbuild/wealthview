@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- The format of the real ESTV Kursliste (schema 2.2.0, kursliste_2025.xml from ICTax), cut down to a few elements of
+     each kind the parser meets. Names, symbols and structure are copied; every id, valor number and value is made up,
+     because the real data is SIX Financial Information's and may not be passed on. -->
+<kursliste xmlns="http://xmlns.estv.admin.ch/ictax/2.2.0/kursliste" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://xmlns.estv.admin.ch/ictax/2.2.0/kursliste kursliste-2.2.0.xsd" version="2.2.0.0" creationDate="2026-10-30T20:52:35" year="2025">
+<currency id="11" currency="EUR">
+<currencyName lang="de" name="Euro"/>
+<currencyName lang="en" name="Euro"/>
+</currency>
+<currency id="12" currency="USD">
+<currencyName lang="de" name="Dollar"/>
+<currencyName lang="en" name="Dollar"/>
+</currency>
+<securityType id="13" securityType="CURRNOTE.TOKEN">
+<securityTypeName lang="de" name="Token"/>
+<securityTypeName lang="en" name="Token"/>
+</securityType>
+<bond id="21" valorNumber="1000001" isin="XX0000000001" securityGroup="BOND" securityType="BOND.BOND" securityName="Notes 2005-Without Fixed Maturity" institutionId="31" institutionName="Some Bank" country="US" currency="EUR" issueDate="2005-06-07">
+<yearend id="22" quotationType="PERCENT" percent="99.5"/>
+</bond>
+<currencyNote id="101" valorNumber="9000001" securityGroup="CURRNOTE" securityType="CURRNOTE.TOKEN" securityName="Bitcoin" securityAppendix="BTC" country="XV" currency="XXX" denomination="1">
+<yearend id="201" quotationType="PIECE" taxValueCHF="70000.123456"/>
+</currencyNote>
+<currencyNote id="102" valorNumber="9000002" securityGroup="CURRNOTE" securityType="CURRNOTE.TOKEN" securityName="Ethereum" securityAppendix="ETH" country="XV" currency="XXX" denomination="1">
+<yearend id="202" quotationType="PIECE" taxValueCHF="2400.5"/>
+</currencyNote>
+<currencyNote id="103" valorNumber="9000003" securityGroup="CURRNOTE" securityType="CURRNOTE.TOKEN" securityName="USD Coin &amp; Co" securityAppendix="USDC" country="XV" currency="XXX" denomination="1">
+<yearend id="203" quotationType="PIECE" taxValueCHF="0.8"/>
+</currencyNote>
+<currencyNote id="104" valorNumber="9000004" securityGroup="CURRNOTE" securityType="CURRNOTE.TOKEN" securityName="Polygon Spot" securityAppendix="MATIC" inactiveDate="2026-01-01" country="XV" currency="XXX" denomination="1">
+<yearend id="204" quotationType="PIECE" undefined="1"/>
+</currencyNote>
+<currencyNote id="105" deleted="1" valorNumber="9000005" securityGroup="CURRNOTE" securityType="CURRNOTE.TOKEN" securityName="Gone Coin" securityAppendix="GONE" country="XV" currency="XXX" denomination="1">
+<yearend id="205" quotationType="PIECE" taxValueCHF="1"/>
+</currencyNote>
+<share id="31" valorNumber="1000002" isin="XX0000000002" securityGroup="SHARE" securityType="SHARE.NOMINAL" securityAppendix="BTC" institutionId="32" institutionName="Not A Coin AG" country="CH" currency="CHF" nominalValue="5">
+<yearend id="32" quotationType="PIECE" taxValue="11" taxValueCHF="11"/>
+<payment id="33" currency="CHF" paymentValueCHF="0" withHoldingTax="1"/>
+</share>
+<fund id="41" valorNumber="1000003" isin="XX0000000003" securityGroup="FUND" securityType="FUND.ACCUMULATION" securityAppendix="USD" sign="(N)" institutionId="33" institutionName="Some Funds PLC" institutionAppendix="Some World ETF" country="IE" currency="USD" nominalValue="0">
+<yearend id="42" quotationType="PIECE" taxValueCHF="104.5"/>
+<payment id="43" paymentDate="2025-06-30" currency="USD" paymentValue="1.5" exchangeRate="0.8" paymentValueCHF="1.2" paymentType="5" taxEvent="1">
+<remark lang="de" text="Nachtr&#228;gliche Publikation"/>
+</payment>
+<payment id="44" paymentDate="2025-09-04" currency="USD" paymentValue="0.5" exchangeRate="0.8" paymentValueCHF="0.4" sign="(KG)" exDate="2025-08-20" capitalGain="1"/>
+<payment id="45" deleted="1" paymentDate="2025-09-04" currency="USD" paymentValueCHF="9" exDate="2025-08-20"/>
+</fund>
+<fund id="51" valorNumber="1000004" isin="XX0000000004" securityGroup="FUND" securityType="FUND.DISTRIBUTION" institutionId="33" institutionName="Some Funds PLC" country="CH" currency="CHF" nominalValue="0">
+<yearend id="52" quotationType="PIECE" taxValue="50" taxValueCHF="50"/>
+<payment id="53" paymentDate="2025-10-01" currency="CHF" withHoldingTax="1" undefined="1" sign="(I)"/>
+</fund>
+<exchangeRateMonthly currency="USD" year="2025" month="12" value="0.8"/>
+<exchangeRateYearEnd currency="EUR" year="2025" value="0.93" valueMiddle="0.94"/>
+<exchangeRateYearEnd currency="JPY" year="2025" denomination="100" value="0.5" valueMiddle="0.55"/>
+<exchangeRateYearEnd currency="USD" year="2025" value="0.79" valueMiddle="0.83"/>
+</kursliste>

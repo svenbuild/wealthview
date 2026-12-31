@@ -1,0 +1,32 @@
+{
+ "BABY/USD": {
+  "base": "BABY",
+  "quote": "USD",
+  "status": "active"
+ },
+ "USDT/USD": {
+  "base": "USDT",
+  "quote": "USD",
+  "status": "active"
+ },
+ "SUI/USD": {
+  "base": "SUI",
+  "quote": "USD",
+  "status": "active"
+ },
+ "WOO/USD": {
+  "base": "WOO",
+  "quote": "USD",
+  "status": "active"
+ },
+ "BTC/EUR": {
+  "base": "BTC",
+  "quote": "EUR",
+  "status": "active"
+ },
+ "BTC/USD": {
+  "base": "BTC",
+  "quote": "USD",
+  "status": "active"
+ }
+}

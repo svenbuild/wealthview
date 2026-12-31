@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">WealthView</string>
+    <string name="title_activity_main">WealthView</string>
+    <string name="webview_too_old">WealthView needs a newer Android System WebView. Update it in the Play Store, then reopen the app.</string>
+    <string name="change_server">Change server</string>
+    <string name="widget_label">Net worth</string>
+    <string name="widget_description">Your net worth and how it moved today, without opening the app.</string>
+    <string name="widget_open">Tap to open</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_month">1M</string>
+    <string name="widget_offline">Offline, %1$s</string>
+    <string name="widget_refresh">Load again</string>
+    <string name="messages_channel">Plan</string>
+    <string name="messages_not_saved">Not saved, tap to open</string>
+    <string name="downloaded">Saved in Downloads</string>
+    <string name="download_failed">Download failed. Try again.</string>
+</resources>

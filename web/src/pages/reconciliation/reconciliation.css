@@ -1,0 +1,32 @@
+/* Reconciliation page: the summary, the drifts to look at, the rows of each account.
+   Scoped to .manage. */
+
+.manage .recon-verdict {
+  font-size: var(--font-2xl);
+  margin-bottom: var(--space-1);
+}
+.manage .recon-verdict .status::before {
+  width: 10px;
+  height: 10px;
+}
+.manage .drift-title {
+  padding-bottom: var(--space-2);
+  font-size: var(--font-xl);
+}
+.manage .recon-accounts {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: start;
+  column-gap: var(--column-gap);
+}
+/* A long fund name takes a second line instead of being cut. */
+.manage .recon-accounts .list-row-main b {
+  white-space: normal;
+}
+.manage .recon-account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}

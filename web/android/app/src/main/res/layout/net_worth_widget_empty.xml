@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Before the first numbers and while signed out: a tap opens the app. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp">
+
+    <TextView
+        style="@style/WidgetText"
+        android:text="@string/widget_label" />
+
+    <TextView
+        style="@style/WidgetText"
+        android:layout_marginTop="2dp"
+        android:text="@string/widget_open"
+        android:textColor="@color/app_text"
+        android:textSize="16sp" />
+</LinearLayout>

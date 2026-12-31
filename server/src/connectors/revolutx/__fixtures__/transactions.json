@@ -1,0 +1,141 @@
+{
+  "_note": "Details responses of GET /1.0/transactions/{id}. buy-fee and send-external are the official examples of the Revolut X OpenAPI spec (TransactionDetailsExample, TransactionDetailsExternalSendExample); the others follow the same schema. The list endpoint returns the same records without fee, fee_currency, crypto_transaction_hash, network and display names.",
+  "buyFee": {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef0123456789",
+    "status": "completed",
+    "type": "buy",
+    "source": {
+      "amount": "1001.00",
+      "currency": "USD",
+      "fee": "1.00",
+      "fee_currency": "USD",
+      "account": { "type": "revolut_x", "display_name": "Crypto Primary" }
+    },
+    "destination": {
+      "amount": "0.01",
+      "currency": "BTC",
+      "account": { "type": "revolut_x", "display_name": "Crypto Primary" }
+    },
+    "order_id": "2affb2ac-4cf7-4bbf-b7b2-fc1e885bdc2c",
+    "description": "Buy BTC",
+    "created_date": 1736935200000,
+    "processed_date": 1736935201000
+  },
+  "buyFunded": {
+    "id": "b7e1c2d3-0000-4000-8000-000000000002",
+    "status": "completed",
+    "type": "buy",
+    "source": {
+      "amount": "500.00",
+      "currency": "EUR",
+      "fee": "2.50",
+      "fee_currency": "EUR",
+      "account": { "type": "revolut", "display_name": "Main EUR" }
+    },
+    "destination": {
+      "amount": "0.2",
+      "currency": "ETH",
+      "account": { "type": "revolut_x", "display_name": "Crypto Primary" }
+    },
+    "description": "Buy ETH",
+    "created_date": 1737540000000,
+    "processed_date": 1737540002000
+  },
+  "sell": {
+    "id": "c1d2e3f4-0000-4000-8000-000000000003",
+    "status": "completed",
+    "type": "sell",
+    "source": {
+      "amount": "0.005",
+      "currency": "BTC",
+      "account": { "type": "revolut_x", "display_name": "Crypto Primary" }
+    },
+    "destination": {
+      "amount": "499.00",
+      "currency": "USD",
+      "fee": "1.00",
+      "fee_currency": "USD",
+      "account": { "type": "revolut_x", "display_name": "Crypto Primary" }
+    },
+    "order_id": "3bffb2ac-4cf7-4bbf-b7b2-fc1e885bdc2d",
+    "description": "Sell BTC",
+    "created_date": 1738144800000,
+    "processed_date": 1738144800500
+  },
+  "receiveFromApp": {
+    "id": "d1e2f3a4-0000-4000-8000-000000000004",
+    "status": "completed",
+    "type": "receive",
+    "source": {
+      "amount": "0.02",
+      "currency": "BTC",
+      "account": { "type": "revolut", "display_name": "Revolut app" }
+    },
+    "destination": {
+      "amount": "0.02",
+      "currency": "BTC",
+      "account": { "type": "revolut_x", "display_name": "Crypto Primary" }
+    },
+    "description": "Transfer from Revolut",
+    "created_date": 1738749600000,
+    "processed_date": 1738749660000
+  },
+  "sendExternal": {
+    "id": "c3d4e5f6-a7b8-9012-cdef-234567890123",
+    "status": "completed",
+    "type": "send",
+    "source": {
+      "amount": "0.5001",
+      "currency": "BTC",
+      "fee": "0.0001",
+      "fee_currency": "BTC",
+      "account": { "type": "revolut_x", "display_name": "Crypto Primary" }
+    },
+    "destination": {
+      "amount": "0.5",
+      "currency": "BTC",
+      "account": {
+        "type": "external_crypto_wallet",
+        "display_name": "My Ledger",
+        "crypto_address": "bc1qjsys5h2ludx5vdwf65e3w3zjk0kk3k8lecj34s"
+      }
+    },
+    "crypto_transaction_hash": "f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16",
+    "network": "BITCOIN",
+    "created_date": 1739354400000,
+    "processed_date": 1739354401000
+  },
+  "stake": {
+    "id": "e1f2a3b4-0000-4000-8000-000000000006",
+    "status": "completed",
+    "type": "stake",
+    "source": { "amount": "1", "currency": "ETH", "account": { "type": "revolut_x" } },
+    "created_date": 1739959200000,
+    "processed_date": 1739959201000
+  },
+  "unStake": {
+    "id": "e1f2a3b4-0000-4000-8000-000000000007",
+    "status": "completed",
+    "type": "un_stake",
+    "destination": { "amount": "1", "currency": "ETH", "account": { "type": "revolut_x" } },
+    "created_date": 1740132000000,
+    "processed_date": 1740132001000
+  },
+  "reward": {
+    "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+    "status": "completed",
+    "type": "reward",
+    "destination": { "amount": "0.005", "currency": "ETH", "account": { "type": "revolut_x" } },
+    "created_date": 1740564000000,
+    "processed_date": 1740564001000
+  },
+  "pendingSend": {
+    "id": "f1a2b3c4-0000-4000-8000-000000000009",
+    "status": "pending",
+    "type": "send",
+    "source": { "amount": "0.1", "currency": "ETH", "account": { "type": "revolut_x" } },
+    "destination": { "amount": "0.1", "currency": "ETH", "account": { "type": "external_crypto_wallet" } },
+    "network": "ETHEREUM",
+    "created_date": 1741860000000
+  }
+}

@@ -1,0 +1,122 @@
+// An invented plan with everything in it, for the tests and the screenshots.
+import type { PlanResponse } from '@wealthview/shared';
+
+export const PLAN: PlanResponse = {
+  ready: true,
+  asOf: '2027-01-12T09:00:00.000Z',
+  today: '2027-01-12',
+  month: {
+    from: '2026-12-22',
+    until: '2027-01-25',
+    daysLeft: 13,
+    salary: { amount: 5000, arrived: true },
+    otherIn: 50,
+    fixed: { total: 760, open: 710 },
+    taxes: 400,
+    saving: { total: 1100, goals: 700, broker: 150, brokerName: 'Muster Broker', crypto: 250 },
+    spent: 1360,
+    daily: { perDay: 10, amount: 130 },
+    free: 1300,
+    perDay: 100,
+    before: 260,
+    left: 1560,
+    leftPerDay: 120,
+  },
+  overview: {
+    cameIn: {
+      amount: 5050,
+      entries: [
+        { entryId: 'in-1', day: '2026-12-22', name: 'Muster Employer', amount: 5000 },
+        { entryId: 'in-2', day: '2027-01-06', name: 'Muster Friend', amount: 50 },
+      ],
+    },
+    paid: [
+      { key: 'fixed', name: 'Fixed costs', amount: 50, entries: [{ entryId: 'fix-1', day: '2027-01-05', name: 'Muster Mobile', amount: -30 }, { entryId: 'fix-2', day: '2027-01-02', name: 'Muster Video', amount: -20 }] },
+      { key: 'spent', name: 'Shops, food, cash', amount: 1360, entries: [{ entryId: 'shop-1', day: '2027-01-03', name: 'Muster Market', amount: -1360 }] },
+      { key: 'crypto', name: 'Crypto', amount: 250, entries: [{ entryId: 'coin-1', day: '2027-01-11', name: 'Muster Exchange', amount: -250 }] },
+      { key: 'broker', name: 'Muster Broker', amount: 150, entries: [{ entryId: 'fund-1', day: '2027-01-04', name: 'Muster Broker', amount: -150 }] },
+      { key: 'goals', name: 'Savings account', amount: 500, entries: [{ entryId: 'save-1', day: '2027-01-04', name: 'Muster Savings', amount: -500 }] },
+      { key: 'taxes', name: 'Taxes put aside', amount: 400, entries: [{ entryId: 'tax-1', day: '2027-01-04', name: 'Taxes', amount: -250 }, { entryId: 'tax-2', day: '2027-01-10', name: 'Taxes', amount: -150 }] },
+    ],
+    toCome: [
+      { day: '2027-01-12', name: 'Crypto', costId: null, amount: -130, every: 'month', until: null, kind: 'daily', short: false },
+      { day: '2027-01-15', name: 'Muster Gym', costId: 'gym', amount: -75, every: 'month', until: null, kind: 'cost', short: false },
+      { day: '2027-01-18', name: 'Muster Music', costId: 'music', amount: -15, every: 'month', until: null, kind: 'cost', short: false },
+      { day: '2027-01-20', name: 'Loan Muster', costId: 'loan', amount: -400, every: 'month', until: '2027-04', kind: 'cost', short: true },
+      { day: '2027-01-22', name: 'Muster Insurance', costId: 'insurance', amount: -220, every: 'month', until: null, kind: 'cost', short: true },
+      { day: '2027-01-24', name: 'Savings goals', costId: null, amount: -200, every: 'month', until: null, kind: 'goals', short: true },
+    ],
+  },
+  costs: [
+    { id: 'loan', kind: 'fixed', name: 'Loan Muster', amount: 400, every: 'month', asked: null, next: '2027-01-20', until: '2027-04', from: null, paid: false, before: null },
+    { id: 'insurance', kind: 'fixed', name: 'Muster Insurance', amount: 220, every: 'month', asked: null, next: '2027-01-22', until: null, from: null, paid: false, before: null },
+    { id: 'health', kind: 'fixed', name: 'Health insurance', amount: 200, every: 'month', asked: null, next: '2027-11-03', until: null, from: '2027-11', paid: false, before: null },
+    { id: 'cloud', kind: 'subscription', name: 'Muster Cloud', amount: 120, every: 'year', asked: null, next: '2027-06-14', until: null, from: null, paid: false, before: null },
+    { id: 'gym', kind: 'subscription', name: 'Muster Gym', amount: 75, every: 'month', asked: null, next: '2027-01-15', until: null, from: null, paid: false, before: null },
+    { id: 'liability', kind: 'fixed', name: 'Liability', amount: null, every: 'month', asked: null, next: '2027-01-31', until: null, from: null, paid: false, before: null },
+    { id: 'phone', kind: 'fixed', name: 'Muster Mobile', amount: 30, every: 'month', asked: null, next: '2027-02-05', until: null, from: null, paid: true, before: null },
+    { id: 'video', kind: 'subscription', name: 'Muster Video', amount: 20, every: 'month', asked: null, next: '2027-02-02', until: null, from: null, paid: true, before: null },
+    { id: 'music', kind: 'subscription', name: 'Muster Music', amount: 15, every: 'month', asked: null, next: '2027-01-18', until: null, from: null, paid: false, before: 13 },
+  ],
+  suggestions: [
+    { id: 'news', note: null, party: 'muster news', kind: 'subscription', name: 'Muster News', amount: 9.9, every: 'month', next: '2027-01-28' },
+    { id: 'storage', note: null, party: 'muster storage', kind: 'fixed', name: 'Muster Storage', amount: 36, every: 'month', next: '2027-02-09' },
+    { id: 'maps', note: 'new', party: 'muster maps', kind: 'subscription', name: 'Muster Maps', amount: 6, every: 'month', next: '2027-02-10' },
+  ],
+  again: [{ id: 'again-1', name: 'Muster Radio', day: '2027-01-09', amount: 12 }],
+  coming: [
+    { day: '2027-01-25', name: 'Salary', costId: null, amount: 5000, every: 'month', until: null, kind: 'salary', short: false },
+    { day: '2027-01-31', name: 'Liability', costId: 'liability', amount: null, every: 'month', until: null, kind: 'cost', short: false },
+    { day: '2027-02-02', name: 'Muster Video', costId: 'video', amount: -20, every: 'month', until: null, kind: 'cost', short: false },
+    { day: '2027-02-05', name: 'Muster Mobile', costId: 'phone', amount: -30, every: 'month', until: null, kind: 'cost', short: false },
+    { day: '2027-06-14', name: 'Muster Cloud', costId: 'cloud', amount: -120, every: 'year', until: null, kind: 'cost', short: false },
+    { day: '2027-11-03', name: 'Health insurance', costId: 'health', amount: -200, every: 'month', until: null, kind: 'starts', short: false },
+  ],
+  everyday: 480,
+  savings: {
+    account: { id: 'savings', assetId: 'CHF', name: 'Muster Savings', sourceKind: 'raiffeisen' },
+    balance: 4200,
+    taxes: {
+      saved: 400,
+      thisYear: 400,
+      entries: [
+        { id: 'tax-1', day: '2027-01-04', amount: 250 },
+        { id: 'tax-2', day: '2027-01-10', amount: 150 },
+      ],
+    },
+    goals: [
+      { id: 'licence', name: 'New kitchen', target: 3000, perMonth: 500, saved: 1500, used: 300, refill: false, taken: [{ entryId: 'lesson-1', day: '2027-01-06', amount: 300, other: false }, { entryId: 'lesson-2', day: '2026-12-29', amount: 80, other: true }], main: false, doneIn: '2027-04' },
+      { id: 'car', name: 'Car', target: 20000, perMonth: 0, saved: 1800, used: 0, refill: false, taken: [], main: true, doneIn: '2029-08' },
+      { id: 'reserve', name: 'Emergency fund', target: 5000, perMonth: 200, saved: 500, used: 0, refill: true, taken: [], main: false, doneIn: '2028-11' },
+    ],
+    unassigned: 0,
+  },
+  questions: [
+    { entryId: 'came-1', kind: 'came', day: '2027-01-05', amount: 900, name: 'Muster Insurance' },
+    { entryId: 'taken-1', kind: 'taken', day: '2027-01-08', amount: 400, name: null },
+  ],
+  reports: [{
+    from: '2026-11-25', to: '2026-12-21', result: -320, cameIn: 5000, fixed: 760, saved: 1350, spent: 3210,
+    reason: { name: 'Muster Gym', amount: 900, without: 580 },
+    different: [{ category: 'leisure', name: 'Leisure', spent: 1020, usual: 120, reason: 'Muster Gym' }, { category: 'food', name: 'Food and drink', spent: 600, usual: 450, reason: null }],
+    rest: { spent: 1590, usual: 1540 },
+    accounts: [{ name: 'Muster Private', balance: 310 }, { name: 'Muster Savings', balance: 4200 }],
+    cancelled: { count: 2, amount: 35 },
+  }],
+  outlook: [
+    { name: 'Raiffeisen', sourceKind: 'raiffeisen', holdings: ['Muster Growth', 'Muster Gold'], now: 6000, paidIn: 5000, perMonth: 50 },
+    { name: 'Finanzen Invest', sourceKind: 'finanzeninvest', holdings: ['Muster World ETF'], now: 2000, paidIn: 2100, perMonth: 100 },
+  ],
+  settings: {
+    salary: null,
+    payday: 25,
+    thirteenth: { amount: 4800, month: 12 },
+    savingsAccountId: 'savings',
+    accounts: [
+      { id: 'savings', name: 'Muster Savings' },
+      { id: 'private', name: 'Muster Private' },
+    ],
+    messages: { salary: true, report: true, taken: true, came: true, tight: true, over: false, subscription: true, goal: true, bank: true, shop: true },
+    hideAmounts: false,
+  },
+};

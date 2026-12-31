@@ -1,0 +1,18 @@
+{
+  "error": [],
+  "result": {
+    "apiKeyName": "too-much",
+    "apiKey": "PUBLIC-KEY-PLACEHOLDER",
+    "nonce": "1772627060997",
+    "nonceWindow": 0,
+    "permissions": ["query-funds", "query-ledger", "withdraw-funds", "query-open-trades", "modify-trades"],
+    "iban": "AA88 TEST 0000 0000",
+    "validUntil": "0",
+    "queryFrom": "0",
+    "queryTo": "0",
+    "createdTime": "1772542900",
+    "modifiedTime": "1772543095",
+    "ipAllowlist": [],
+    "lastUsed": "1772627061"
+  }
+}
