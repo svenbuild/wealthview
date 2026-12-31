@@ -50,6 +50,7 @@ import { dailyReturns, MATERIAL_VALUE, type DayReturn, type DayTotal, type Engin
 import type { FeeOwners } from '../../engine/feeOwners';
 import { positionAt, rowsOfDay } from '../../engine/positions';
 import { lastPrice, priceSeries } from '../../engine/prices';
+import { isYahooOff, YAHOO_OFF } from '../../prices/yahoo';
 import { mappingWithoutKeyNote, resolvePriceRef } from '../../prices/assets';
 import { latestInCurrency, marketPrices, pricesInCurrency, staleAfterDays, valuationPrices } from '../../prices/index';
 import { RequestError } from '../../sync/index';
@@ -91,6 +92,8 @@ export interface Portfolio {
   currency: DisplayCurrency;
   /** Whether gains and returns are those before fees: as if every fee had been taken out for something else. */
   beforeFees: boolean;
+  /** Prices from Yahoo Finance are switched off in Settings. */
+  yahooOff: boolean;
   /** Request time (ISO). */
   now: string;
   today: string;
@@ -292,6 +295,7 @@ export function loadPortfolio(db: Db, currency: DisplayCurrency, now: Date, view
   const times = [...latest.values()].map((item) => item.time).sort();
 
   const p: Portfolio = {
+    yahooOff: isYahooOff(db),
     view,
     beforeFees,
     leavesOut: (entry) => leavesOutEntry((item) => hiddenInSettings(item) || notInView?.(item) === true, entry),
@@ -561,6 +565,7 @@ function unitPrices(p: Portfolio, asset: Asset, holdings: DailyPosition[]) {
     price: current?.price ?? null,
     priceDay,
     priceStale: priceDay !== null && daysBetween(priceDay, p.today) > staleAfterDays(asset),
+    ...(p.yahooOff && resolvePriceRef(asset)?.isin ? { priceOff: true as const } : {}),
     avgBuyPrice: quantity > 0 && cost > 0 ? cost / quantity : null,
     change24h: changeDay ? priceChange(p, assetId, addDays(changeDay, -1), changeDay) : change(1),
     changeDay,
@@ -804,8 +809,9 @@ export function warnings(db: Db, p: Portfolio, coingeckoUsable: boolean, rows: A
   const result: Warning[] = [];
   for (const row of rows) {
     if (row.hidden) continue;
-    if (row.unpriced) result.push({ kind: 'unpriced', message: unpricedText(row.symbol, p.assets.get(row.assetId), coingeckoUsable), ref: row.assetId });
-    else if (row.priceStale) result.push({ kind: 'stale_price', message: `${row.symbol}: the newest price is from ${row.priceDay}.`, ref: row.assetId });
+    if (row.unpriced) result.push({ kind: 'unpriced', message: row.priceOff ? `${row.symbol} (${row.name}) has no price. ${YAHOO_OFF}.` : unpricedText(row.symbol, p.assets.get(row.assetId), coingeckoUsable), ref: row.assetId });
+    // Switched off on purpose: the mark beside the price says so, no warning on every page.
+    else if (row.priceStale && !row.priceOff) result.push({ kind: 'stale_price', message: `${row.symbol}: the newest price is from ${row.priceDay}.`, ref: row.assetId });
   }
   for (const row of reconcile(db).filter((item) => item.status === 'drift')) {
     result.push({ kind: 'reconciliation', message: `${row.sourceName} ${row.symbol}: ${driftText(row)}.`, ref: row.accountId });

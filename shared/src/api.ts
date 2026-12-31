@@ -272,6 +272,8 @@ export interface AssetRow {
   /** Day of the price used (older than 3 days = stale). */
   priceDay: string | null;
   priceStale: boolean;
+  /** Its price source is switched off in Settings: the price stays the last one. */
+  priceOff?: true;
   value: number | null;
   share: number | null;
   avgBuyPrice: number | null;
@@ -375,6 +377,7 @@ export interface InvestmentRow extends HoldingPlace {
   /** As in AssetRow. */
   unpriced: boolean;
   priceStale: boolean;
+  priceOff?: true;
   incomplete: boolean;
 }
 
@@ -846,10 +849,16 @@ export interface UpdateCoingeckoRequest {
   key: string;
 }
 
+export interface YahooSettings {
+  on: boolean;
+}
+
 export interface SettingsResponse {
   updates: VersionCheck;
   ai: AiSettings;
   coingecko: CoingeckoSettings;
+  /** Prices of funds and shares from Yahoo Finance; off: no request goes there. */
+  yahoo: YahooSettings;
   /** Remembered display mode: the default of every request that names no currency. */
   displayMode: DisplayMode;
   /** @deprecated Currency of the amounts in that mode, for web code of 1.0.6 still open during the update. Remove in 1.0.8. */
@@ -1192,6 +1201,7 @@ export const API_ROUTES = {
   updateAi: { method: 'PUT', path: '/api/settings/ai', public: false, body: 'json' },
   testAi: { method: 'POST', path: '/api/settings/ai/test', public: false, body: 'json' },
   removeAi: { method: 'DELETE', path: '/api/settings/ai', public: false, body: 'json' },
+  setYahoo: { method: 'PUT', path: '/api/settings/yahoo', public: false, body: 'json' },
   updateCoingecko: { method: 'PUT', path: '/api/settings/coingecko', public: false, body: 'json' },
   removeCoingecko: { method: 'DELETE', path: '/api/settings/coingecko', public: false, body: 'json' },
   updateAssetSettings: { method: 'PUT', path: '/api/settings/assets/:assetId', public: false, body: 'json' },
@@ -1329,6 +1339,7 @@ export interface ApiTypes {
   updateAi: Endpoint<NoParams, NoParams, UpdateAiRequest, AiSettings>;
   testAi: Endpoint<NoParams, NoParams, EmptyBody, AiSettings>;
   removeAi: Endpoint<NoParams, NoParams, EmptyBody, AiSettings>;
+  setYahoo: Endpoint<NoParams, NoParams, YahooSettings, YahooSettings>;
   updateCoingecko: Endpoint<NoParams, NoParams, UpdateCoingeckoRequest, CoingeckoSettings>;
   removeCoingecko: Endpoint<NoParams, NoParams, EmptyBody, CoingeckoSettings>;
   updateAssetSettings: Endpoint<{ assetId: string }, NoParams, UpdateAssetSettingsRequest, AssetSettingRow>;

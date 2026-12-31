@@ -26,6 +26,14 @@ Nothing here has to be set. What you change every day is in the app; these are f
 
 A wrong value stops the start, and the log says which one.
 
+## Prices from Yahoo Finance
+
+This one is in the app: **Settings**, **Price sources**. It is on at first.
+
+Prices of funds and shares come from Yahoo Finance. Yahoo's terms do not allow automated queries without its permission: you use it at your own responsibility, and it may stop at any time.
+
+Off: no request goes to Yahoo any more. Funds and shares keep their last price and are marked as stale after a week, a new one has no price, and the depot of Finanzen Invest stays as it is. On again: the missing days are fetched.
+
 ## Examples
 
 Each one goes into a file `compose.override.yml` beside `compose.yml`; Docker reads both, and `compose.yml` stays as it came.

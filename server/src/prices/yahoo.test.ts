@@ -9,7 +9,8 @@ import { insertSource } from '../db/repo/sources';
 import { priceSourceLabels, resolvePriceRef } from './assets';
 import { createPriceService, staleAfterDays } from './index';
 import { fakeHttp, jsonResponse, memoryDb, silentLog, testConfig } from './testSupport';
-import { createYahoo, createYahooProvider } from './yahoo';
+import { createHttp } from '../http/index';
+import { createYahoo, createYahooProvider, setYahooOff, YAHOO_OFF, yahooSwitch } from './yahoo';
 
 const FUND: Asset = { id: 'ISIN:CH0001234567', symbol: 'Muster', name: 'Muster Fonds', kind: 'fund', decimals: 3, priceRef: null, hidden: false };
 const seconds = (time: string) => Date.parse(time) / 1000;
@@ -120,5 +121,43 @@ describe('fund prices', () => {
     await refresh('2026-05-12T10:00:00Z');
     expect(asked()).toBe(3);
     expect(listDailyPrices(db, { assetIds: [FUND.id] }).map((row) => row.chf)).toEqual([98, 99, 100, 101]);
+  });
+});
+
+describe('prices from Yahoo switched off', () => {
+  it('send no request, keep the last prices and fetch the missing days when on again', async () => {
+    const db = memoryDb();
+    insertSource(db, { id: 's', kind: 'raiffeisen', name: 'Bank', config: {}, secretEnc: null, enabled: true, syncIntervalMin: 15, createdAt: '2026-05-01T00:00:00Z' });
+    insertMissingAssets(db, [FUND]);
+    const account = upsertAccount(db, 's', { externalId: 'a', name: 'Fonds', type: 'bank', chain: null, historyComplete: true });
+    upsertEntries(db, account.id, [{ accountExternalId: 'a', externalId: 'e', time: '2026-05-04T10:00:00.000Z', groupId: 'e', kind: 'deposit', asset: FUND.id, amount: '1', raw: null }]);
+    const asked: string[] = [];
+    let now = new Date('2026-05-06T12:00:00Z');
+    const answer = yahoo([['2026-05-03T22:00:00Z', 10], ['2026-05-04T22:00:00Z', 11], ['2026-05-05T22:00:00Z', 12], ['2026-05-06T22:00:00Z', 13], ['2026-05-07T22:00:00Z', 14]]).http;
+    const http = createHttp({
+      allowedHosts: ['query1.finance.yahoo.com'],
+      switchedOff: yahooSwitch(db),
+      fetch: async (url) => {
+        asked.push(String(url));
+        return answer.request(String(url));
+      },
+    });
+    const service = createPriceService({ db, http, config: { ...testConfig('2026-05-06T12:00:00Z', null), now: () => now }, log: silentLog, providers: [createYahooProvider(http)] });
+    const days = () => listDailyPrices(db, { assetIds: [FUND.id] }).map((price) => price.day);
+    await service.refresh('daily');
+    const before = days();
+    expect(before.at(-1)).toBe('2026-05-05');
+
+    setYahooOff(db, true);
+    now = new Date('2026-05-09T12:00:00Z');
+    asked.length = 0;
+    await service.refresh('all');
+    for (const request of [createYahoo(http).find('CH0009999999'), createYahoo(http).rates('EUR', 'CHF', '2026-05-01', '2026-05-08')]) await expect(request).rejects.toThrow(YAHOO_OFF);
+    expect(asked).toEqual([]);
+    expect(days()).toEqual(before);
+
+    setYahooOff(db, false);
+    await service.refresh('daily');
+    expect(days().at(-1)).toBe('2026-05-08');
   });
 });

@@ -23,6 +23,8 @@ interface HttpOptions {
   allowedHosts: string[];
   /** Self-hosted hosts that may also be called over plain http (e.g. an Esplora on the LAN). */
   plainHttpHosts?: string[];
+  /** Why a host may not be asked now (the user switched it off); null: it may. Asked before every single call. */
+  switchedOff?(host: string): string | null;
   fetch?: typeof fetch;
   clock?: Clock;
   log?: Logger;
@@ -61,6 +63,9 @@ export class BlockedHostError extends Error {
     this.name = 'BlockedHostError';
   }
 }
+
+/** The user switched this service off. The message is for them. */
+export class SwitchedOffError extends Error {}
 
 /** Errors of requests their host never answered in any try; the errors stay as thrown. */
 const unanswered = new WeakMap<object, number>();
@@ -189,6 +194,11 @@ export function createHttp(options: HttpOptions): RateLimitedHttp {
     throw new BlockedHostError(original, url.protocol === 'http:' && httpsHosts.has(host) ? 'Plain http not allowed' : 'Host not on the allowlist');
   }
 
+  function checkOn(url: URL): void {
+    const reason = options.switchedOff?.(url.host);
+    if (reason) throw new SwitchedOffError(reason);
+  }
+
   /** Milliseconds the host asks us to wait (Retry-After) or the backoff delay. */
   function retryDelay(response: Response, attempt: number, bucket: TokenBucket): number {
     return retryAfterMs(response, clock.now(), bucket.limit.retryAfterUnit) ?? baseDelayMs * 2 ** attempt;
@@ -202,6 +212,8 @@ export function createHttp(options: HttpOptions): RateLimitedHttp {
     let body = prepared.body ?? init.body;
     for (let redirects = 0; ; redirects++) {
       if (redirects > 0) await bucket.take(init.cost ?? 1, init.signal);
+      // Again: it may have been switched off during a wait.
+      checkOn(current);
       // The timeout covers one fetch, not the wait for a token.
       const timeout = AbortSignal.timeout(init.timeoutMs ?? DEFAULT_TIMEOUT_MS);
       const response = await fetchImpl(current, {
@@ -259,6 +271,7 @@ export function createHttp(options: HttpOptions): RateLimitedHttp {
   async function request(target: string, init: HttpRequestInit = {}): Promise<Response> {
     const url = new URL(target);
     checkUrl(url, target);
+    checkOn(url);
     const bucket = bucketFor(init.bucket ?? url.host);
     const maxRetries = init.maxRetries ?? options.maxRetries ?? 5;
     const before = answersOf(url);
@@ -276,7 +289,7 @@ export function createHttp(options: HttpOptions): RateLimitedHttp {
       try {
         response = await attempt(url, init, bucket);
       } catch (error) {
-        if (error instanceof BlockedHostError || init.signal?.aborted) throw error;
+        if (error instanceof BlockedHostError || error instanceof SwitchedOffError || init.signal?.aborted) throw error;
         if (tries >= maxRetries) {
           if (answersOf(url) === before && error instanceof Error) unanswered.set(error, before);
           throw error;

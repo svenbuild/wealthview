@@ -4,6 +4,8 @@ What is new for people who use WealthView. A part "Security" means: update soon.
 
 ## Unreleased
 
+- Prices from Yahoo Finance can be switched off (Settings, Price sources). The guide now says plainly that Yahoo's terms do not allow automated queries without its permission.
+
 ## 1.2.0 (2026-12-31)
 
 - Your own logos: tap the logo on the page of a coin, fund or account, or on a source, and pick a picture. "Reset" brings the earlier one back.

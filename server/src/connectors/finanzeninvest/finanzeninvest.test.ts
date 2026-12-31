@@ -2,6 +2,7 @@
 import Big from 'big.js';
 import { describe, expect, it } from 'vitest';
 import type { BankBooking, EntryPage, RawEntry, SyncContext } from '@wealthview/shared';
+import { createHttp } from '../../http/index';
 import { fakeHttp, jsonResponse } from '../../prices/testSupport';
 import { silentLog } from '../../testServer';
 import { depotEntries, type DepotFacts } from './depot';
@@ -248,6 +249,13 @@ describe('the connector', () => {
   it('changes nothing when a price is missing', async () => {
     const plans = [{ isin: OTHER, amount: '20', day: '7', from: '2026-07-01' }];
     await expect(finanzenInvestConnector.fetchEntries!(ctx({ plans }), { checkpoint: null, window: null, cursor: null })[Symbol.asyncIterator]().next()).rejects.toThrow(/No prices/);
+  });
+
+  it('leaves the depot as it is while Yahoo Finance is switched off', async () => {
+    const off = { ...ctx(config), http: createHttp({ allowedHosts: ['query1.finance.yahoo.com'], switchedOff: () => 'off' }) };
+    const { value } = await finanzenInvestConnector.fetchEntries!(off, { checkpoint: null, window: null, cursor: null })[Symbol.asyncIterator]().next();
+    expect(value).toMatchObject({ entries: [], windowDone: true });
+    expect(value).not.toHaveProperty('replacesAll');
   });
 
   it('keeps a purchase when the price source leaves out its day later', async () => {

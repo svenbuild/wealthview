@@ -9,6 +9,7 @@ import { loadConfig, type Config } from './config';
 import { connectorRegistry } from './connectors/index';
 import { openDatabase, runMigrations, type Db } from './db/db';
 import { createHttp } from './http/index';
+import { yahooSwitch } from './prices/yahoo';
 import { createPriceService, type PriceService } from './prices/index';
 import type { MasterKey } from './secrets/index';
 import { buildServer } from './server';
@@ -44,7 +45,7 @@ export async function createTestServer(options: TestServerOptions = {}) {
   const config = { ...baseConfig, webDir: options.webDir ?? baseConfig.webDir };
   const db = options.db ?? openDatabase(':memory:');
   if (!options.db) runMigrations(db);
-  const http = options.http ?? createHttp({ allowedHosts: config.allowedHosts, plainHttpHosts: config.plainHttpHosts });
+  const http = options.http ?? createHttp({ allowedHosts: config.allowedHosts, plainHttpHosts: config.plainHttpHosts, switchedOff: yahooSwitch(db) });
   const connectors = options.connectors ?? connectorRegistry(true);
   const prices = options.prices ?? createPriceService({ db, http, config, log: silentLog });
   const masterKey = options.masterKey ?? null;

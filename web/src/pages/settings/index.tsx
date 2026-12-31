@@ -29,6 +29,7 @@ import { PhoneSection } from './Phone';
 import './settings.css';
 import { TwoFactorSection } from './TwoFactor';
 import { UpdatesSection } from './Updates';
+import { YahooPrices } from './YahooPrices';
 
 type SourceSetting = SettingsResponse['sources'][number];
 
@@ -162,6 +163,7 @@ export default function SettingsPage() {
                   />
                 </Fragment>
               ))}
+              <YahooPrices stored={data.yahoo} />
               <CoingeckoKey stored={data.coingecko} assets={data.assets} demo={data.about.demo} />
             </SettingsGroup>
           </>

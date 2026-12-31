@@ -41,7 +41,9 @@ WealthView then asks what you have and leads you through each source. No key is 
 | Finanzen Invest | file with the positions | well |
 | Everything else | by hand | |
 
-More in [docs/sources](docs/sources). Prices come from Binance, Kraken, Revolut X, Yahoo Finance and the European Central Bank; a free CoinGecko key is optional. Yahoo offers no official interface for private use and may stop answering; WealthView then keeps the last prices.
+More in [docs/sources](docs/sources). Prices of coins come from Binance, Kraken and Revolut X (a free CoinGecko key is optional), exchange rates from the European Central Bank.
+
+Prices of funds and shares come from Yahoo Finance. Yahoo's terms do not allow automated queries without its permission: you use it at your own responsibility, and it may stop at any time. WealthView then keeps the last prices. You can switch it off under Settings, Price sources.
 
 **Made in Switzerland, and it shows.** Values are in CHF and USD, Plan counts in CHF, the tax part is Swiss and in German. Outside Switzerland the rest works; what does not fit stays out of the way.
 

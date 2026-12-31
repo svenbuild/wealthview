@@ -10,6 +10,7 @@ import { setSetting } from '../../db/repo/settings';
 import { hiddenSourceIds, listSources, setSourceHidden } from '../../db/repo/sources';
 import { mappingWithoutKeyNote, priceSourceKey, priceSourceLabels, resolvePriceRef } from '../../prices/assets';
 import { coingeckoKeyOrNull, coingeckoSettings, removeCoingeckoKey, setCoingeckoKey } from '../../prices/key';
+import { isYahooOff, setYahooOff } from '../../prices/yahoo';
 import { RequestError } from '../../sync/index';
 import { updateSettings } from '../../updates/index';
 import { KEY_COPIED_SETTING, ownMasterKey } from '../../secrets/copied';
@@ -49,6 +50,7 @@ export const settingsRoutes: FastifyPluginAsync<ApiDeps> = async (app, deps) => 
       ai: aiSettings(deps),
       updates: updateSettings(deps),
       coingecko: coingeckoSettings(deps),
+      yahoo: { on: !isYahooOff(db) },
       displayMode: savedMode(db),
       displayCurrency: currenciesOf(savedMode(db)).currency,
       // Only assets that occur in an entry (and CHF, the base): a code that no entry uses any more (CHF.HOLD after Kraken
@@ -93,6 +95,17 @@ export const settingsRoutes: FastifyPluginAsync<ApiDeps> = async (app, deps) => 
   defineRoute(app, 'testAi', async () => testAi(deps));
   defineRoute(app, 'removeAi', async () => removeAi(deps));
 
+  defineRoute(app, 'setYahoo', async (request) => {
+    const on = request.body?.on;
+    if (typeof on !== 'boolean') throw new RequestError(400, 'Only on or off');
+    setYahooOff(db, !on);
+    if (on) {
+      // The days without prices are asked for now, and the depots worked out with them.
+      void deps.sync.refreshAndRecompute();
+      for (const source of listSources(db)) if (source.enabled && deps.connectors[source.kind].followsBanks) void deps.sync.syncNow(source.id);
+    }
+    return { on };
+  });
   defineRoute(app, 'updateCoingecko', async (request) => {
     const answer = await setCoingeckoKey(deps, request.body?.key);
     // What had no price is looked for again now.

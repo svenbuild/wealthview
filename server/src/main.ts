@@ -11,6 +11,7 @@ import { fullDemoConnectors } from './demo/full';
 import { DemoLook } from './demo/look';
 import { prepareDemoDatabase } from './demo/seed';
 import { createHttp } from './http/index';
+import { yahooSwitch } from './prices/yahoo';
 import { createLogoFetcher } from './logos/index';
 import { createPriceService } from './prices/index';
 import { nameStoredAssets } from './prices/names';
@@ -81,7 +82,7 @@ async function start(): Promise<void> {
   // A fresh instance: its owner sets the first password in the browser with the code printed here (auth/setup.ts).
   const setupCode = !config.demo && !hasPassword(db) ? new SetupCode(log, () => storedSetupCode(db)) : null;
 
-  const http = createHttp({ allowedHosts: config.allowedHosts, plainHttpHosts: config.plainHttpHosts, log });
+  const http = createHttp({ allowedHosts: config.allowedHosts, plainHttpHosts: config.plainHttpHosts, switchedOff: yahooSwitch(db), log });
   const connectors = config.demo ? fullDemoConnectors : connectorRegistry(false);
   const prices = createPriceService({ db, http, config, log, masterKey });
   const logos = createLogoFetcher({ db, http, config, log, masterKey });

@@ -3,6 +3,7 @@
 // positions, which the user adds when they like. No login.
 import Big from 'big.js';
 import { addDays, type BankBooking, type Connector, type EntryPage, type RawAccount, type RawAsset, type RawBalance, type SyncContext } from '@wealthview/shared';
+import { SwitchedOffError } from '../../http/index';
 import { createYahoo, type DayPrice } from '../../prices/yahoo';
 import { isinIn } from '../raiffeisen/bookings';
 import { amountOf, DEPOT, depotEntries, plannedBuys, plansOf, text } from './depot';
@@ -107,7 +108,14 @@ export const finanzenInvestConnector: Connector = {
 
   async *fetchEntries(ctx) {
     const day = ctx.now().toISOString().slice(0, 10);
-    yield { window: { from: day, to: day }, ...(await depotOf(ctx, snapshotsOf(ctx.secrets))), replacesAll: true, cursor: null, windowDone: true, checkpoint: { day } };
+    const page = { window: { from: day, to: day }, cursor: null, windowDone: true, checkpoint: { day } };
+    try {
+      yield { ...page, ...(await depotOf(ctx, snapshotsOf(ctx.secrets))), replacesAll: true };
+    } catch (error) {
+      if (!(error instanceof SwitchedOffError)) throw error;
+      // The user wants no prices from Yahoo: the depot stays as the last sync left it.
+      yield { ...page, entries: [] };
+    }
   },
 
   fileAccounts: (data) => (isPositionsFile(data) ? [DEPOT] : null),

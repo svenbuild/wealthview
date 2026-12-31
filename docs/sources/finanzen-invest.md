@@ -9,7 +9,7 @@ Add a newer file whenever you like. It makes everything before it exact.
 
 **Reads:** positions, what they cost, savings plans, and payments of a connected bank to the broker.
 
-**Good to know:** purchases between two files are estimated at the price of the day. One depot only. Funds and shares need an ISIN that Yahoo Finance knows. The money on the clearing account can be entered under **Name and settings by hand**.
+**Good to know:** purchases between two files are estimated at the price of the day. One depot only. Funds and shares need an ISIN that Yahoo Finance knows, and its prices switched on ([what that means](../SETTINGS.md#prices-from-yahoo-finance)). The money on the clearing account can be entered under **Name and settings by hand**.
 
 | Message | What to do |
 | --- | --- |

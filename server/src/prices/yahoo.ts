@@ -1,11 +1,19 @@
 // Daily prices of funds and shares by ISIN from Yahoo Finance: no key. Other currencies are converted at the rate of the day.
 import Big from 'big.js';
 import { addDays, type Asset, type RateLimitedHttp } from '@wealthview/shared';
+import type { Db } from '../db/db';
+import { getSetting, setSetting } from '../db/repo/settings';
 import { resolvePriceRef } from './assets';
 import type { PriceProvider } from './index';
 import { isUnknownAssetError } from './util';
 
 const HOST = 'query1.finance.yahoo.com';
+const OFF_SETTING = 'yahoo_off';
+export const isYahooOff = (db: Db): boolean => getSetting(db, OFF_SETTING) === '1';
+export const setYahooOff = (db: Db, off: boolean): void => setSetting(db, OFF_SETTING, off ? '1' : '0');
+export const YAHOO_OFF = 'Prices from Yahoo Finance are off (Settings, Price sources)';
+/** For createHttp: while it is off, no request to Yahoo leaves the server, whoever asks. */
+export const yahooSwitch = (db: Db) => (host: string): string | null => (host === HOST && isYahooOff(db) ? YAHOO_OFF : null);
 /** Without a browser's name every answer is a 429. */
 const HEADERS = { 'User-Agent': 'Mozilla/5.0' };
 /** The answer holds 32-bit numbers: digits after these are noise. */

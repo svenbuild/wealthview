@@ -224,7 +224,7 @@ function HeldName({ row }: { row: InvestmentRow }) {
     <>
       {row.account ? row.account.name : row.symbol}
       {row.unpriced ? <Marker label="unpriced" /> : null}
-      {row.priceStale ? <Marker label="stale" title="The last price is more than 3 days old" /> : null}
+      {row.priceStale ? <Marker label="stale" title={row.priceOff ? 'The last price: Yahoo Finance is off in Settings' : 'The last price is more than 3 days old'} /> : null}
       {row.incomplete ? <Marker label="incomplete" title={INCOMPLETE} /> : null}
     </>
   );

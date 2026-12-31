@@ -223,7 +223,7 @@ function AssetDetailContent({ data, range, waiting }: { data: AssetDetailRespons
                 <>
                   <Value value={asset.price} format="price" currency={asset.priceCurrency} />{' '}
                   {asset.change24h === null ? null : <PriceChange value={asset.change24h} of={asset.priceCurrency} currency={currency} />}
-                  {asset.priceStale ? <Marker label="stale" title="The last price is more than 3 days old" /> : null}
+                  {asset.priceStale ? <Marker label="stale" title={asset.priceOff ? 'The last price: Yahoo Finance is off in Settings' : 'The last price is more than 3 days old'} /> : null}
                   {asset.unpriced ? <Marker label="unpriced" /> : null}
                 </>
               ),

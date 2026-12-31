@@ -34,7 +34,7 @@ export function investments(db: Db, p: Portfolio, range: RangeInfo): Omit<Invest
   for (const day of p.days) paidOn.set(day, (soFar += byDay.get(day) ?? 0));
 
   const rows = holdingRows(db, p).map((row): InvestmentRow => {
-    const { assetId, symbol, name, group, account, value, quantity, unpriced, priceStale, incomplete } = row;
+    const { assetId, symbol, name, group, account, value, quantity, unpriced, priceStale, priceOff, incomplete } = row;
     const given = row.kind === 'fund' || row.kind === 'stock' ? row.income : 0;
     const gain = row.gain.value;
     return {
@@ -49,6 +49,7 @@ export function investments(db: Db, p: Portfolio, range: RangeInfo): Omit<Invest
       pct: row.gain.pct,
       unpriced,
       priceStale,
+      ...(priceOff ? { priceOff } : {}),
       incomplete,
       paidIn: gain === null || value === null ? null : value + given + (p.beforeFees ? row.fees : 0) - gain,
     };

@@ -39,7 +39,7 @@ import {
   upsertLatestPrices,
 } from '../db/repo/prices';
 import type { EngineLatestPrice, EnginePrice } from '../engine/index';
-import { answersBeforeSilence } from '../http/index';
+import { answersBeforeSilence, SwitchedOffError } from '../http/index';
 import { COINGECKO_MONTHLY_CREDITS, coingeckoMarkets, createCoinGeckoProvider, estimateMonthlyCredits, type CoinMarket } from './coingecko';
 import { createFrankfurterProvider } from './frankfurter';
 import { getAsset, setAutoPrice } from '../db/repo/assets';
@@ -255,9 +255,9 @@ export function createPriceService(deps: PriceServiceDeps): PriceService {
       .sort((a, b) => Number(b.asset.kind === 'fiat') - Number(a.asset.kind === 'fiat'));
   }
 
-  /** True if the provider cannot be used (no key, key refused): it is skipped for the rest of the run. */
+  /** True if the provider cannot be used (no key, key refused, switched off): it is skipped for the rest of the run. */
   function markUnavailable(provider: PriceProvider, error: unknown, run: Run): boolean {
-    if (!(error instanceof ProviderUnavailableError || isAuthError(error))) return false;
+    if (!(error instanceof ProviderUnavailableError || error instanceof SwitchedOffError || isAuthError(error))) return false;
     run.unavailable.add(provider);
     const reason = `${provider.name}: ${String(error)}`;
     if (!unavailableLogged.has(reason)) {
