@@ -4,6 +4,8 @@ What is new for people who use WealthView. A part "Security" means: update soon.
 
 ## Unreleased
 
+## 1.3.0 (2026-12-31)
+
 - Prices from Yahoo Finance can be switched off (Settings, Price sources). The guide now says plainly that Yahoo's terms do not allow automated queries without its permission.
 
 ## 1.2.0 (2026-12-31)
