@@ -56,7 +56,7 @@ describe.skipIf(process.platform === 'win32')('npm run release', () => {
     expect(output).toContain('v1.2.4 is on its way');
     expect(status).toBe(0);
     expect(readFileSync(join(root, 'CHANGELOG.md'), 'utf8')).toMatch(/^# Changes\n\n## Unreleased\n\n## 1\.2\.4 \(\d{4}-\d\d-\d\d\)\n\n- Faster start\n\n## 1\.2\.3/);
-    expect(readFileSync(join(base, 'npm.log'), 'utf8').split('\n')).toEqual(['npm mocks', 'npm typecheck', 'npm lint', 'npm test', 'npm android:release', '']);
+    expect(readFileSync(join(base, 'npm.log'), 'utf8').split('\n')).toEqual(['npm mocks', 'npm third-party', 'npm typecheck', 'npm lint', 'npm test', 'npm android:release', '']);
     expect(onGitHub()[0]).toBe('Version 1.2.4');
     expect(tags()).toBe('v1.2.4');
     const log = uploaded();

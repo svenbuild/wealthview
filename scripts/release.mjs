@@ -97,6 +97,7 @@ function release(args) {
     writeFileSync(packageFile, readFileSync(packageFile, 'utf8').replace(`"version": "${before}"`, `"version": "${version}"`));
     writeFileSync(changelogFile, changelog);
     run('npm', ['run', 'mocks']);
+    run('npm', ['run', 'third-party']);
     for (const script of ['typecheck', 'lint', 'test']) run('npm', ['run', script]);
     run('git', ['commit', '-qam', `Version ${version}`]);
     isCommitted = true;

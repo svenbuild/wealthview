@@ -91,8 +91,11 @@ ${unique.map(({ name, version, license }) => `| ${name} | ${version} | ${license
 `;
 const file = join(ROOT, 'THIRD-PARTY.md');
 if (process.argv.includes('--check')) {
-  if (!existsSync(file) || readFileSync(file, 'utf8') !== text) {
-    console.error('THIRD-PARTY.md is out of date: run npm run third-party');
+  // A newer version of a package changes nothing about whose it is: the numbers are written anew with every release.
+  const listed = existsSync(file) ? readFileSync(file, 'utf8').replace(/^(\| [^|]+ \| )[^|]+( \| [^|]+ \|)$/gm, '$1$2') : '';
+  const missing = unique.filter(({ name, license }) => !listed.includes(`| ${name} |  | ${license} |`)).map(({ name }) => name);
+  if (missing.length > 0) {
+    console.error(`THIRD-PARTY.md is out of date (${missing.join(', ')}): run npm run third-party`);
     process.exit(1);
   }
 } else writeFileSync(file, text);
