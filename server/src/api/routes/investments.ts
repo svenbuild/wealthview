@@ -55,9 +55,9 @@ export function investments(db: Db, p: Portfolio, range: RangeInfo): Omit<Invest
   });
   const everything = { from: p.firstDay, to: p.today };
   const years = [...new Set(p.days.map((day) => day.slice(0, 4)))];
-  const counted = new Map(p.positionsOn(p.today).filter((row) => row.value).map((row) => [accountSourceName(p, row.accountId), sourceKindOf(p, row.accountId)]));
+  const counted = new Map(p.positionsOn(p.today).filter((row) => row.value).map((row) => [accountSourceName(p, row.accountId), { kind: sourceKindOf(p, row.accountId), sourceId: p.accounts.get(row.accountId)!.sourceId }]));
   return {
-    counted: [...counted].map(([name, kind]) => ({ name, kind })),
+    counted: [...counted].map(([name, source]) => ({ name, ...source })),
     gain: { value: gainInRange(p, range), pct: pctOfMoneyIn(p, range) },
     sum: {
       value: p.valueOn(range.to),

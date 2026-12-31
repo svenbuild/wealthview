@@ -67,7 +67,7 @@ export default function MoneyPage() {
   }
   return (
     <TabPage>
-      <Counted items={rows.flatMap((row) => (row.account ? [{ name: row.account.name, kind: row.account.sourceKind }] : []))} />
+      <Counted items={rows.flatMap((row) => (row.account ? [{ name: row.account.name, kind: row.account.sourceKind, accountId: row.account.id }] : []))} />
       <TabHero
         label="Left over"
         info="What came in less what went out. Moves between your own accounts do not count, and what you invested is kept, not spent. Of a shared account only your half counts."
@@ -180,7 +180,7 @@ function Accounts({ rows, currency }: { rows: HoldingRow[]; currency: DisplayCur
             <li key={`${row.account.id}:${row.assetId}`}>
               <Link to={accountLink(row.account.id, row.assetId)} className="row-link">
                 <ListRow
-                  icon={<SourceLogo kind={row.account.sourceKind} size={32} account={row.account.name} />}
+                  icon={<SourceLogo kind={row.account.sourceKind} size={32} account={row.account.name} accountId={row.account.id} />}
                   title={row.account.name}
                   sub={row.account.provider}
                   end={<Value value={row.value} format="money" currency={currency} />}

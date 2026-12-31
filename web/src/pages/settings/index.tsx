@@ -180,7 +180,7 @@ export default function SettingsPage() {
               <h3 className="settings-subhead">Sources</h3>
               {sources.length === 0 ? <p className="empty">No sources yet.</p> : null}
               {sources.map((row) => (
-                <SettingRow key={row.sourceId} icon={<SourceLogo kind={row.kind} size={32} />} label={row.name}>
+                <SettingRow key={row.sourceId} icon={<SourceLogo kind={row.kind} size={32} sourceId={row.sourceId} />} label={row.name}>
                   <HideSwitch name={row.name} hidden={row.hidden} busy={assetAction.busy} onChange={(hide) => setSourceHidden(row, hide)} />
                 </SettingRow>
               ))}

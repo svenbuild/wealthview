@@ -554,6 +554,6 @@ function outlookOf(db: Db, all: Portfolio, toBroker: number, today: string): Pla
     const held = [...(values.get(source.id) ?? [])].sort((a, b) => b[1] - a[1]);
     if (held.length === 0) return [];
     const paid = total(recent.filter((entry) => bought.has(entry.groupId) && entry.assetId === CURRENCY && all.accounts.get(entry.accountId)!.sourceId === source.id).map((entry) => -Number(entry.amount)));
-    return [{ name: source.name, sourceKind: source.kind, holdings: [...new Set(held.map(([assetId]) => all.assets.get(assetId)!).sort((a, b) => a.kind.localeCompare(b.kind)).map((asset) => (asset.kind === 'stock' ? 'Shares' : asset.name)))], now: total(held.map(([, value]) => value)), paidIn: round(costs.get(source.id) ?? 0), perMonth: source.kind === 'finanzeninvest' ? round(toBroker) : paid }];
+    return [{ name: source.name, sourceId: source.id, sourceKind: source.kind, holdings: [...new Set(held.map(([assetId]) => all.assets.get(assetId)!).sort((a, b) => a.kind.localeCompare(b.kind)).map((asset) => (asset.kind === 'stock' ? 'Shares' : asset.name)))], now: total(held.map(([, value]) => value)), paidIn: round(costs.get(source.id) ?? 0), perMonth: source.kind === 'finanzeninvest' ? round(toBroker) : paid }];
   }).sort((a, b) => b.now - a.now);
 }

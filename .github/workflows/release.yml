@@ -70,6 +70,8 @@ jobs:
     name: Image (${{ matrix.arch }})
     needs: draft
     strategy:
+      # The one that is refused for a moment stops nothing; it is run again alone.
+      fail-fast: false
       matrix:
         include:
           - arch: amd64

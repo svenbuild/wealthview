@@ -51,7 +51,7 @@ Everything stays in one folder on your server. WealthView talks to your own acco
 
 ## More
 
-[Install](docs/INSTALL.md) · [https and proxy](docs/HTTPS.md) · [Backup and restore](docs/BACKUP.md) · [Update](docs/UPDATE.md) · [Android](docs/ANDROID.md) · [Something does not work](docs/TROUBLESHOOTING.md) · [How it is built](docs/DESIGN.md) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md)
+[Install](docs/INSTALL.md) · [https and proxy](docs/HTTPS.md) · [Backup and restore](docs/BACKUP.md) · [Update](docs/UPDATE.md) · [Own logos](docs/LOGOS.md) · [Android](docs/ANDROID.md) · [Something does not work](docs/TROUBLESHOOTING.md) · [How it is built](docs/DESIGN.md) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md)
 
 ## License and fine print
 

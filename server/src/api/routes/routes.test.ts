@@ -48,7 +48,7 @@ afterEach(() => {
 const MANUAL_ENTRY = { localTime: '2024-03-01T10:00', kind: 'income', account: { newName: 'Paper wallet' }, asset: { id: 'BTC' }, quantity: '0.01', chfValue: null, note: null };
 
 /** Every route but health, sign-in, start, updates, the Android files, the tax export, what only banks use and what helps to set up a source: those have tests of their own. */
-const DATA_ROUTES = (Object.entries(API_ROUTES) as [RouteName, (typeof API_ROUTES)[RouteName]][]).filter(([name, route]) => !/^\/api\/(health|auth|boot|updates|app|tax|bank|feed|files|demo|connectors\/:kind)\b/.test(route.path) && name !== 'importSource' && name !== 'startConsent' && name !== 'assignMails' && !name.endsWith('Ai') && name !== 'ownLogo');
+const DATA_ROUTES = (Object.entries(API_ROUTES) as [RouteName, (typeof API_ROUTES)[RouteName]][]).filter(([name, route]) => !/^\/api\/(health|auth|boot|updates|app|tax|bank|feed|files|demo|connectors\/:kind)\b/.test(route.path) && name !== 'importSource' && name !== 'startConsent' && name !== 'assignMails' && !name.endsWith('Ai') && !/^(own|picked|pick|drop)Logo$/.test(name));
 
 /** Server with the exchange test data synced and priced (see sync/testing.ts). */
 async function syncedServer(options: Parameters<typeof testServer>[0] = {}) {

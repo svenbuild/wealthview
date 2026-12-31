@@ -44,7 +44,7 @@ export default function OverviewPage() {
   const sources = useImportWatch(reload);
   const page = (
     <div className="overview">
-      <Counted items={data ? data.allocationBySource.filter((row) => row.key !== TRANSIT_SOURCE_ID).map((row) => ({ name: row.label, kind: sources.data?.sources.find((source) => source.id === row.key)?.kind ?? null })) : []} />
+      <Counted items={data ? data.allocationBySource.filter((row) => row.key !== TRANSIT_SOURCE_ID).map((row) => ({ name: row.label, sourceId: row.key, kind: sources.data?.sources.find((source) => source.id === row.key)?.kind ?? null })) : []} />
       {data && !sources.loading ? <WarningStrip warnings={data.warnings} sources={sources.data?.sources} onRetry={sources.reload} /> : null}
       <NetWorthHero
         data={data}
@@ -287,7 +287,7 @@ const sourceColor = (index: number) => `var(${seriesVar(index)})`;
 const itemOfRow = (row: AllocationRow): ViewItem => (row.account ? (row.key as ViewItem) : `asset:${row.key}`);
 
 function HeldIcon({ row }: { row: AllocationRow }) {
-  return row.account ? <SourceLogo kind={row.account.sourceKind} size={32} account={row.account.name} /> : <AssetIcon symbol={row.label} size={32} />;
+  return row.account ? <SourceLogo kind={row.account.sourceKind} size={32} account={row.account.name} accountId={row.account.id} /> : <AssetIcon symbol={row.label} size={32} />;
 }
 
 function SourceRows({ data, list, kinds }: RowsProps) {
@@ -297,7 +297,7 @@ function SourceRows({ data, list, kinds }: RowsProps) {
       {data.allocationBySource.map((row, index) => (
         <li key={row.key} style={rowStyle(index, sourceColor(index), row.share)}>
           <Link to="/sources" className="coin-row">
-            <SourceLogo kind={kinds.get(row.key) ?? null} size={32} />
+            <SourceLogo kind={kinds.get(row.key) ?? null} size={32} sourceId={row.key} />
             <RowBody name={row.label} share={row.share} />
             <span className="coin-end">
               <Value value={row.value} format="money" currency={data.currency} />
@@ -427,7 +427,7 @@ function PickRows({ data, waiting, list, order, kinds, tabs, query, onDone }: Ro
             <li key={row.key} className={taken ? undefined : 'left-out'} style={rowStyle(index, coins ? assetColor(row.label) : sourceColor(index), taken ? (now?.share ?? 0) : 0)}>
               <label className="coin-row">
                 <input type="checkbox" checked={taken} aria-label={row.label} onChange={() => toggle(row.key)} />
-                {coins ? asset ? <HeldIcon row={asset} /> : <AssetIcon symbol={row.label} size={32} /> : <SourceLogo kind={kinds.get(row.key) ?? null} size={32} />}
+                {coins ? asset ? <HeldIcon row={asset} /> : <AssetIcon symbol={row.label} size={32} /> : <SourceLogo kind={kinds.get(row.key) ?? null} size={32} sourceId={row.key} />}
                 <RowBody name={row.label} long={asset?.name} share={null} stacked={asset !== undefined && (asset.account !== null || asset.group === 'funds')} />
                 <span className="coin-end">
                   {whole || taken ? <Value value={value} format="money" currency={(taken && now ? data : (whole ?? data)).currency} /> : null}

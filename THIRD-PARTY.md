@@ -131,6 +131,7 @@ Written by `npm run third-party` from `package-lock.json`. The full license text
 | find-my-way | 9.10.2 | MIT |
 | fontkit | 2.0.4 | MIT |
 | glob | 15.0.20 | BlueOak-1.0.0 |
+| heic-decode | 2.1.0 | ISC |
 | http-errors | 2.0.1 | MIT |
 | iconv-lite | 0.7.3 | MIT |
 | iconv-lite | 0.7.4 | MIT |
@@ -144,6 +145,7 @@ Written by `npm run third-party` from `package-lock.json`. The full license text
 | json-schema-traverse | 1.0.0 | MIT |
 | jsqr | 1.4.0 | Apache-2.0 |
 | libbase64 | 1.4.1 | MIT |
+| libheif-js | 1.23.7 | LGPL-3.0 |
 | libmime | 5.6.5 | MIT |
 | libmime | 5.6.6 | MIT |
 | libqp | 3.0.2 | MIT |

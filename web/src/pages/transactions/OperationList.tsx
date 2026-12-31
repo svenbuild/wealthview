@@ -39,7 +39,7 @@ function OperationRow({ operation, currency, onOpen }: { operation: Operation; c
           {note ? <span className="user-note">{note} · </span> : null}
           {/* First on the second line, so a long title never hides it on a phone. */}
           {main.origin ? <Marker label="Manual" tone="muted" title="Added by hand" /> : null}
-          <SourceLogo kind={main.sourceKind} size={14} /> {place}
+          <SourceLogo kind={main.sourceKind} size={14} accountId={main.accountId} /> {place}
           <span className="visually-hidden">, {formatLongDay(time)}</span>
           {/* The bank names the day only, for most bookings. */}
           {time.slice(11, 16) === '00:00' ? '' : `, ${formatClock(time)}`}

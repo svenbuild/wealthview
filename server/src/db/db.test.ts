@@ -30,7 +30,7 @@ const TABLES = [
 describe('migration runner', () => {
   it('applies all migrations on an empty database and creates the full schema', () => {
     const db = openDatabase(':memory:');
-    expect(runMigrations(db)).toEqual(['0001_init.sql', '0101_two_factor.sql', '0102_auto_price.sql', '0103_retry_at.sql', '0104_kursliste.sql', '0105_duplicates_and_notes.sql', '0106_manual_source.sql', '0107_hidden_sources.sql', '0108_bank_pairs.sql', '0109_right_places.sql', '0110_account_labels.sql', '0111_fund_commission.sql', '0112_spending_categories.sql', '0113_misnamed_prices.sql', '0114_plan.sql', '0115_year_amounts.sql', '0116_shops.sql', '0117_used.sql', '0118_entry_note.sql', '0119_tax_document.sql']);
+    expect(runMigrations(db)).toEqual(['0001_init.sql', '0101_two_factor.sql', '0102_auto_price.sql', '0103_retry_at.sql', '0104_kursliste.sql', '0105_duplicates_and_notes.sql', '0106_manual_source.sql', '0107_hidden_sources.sql', '0108_bank_pairs.sql', '0109_right_places.sql', '0110_account_labels.sql', '0111_fund_commission.sql', '0112_spending_categories.sql', '0113_misnamed_prices.sql', '0114_plan.sql', '0115_year_amounts.sql', '0116_shops.sql', '0117_used.sql', '0118_entry_note.sql', '0119_tax_document.sql', '0120_picked_logo.sql']);
     const tables = db
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
       .all()

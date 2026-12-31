@@ -379,7 +379,7 @@ function Outlook({ outlook }: { outlook: PlanOutlook[] }) {
               <tbody key={row.name}>
                 <tr>
                   <th scope="rowgroup" colSpan={4}>
-                    <SourceLogo kind={row.sourceKind} size={20} /> {row.name}
+                    <SourceLogo kind={row.sourceKind} size={20} sourceId={row.sourceId} /> {row.name}
                     <small>{row.holdings.join(', ')}</small>
                   </th>
                 </tr>

@@ -13,6 +13,7 @@ import { Icon } from '../../components/layout/icons';
 import { PageHeader, PageState } from '../../components/layout/Page';
 import { awaitsSync, firstImport, historySettled, importProgress } from '../../components/layout/WarningStrip';
 import { ActionNote, intervalLabel, ManagePage, Notice, StatusLabel, useAction, useKeptApi, useLateParams, type StatusTone } from '../../components/manage/manage';
+import { PickLogo } from '../../components/PickLogo';
 import { SourceLogo } from '../../components/SourceLogo';
 import { importAny } from '../../components/upload';
 import { Sheet } from '../../components/layout/Sheet';
@@ -153,7 +154,9 @@ function SourceCard({ source, kindName, readsFiles, busy, onSync, onEdit, onFile
   return (
     <li className="card source-card">
       <div className="source-head">
-        <SourceLogo kind={source.kind} />
+        <PickLogo target={`source:${source.id}`} name={source.name} size={40}>
+          {(size) => <SourceLogo kind={source.kind} size={size} sourceId={source.id} />}
+        </PickLogo>
         <span className="source-title">
           <b>{source.name}</b>
           <small>{sourceInfo(source, kindName)}</small>

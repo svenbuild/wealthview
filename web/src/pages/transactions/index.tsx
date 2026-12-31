@@ -39,7 +39,7 @@ export default function TransactionsPage() {
   const categories = useApi('categories');
   // Whose bookings the list can hold.
   const isIn = (kind: SourceKind) => view.group === null || (view.group === 'crypto' ? !BANK_KINDS.has(kind) : view.group === 'bank' ? BANK_KINDS.has(kind) && kind !== 'finanzeninvest' : kind === 'raiffeisen' || kind === 'finanzeninvest');
-  const counted = (sources.data?.sources ?? []).filter((source) => (filters.source ? source.id === filters.source : isIn(source.kind) && !view.without.includes(`source:${source.id}`))).map(({ name, kind }) => ({ name, kind }));
+  const counted = (sources.data?.sources ?? []).filter((source) => (filters.source ? source.id === filters.source : isIn(source.kind) && !view.without.includes(`source:${source.id}`))).map(({ id, name, kind }) => ({ name, kind, sourceId: id }));
   const phone = useStackedTables();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);

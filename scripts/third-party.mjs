@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 /** All of them may be part of a program under the AGPL 3.0. */
-const KNOWN = new Set(['MIT', 'MIT-0', 'ISC', '0BSD', 'BSD-2-Clause', 'BSD-3-Clause', 'Apache-2.0', 'BlueOak-1.0.0', 'CC0-1.0', 'Unlicense', 'MPL-2.0', 'LGPL-3.0-or-later', 'EUPL-1.1+']);
+const KNOWN = new Set(['MIT', 'MIT-0', 'ISC', 'LGPL-3.0', '0BSD', 'BSD-2-Clause', 'BSD-3-Clause', 'Apache-2.0', 'BlueOak-1.0.0', 'CC0-1.0', 'Unlicense', 'MPL-2.0', 'LGPL-3.0-or-later', 'EUPL-1.1+']);
 /** Bundled into the server although they are development packages (server/build.mjs). */
 const BUNDLED = ['imapflow', 'mailauth', 'postal-mime'];
 

@@ -563,6 +563,38 @@
   border-radius: var(--radius-full);
 }
 
+/* The logo at the top of a page, and larger in its sheet: a tap changes it. */
+.app .pick-logo {
+  flex: none;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-medium);
+  background: none;
+  line-height: 0;
+}
+@media (hover: hover) {
+  .app .pick-logo:hover {
+    opacity: 0.8;
+  }
+}
+.pick-logo-drop {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-medium);
+  cursor: pointer;
+}
+.pick-logo-drop.over,
+.pick-logo-drop:focus-within {
+  border-color: var(--accent);
+}
+.pick-logo-drop small {
+  color: var(--muted);
+}
+
 /* A titled part of a page: a thin line above it, no box. */
 .app .card {
   min-width: 0;

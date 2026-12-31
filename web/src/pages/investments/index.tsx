@@ -216,7 +216,7 @@ function Cell({ label, value, currency, signed = false }: { label: string; value
 }
 
 function HeldIcon({ row: { account, symbol } }: { row: InvestmentRow }) {
-  return account ? <SourceLogo kind={account.sourceKind} size={32} account={account.name} /> : <AssetIcon symbol={symbol} />;
+  return account ? <SourceLogo kind={account.sourceKind} size={32} account={account.name} accountId={account.id} /> : <AssetIcon symbol={symbol} />;
 }
 
 function HeldName({ row }: { row: InvestmentRow }) {

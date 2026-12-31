@@ -9,6 +9,7 @@ import { askAhead, keepAhead } from '../../api/early';
 import { useRangeQuery } from '../../api/query';
 import { useSteadyApi } from '../../api/useApi';
 import { ALL_VIEW, useViews } from '../../api/views';
+import { PickLogo } from '../../components/PickLogo';
 import { AssetIcon } from '../../components/AssetIcon';
 import { accountLink, assetPath } from '../../components/assetPath';
 import { BarRows } from '../../components/bars/BarRows';
@@ -64,7 +65,7 @@ function AssetPage({ assetId }: { assetId: string }) {
         {next ? <NeighbourLink asset={next} side="next" onOpen={open} /> : null}
       </nav>
       <header className="asset-head">
-        {data ? <AssetIcon symbol={data.asset.symbol} size={44} /> : <span className="skeleton asset-head-icon" />}
+        {data ? <PickLogo target={`asset:${data.asset.assetId}`} name={data.asset.symbol} size={44}>{(size) => <AssetIcon symbol={data.asset.symbol} size={size} />}</PickLogo> : <span className="skeleton asset-head-icon" />}
         <div className="page-title">
           <h1>{data ? data.asset.name : 'Asset'}</h1>
           {data ? (
@@ -177,7 +178,7 @@ function AssetDetailContent({ data, range, waiting }: { data: AssetDetailRespons
 
   return (
     <div className="asset-detail">
-      <Counted items={data.holdingsByAccount.filter((row) => Number(row.quantity) !== 0).map((row) => ({ name: row.accountName, kind: row.sourceKind }))} />
+      <Counted items={data.holdingsByAccount.filter((row) => Number(row.quantity) !== 0).map((row) => ({ name: row.accountName, kind: row.sourceKind, accountId: row.accountId }))} />
       <Hero waiting={waiting}>
         <div className="hero-head">
           <h2 className="hero-label">Gain</h2>

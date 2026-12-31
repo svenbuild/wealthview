@@ -14,7 +14,7 @@ const data: InvestmentsResponse = {
   rows: [row('BTC', 'crypto', 700, -300), row('SUI', 'crypto', 60, -40), row('Muster Fonds', 'funds', 1000, 240, { paidIn: 800 }), row('CHF', 'crypto', 100, null, { account: { id: 'k', name: 'Kraken CHF', provider: 'Kraken', sourceKind: 'kraken' } })],
   rest: 0,
   years: [{ year: '2026', gain: -160 }, { year: '2025', gain: 60 }],
-  counted: [{ name: 'Kraken', kind: 'kraken' }, { name: 'Raiffeisen', kind: 'raiffeisen' }],
+  counted: [{ name: 'Kraken', kind: 'kraken', sourceId: 'a' }, { name: 'Raiffeisen', kind: 'raiffeisen', sourceId: 'b' }],
 };
 const views = { groups: ['crypto', 'bank', 'funds'], priceSources: {}, saved: [] };
 const answer = (changes: Partial<InvestmentsResponse> = {}) => stubApi((call) => (call.name === 'views' ? views : call.name === 'boot' ? { demo: true, displayMode: 'CHF', logos: {}, views } : call.name === 'investments' ? { ...data, ...changes } : undefined));

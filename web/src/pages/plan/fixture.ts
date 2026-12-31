@@ -104,8 +104,8 @@ export const PLAN: PlanResponse = {
     cancelled: { count: 2, amount: 35 },
   }],
   outlook: [
-    { name: 'Raiffeisen', sourceKind: 'raiffeisen', holdings: ['Muster Growth', 'Muster Gold'], now: 6000, paidIn: 5000, perMonth: 50 },
-    { name: 'Finanzen Invest', sourceKind: 'finanzeninvest', holdings: ['Muster World ETF'], now: 2000, paidIn: 2100, perMonth: 100 },
+    { name: 'Raiffeisen', sourceId: 'raiffeisen', sourceKind: 'raiffeisen', holdings: ['Muster Growth', 'Muster Gold'], now: 6000, paidIn: 5000, perMonth: 50 },
+    { name: 'Finanzen Invest', sourceId: 'finanzeninvest', sourceKind: 'finanzeninvest', holdings: ['Muster World ETF'], now: 2000, paidIn: 2100, perMonth: 100 },
   ],
   settings: {
     salary: null,

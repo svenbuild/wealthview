@@ -1,11 +1,11 @@
-// Logo of a source: one of the operator (server/src/logos/own.ts), else the provider's official app icon (assets/sources, where
+// Logo of a source or an account: a picture the user picked, else one of the operator (server/src/logos/own.ts), else the provider's official app icon (assets/sources, where
 // they come from is in the README there), else its letters in its color; without a kind a line icon.
 import type { CSSProperties } from 'react';
 import type { SourceKind } from '@wealthview/shared';
 import { accountBadge, Badge, BADGE_FROM } from './Badge';
 import { brandColor } from './coins';
 import { Icon } from './layout/icons';
-import { serverLogoOf, useServerLogos } from './logos';
+import { pickedLogoUrl, serverLogoOf, useServerLogos } from './logos';
 
 // Separate files, loaded only where a source is shown.
 const LOGOS = import.meta.glob<string>('../assets/sources/*.{svg,webp}', { eager: true, query: '?no-inline', import: 'default' });
@@ -23,15 +23,21 @@ interface SourceLogoProps {
   size?: number;
   /** Name of the account it stands for: a small sign for its use. */
   account?: string;
+  /** Ids, for a picture the user picked. */
+  accountId?: string;
+  sourceId?: string;
 }
 
-export function SourceLogo({ kind, size = 40, account }: SourceLogoProps) {
+/** The picture picked for an account (or its source), or for a source. */
+export const pickedSourceLogo = ({ accountId, sourceId }: { accountId?: string; sourceId?: string }, size: number) => pickedLogoUrl(serverLogoOf(accountId ? `account:${accountId}` : `source:${sourceId}`), size);
+
+export function SourceLogo({ kind, size = 40, account, accountId, sourceId }: SourceLogoProps) {
   useServerLogos();
   const badge = account && size >= BADGE_FROM ? accountBadge(account) : null;
   const style = { '--logo-size': `${size}px` } as CSSProperties;
   // Small logos get the small corner, so they stay squares with round corners.
   const name = size < 28 ? 'source-logo small' : 'source-logo';
-  const logo = kind ? sourceLogo(kind) : null;
+  const logo = pickedSourceLogo({ accountId, sourceId }, size) ?? (kind ? sourceLogo(kind) : null);
   if (logo) {
     return (
       <span className={name} style={style} aria-hidden="true">

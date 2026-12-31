@@ -396,7 +396,7 @@ export interface InvestmentsResponse extends AnalyticsBase {
   rest: number;
   years: { year: string; gain: number }[];
   /** The sources of what is held. */
-  counted: { name: string; kind: SourceKind | null }[];
+  counted: { name: string; kind: SourceKind | null; sourceId: string }[];
 }
 
 /** What money at the banks did: earned, spent on what, put into investments. Moves between own accounts are none of it. */
@@ -872,10 +872,19 @@ export const LOGO_SIZES = [64, 128] as const;
  * Coin logos the server keeps (fetched once from CoinGecko): symbol (upper case) to the address of its files, which
  * ends with `.<size>.webp` (a size of LOGO_SIZES). An empty address: two different held coins share the symbol, the
  * app shows no logo for it. Logos of the operator (server/src/logos/own.ts) are "OWN:KRAKEN" to their address; the mark of a
- * fund, share or contract is its symbol to what server/src/logos/issuers.ts says.
+ * fund, share or contract is its symbol to what server/src/logos/issuers.ts says. Pictures the user picked are
+ * "PICKED:<symbol>", "SOURCE:<id>" and "ACCOUNT:<id>" (server/src/logos/picked.ts).
  */
 export interface LogosResponse {
   logos: Record<string, string>;
+}
+/** Largest picture the user can pick. */
+export const LOGO_MAX_BYTES = 5 * 1024 * 1024;
+export interface PickLogoRequest {
+  /** "asset:<id>", "account:<id>" or "source:<id>". */
+  target: string;
+  /** The file, base64. */
+  data: string;
 }
 
 export interface UpdateSettingsRequest {
@@ -1191,6 +1200,9 @@ export const API_ROUTES = {
   logos: { method: 'GET', path: '/api/logos', public: false, body: 'json' },
   logo: { method: 'GET', path: '/api/logos/:file', public: false, body: 'binary' },
   ownLogo: { method: 'GET', path: '/api/logos/own/:file', public: false, body: 'binary' },
+  pickedLogo: { method: 'GET', path: '/api/logos/picked/:target', public: false, body: 'binary' },
+  pickLogo: { method: 'POST', path: '/api/logos/picked', public: false, body: 'json' },
+  dropLogo: { method: 'DELETE', path: '/api/logos/picked/:target', public: false, body: 'json' },
 
   androidManifest: { method: 'GET', path: '/api/app/android/manifest', public: false, body: 'json' },
   androidApk: { method: 'GET', path: '/api/app/android/apk/:versionCode', public: false, body: 'binary' },
@@ -1324,6 +1336,9 @@ export interface ApiTypes {
   logos: Endpoint<NoParams, NoParams, undefined, LogosResponse>;
   logo: Endpoint<{ file: string }, NoParams, undefined, Blob>;
   ownLogo: Endpoint<{ file: string }, NoParams, undefined, Blob>;
+  pickedLogo: Endpoint<{ target: string }, { v?: string; size?: string }, undefined, Blob>;
+  pickLogo: Endpoint<NoParams, NoParams, PickLogoRequest, LogosResponse>;
+  dropLogo: Endpoint<{ target: string }, NoParams, EmptyBody, LogosResponse>;
   androidManifest: Endpoint<NoParams, NoParams, undefined, AndroidManifestResponse>;
   androidApk: Endpoint<{ versionCode: string }, NoParams, undefined, Blob>;
   taxStatus: Endpoint<{ year: string }, NoParams, undefined, TaxStatusResponse>;

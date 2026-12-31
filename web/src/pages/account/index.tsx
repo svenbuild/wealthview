@@ -19,6 +19,7 @@ import { PageState, Section } from '../../components/layout/Page';
 import { RangeSelector } from '../../components/layout/Toggles';
 import { useChartHeight, useNarrow } from '../../components/layout/useNarrow';
 import { ManagePage, Notice, StatusLabel, useKeptApi } from '../../components/manage/manage';
+import { PickLogo } from '../../components/PickLogo';
 import { SourceLogo } from '../../components/SourceLogo';
 import { Value } from '../../components/Value';
 import { SearchInput } from '../transactions/Filters';
@@ -42,7 +43,7 @@ function Account({ accountId, assetId }: { accountId: string; assetId: string })
         <BackLink />
       </nav>
       <header className="asset-head">
-        {data ? <SourceLogo kind={data.account?.sourceKind ?? null} size={44} account={data.account?.name} /> : <span className="skeleton asset-head-icon" />}
+        {data ? <PickLogo target={`account:${accountId}`} name={data.account?.name ?? 'the account'} size={44}>{(size) => <SourceLogo kind={data.account?.sourceKind ?? null} size={size} account={data.account?.name} accountId={accountId} />}</PickLogo> : <span className="skeleton asset-head-icon" />}
         <div className="page-title">
           <h1>{data?.account?.name ?? 'Account'}</h1>
           {data?.account ? <p className="page-description">{data.account.provider}</p> : null}

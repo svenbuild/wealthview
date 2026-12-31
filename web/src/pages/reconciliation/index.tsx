@@ -140,7 +140,7 @@ export default function ReconciliationPage() {
               <section key={accountId} className="card">
                 <div className="block-head">
                   <h2 className="recon-account">
-                    <SourceLogo kind={accountRows[0]!.sourceKind} size={28} />
+                    <SourceLogo kind={accountRows[0]!.sourceKind} size={28} accountId={accountId} />
                     {accountTitle(accountRows[0]!)}
                   </h2>
                 </div>

@@ -1,0 +1,24 @@
+# New major versions are a decision of their own, nobody is asked for them here. Security updates come anyway.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      minor: { update-types: [minor, patch] }
+    ignore: [{ dependency-name: '*', update-types: ['version-update:semver-major'] }]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ['*'] }
+  - package-ecosystem: docker
+    directory: /docker
+    schedule: { interval: monthly }
+    ignore: [{ dependency-name: '*', update-types: ['version-update:semver-major'] }]
+  - package-ecosystem: gradle
+    directory: /web/android
+    schedule: { interval: monthly }
+    groups:
+      gradle: { update-types: [minor, patch] }
+    ignore: [{ dependency-name: '*', update-types: ['version-update:semver-major'] }]

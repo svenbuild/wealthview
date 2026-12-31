@@ -77,5 +77,4 @@ chart color in `components/coins.ts`.
 
 ## Your own logos
 
-Put a file into `logos/own` in your data folder: the kind of a source (`kraken.svg`, `revolutx.webp`) or a word from the name of a fund or
-share (`muster.svg`), up to 256 KB, as svg, webp or png. It comes before the ones of the app.
+In the app, or as files: [docs/LOGOS.md](../../docs/LOGOS.md).

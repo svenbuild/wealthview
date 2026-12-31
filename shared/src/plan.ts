@@ -188,6 +188,7 @@ export interface PlanReport {
 /** Funds and shares of one provider (no coins), and what goes into them every month. */
 export interface PlanOutlook {
   name: string;
+  sourceId: string;
   sourceKind: SourceKind;
   /** The names of the funds, the largest first; shares are only "Shares". */
   holdings: string[];
