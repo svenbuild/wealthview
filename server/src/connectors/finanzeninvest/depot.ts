@@ -5,7 +5,7 @@ import Big from 'big.js';
 import { addDays, HELD_BEFORE_NOTE, pairHint, type BankBooking, type RawEntry } from '@wealthview/shared';
 import { priceOn, sharesSince, type DayPrice, type Split } from '../../prices/yahoo';
 import { isinIn } from '../raiffeisen/bookings';
-import type { Snapshot } from './positions';
+import type { Position, Snapshot } from './positions';
 
 export const DEPOT = 'depot';
 /** Of the entry that sets the clearing account to what the broker shows: no money moved. */
@@ -99,7 +99,16 @@ export function depotEntries(facts: DepotFacts): RawEntry[] {
   const splits = facts.splits ?? new Map<string, Split[]>();
   if ([...splits.values()].every((list) => list.length === 0)) return entriesOfToday(facts);
   const since = (isin: string, day: string) => sharesSince(splits.get(isin) ?? [], day);
-  const snapshots = facts.snapshots.map(({ day, positions }) => ({ day, positions: positions.map((position) => ({ ...position, quantity: since(position.isin, day).times(position.quantity).toFixed() })) }));
+  // The broker also writes files of an older day in the shares of when they were made: what a share was worth (or cost)
+  // in the file, beside the close of its day, says which splits it has in already.
+  const missing = ({ isin, quantity, cost, value }: Position, day: string): Big => {
+    const close = priceOn(facts.prices.get(isin) ?? [], day);
+    const each = Number(value ?? cost) / Number(quantity);
+    const off = (times: Big) => Math.abs(Math.log(each / (close! * Number(times))));
+    const [all, ...fewer] = [day, ...(splits.get(isin) ?? []).filter((split) => split.day > day).map((split) => split.day)].map((from) => since(isin, from)) as [Big, ...Big[]];
+    return close && each > 0 ? fewer.reduce((best, times) => (off(times) < off(best) ? times : best), all) : all;
+  };
+  const snapshots = facts.snapshots.map(({ day, positions }) => ({ day, positions: positions.map((position) => ({ ...position, quantity: missing(position, day).times(position.quantity).toFixed() })) }));
   const entries = entriesOfToday({ ...facts, snapshots }).map((item) => (item.asset.startsWith('ISIN:') ? { ...item, amount: new Big(item.amount).div(since(item.asset.slice(5), item.time.slice(0, 10))).round(UNIT_DECIMALS).toFixed() } : item));
   for (const [isin, list] of splits) for (const { day, ratio } of list) {
     const time = `${day}T00:00:00.000Z`;

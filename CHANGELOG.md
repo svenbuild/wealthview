@@ -4,6 +4,8 @@ What is new for people who use WealthView. A part "Security" means: update soon.
 
 ## Unreleased
 
+- Finanzen Invest: a fund that was split counted too often between two files when the broker had written the older one in the new shares.
+
 ## 1.3.0 (2026-12-31)
 
 - Prices from Yahoo Finance can be switched off (Settings, Price sources). The guide now says plainly that Yahoo's terms do not allow automated queries without its permission.

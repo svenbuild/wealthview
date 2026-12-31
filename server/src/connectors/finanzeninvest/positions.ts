@@ -10,6 +10,8 @@ export interface Position {
   /** Decimal strings; the cost in EUR. */
   quantity: string;
   cost: string;
+  /** Worth on that day in EUR; missing in files read before 1.3.1. */
+  value?: string;
 }
 
 /** The positions of one day. */
@@ -40,6 +42,7 @@ export function readPositions(data: Uint8Array): Snapshot {
   // "2.662" is 2662 in the broker's file and 2.662 in one Excel saved in Switzerland: one number that only fits the second says which it is.
   const wrong = rows.flatMap((cells) => cells.filter((_cell, index) => columns[index] !== 'Notiz')).find((cell) => /^-?\d+\.\d+$/.test(cell) && !NUMBER.test(cell));
   if (wrong) throw changed(`The number "${wrong}"`);
+  const worth = columns.indexOf('Wert');
   const days: string[] = [];
   const positions = rows.map((cells): Position => {
     if (!/^[A-Z]{2}[A-Z0-9]{10}$/.test(cells[isin] ?? '')) throw new Error(`A line of the file was not understood, it has no ISIN: "${(cells[name] ?? '').slice(0, 40)}"`);
@@ -50,7 +53,7 @@ export function readPositions(data: Uint8Array): Snapshot {
       return numberOf(cells[column]!);
     }) as [string, string];
     days.push(priced);
-    return { isin: cells[isin]!, name: cells[name]!, kind: cells[kind] === 'AKTIE' ? 'stock' : 'fund', quantity: held, cost: paid };
+    return { isin: cells[isin]!, name: cells[name]!, kind: cells[kind] === 'AKTIE' ? 'stock' : 'fund', quantity: held, cost: paid, ...(NUMBER.test(cells[worth] ?? '') ? { value: numberOf(cells[worth]!) } : {}) };
   });
   const newest = days.sort().at(-1);
   if (!newest) throw new Error('The file has no positions');

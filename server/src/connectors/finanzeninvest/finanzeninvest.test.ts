@@ -39,8 +39,8 @@ describe('the file with the positions', () => {
     expect(readPositions(file([['Welt ETF', WORLD, 'ETF', '2.040,125', '3.250,75'], ['FIRMA', OTHER, 'AKTIE', '5', '60,20']]))).toEqual({
       day: '2026-06-30',
       positions: [
-        { isin: WORLD, name: 'Welt ETF', kind: 'fund', quantity: '2040.125', cost: '3250.75' },
-        { isin: OTHER, name: 'FIRMA', kind: 'stock', quantity: '5', cost: '60.2' },
+        { isin: WORLD, name: 'Welt ETF', kind: 'fund', quantity: '2040.125', cost: '3250.75', value: '1' },
+        { isin: OTHER, name: 'FIRMA', kind: 'stock', quantity: '5', cost: '60.2', value: '1' },
       ],
     });
   });
@@ -82,6 +82,17 @@ describe('a split', () => {
     expect(entries.find((entry) => entry.externalId.startsWith('split:'))).toMatchObject({ kind: 'adjustment', amount: '1.8', quoteChf: 0, time: '2026-07-01T00:00:00.000Z' });
     expect(entries.filter((entry) => entry.externalId.startsWith('file:'))).toEqual([]);
     expect(held(entries, 'EUR')).toBe(-120);
+  });
+
+  it('is in a file of an older day already when the broker made it later', () => {
+    // 2 of 10 EUR at the end of 2025, written in the shares after the split; then 2 a month of 20.
+    const later = (more: object) => ({ day: '2026-06-10', positions: [{ ...snapshot('2026-06-10', '2', '40').positions[0]!, ...more }] });
+    for (const file of [later({}), later({ cost: '9', value: '40' })]) {
+      const entries = depotEntries(facts({ plans: [plan], splits, snapshots: [file, snapshot('2026-07-20', '4', '80')] }));
+      expect([held(entries, `ISIN:${WORLD}`, '2026-06-30'), held(entries, `ISIN:${WORLD}`, '2026-07-02'), held(entries, `ISIN:${WORLD}`)]).toEqual([0.2, 2, 6]);
+      // Nothing was sold.
+      expect(entries.filter((entry) => entry.externalId.startsWith('file:'))).toEqual([]);
+    }
   });
 
   it('is nothing for a share not held then', () => {
