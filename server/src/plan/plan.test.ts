@@ -1,4 +1,5 @@
 // The plan: salary months, recurring costs, pots, and the page through the API. Invented data.
+import Database from 'better-sqlite3';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -7,7 +8,9 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { addDays, type PlanFeedResponse, type PlanMessagesResponse, type PlanResponse, type ShopAnswerResponse, type UnknownShopsResponse } from '@wealthview/shared';
 import { raiffeisenConnector } from '../connectors/raiffeisen/index';
 import { CONFIG, csvOf, IBANS, type Line } from '../connectors/raiffeisen/testing';
+import type { Db } from '../db/db';
 import { updateCost } from '../db/repo/plan';
+import { upsertLatestPrices } from '../db/repo/prices';
 import { revolutConnector } from '../connectors/revolut/index';
 import { insertSource } from '../db/repo/sources';
 import { setup } from '../sync/testing';
@@ -254,6 +257,30 @@ describe('what is bought every day', () => {
 });
 
 describe('the page', () => {
+  it('shows after every change what a server that just started would', async () => {
+    const { app, db, plan, send, upload, clock } = await planServer('2027-01-05T12:00:00.000Z');
+    const isFresh = (shown: PlanResponse) => expect(shown).toEqual(JSON.parse(JSON.stringify(buildPlan(new Database(db.serialize()) as Db, clock.now))));
+    isFresh(await plan());
+    const { plan: first } = await send('POST', '/api/plan/goals', { name: 'Car', target: 20_000, perMonth: 0 });
+    isFresh(first);
+    const { plan: second } = await send('POST', '/api/plan/goals', { name: 'Licence', target: 3000, perMonth: 600, saved: 200 });
+    isFresh(second);
+    isFresh((await send('PUT', `/api/plan/goals/${second.savings.goals[1]!.id}`, { name: 'Licence', target: 2500, perMonth: 100 })).plan);
+    isFresh((await send('PUT', `/api/plan/goals/${second.savings.goals[1]!.id}`, { name: 'Licence', target: 2500, perMonth: 100, main: true })).plan);
+    await upload(IBANS.private, 9400, [{ day: '2027-01-05', text: 'Einkauf Laden Muster 05.01.2027, 10:00, Visa', amount: -70 }]);
+    isFresh(await plan());
+    const booking = (await plan()).overview.paid.flatMap((part) => part.entries).find((entry) => entry.amount === -70)!;
+    await send('PUT', `/api/entries/${booking.entryId}/category`, { category: 'own' });
+    isFresh(await plan());
+    await send('PUT', `/api/entries/${booking.entryId}/override`, { ignored: true });
+    isFresh(await plan());
+    upsertLatestPrices(db, [{ assetId: 'USD', chf: 0.8, time: '2027-01-05T11:00:00.000Z', provider: 'test' }]);
+    expect((await plan()).asOf).toBe('2027-01-05T11:00:00.000Z');
+    clock.now = new Date('2027-01-06T12:00:00.000Z');
+    isFresh(await plan());
+    await app.close();
+  });
+
   it('counts a small salary from a second employer, but not an unlabelled reimbursement', async () => {
     const { app, plan } = await planServer('2027-01-05T12:00:00.000Z', [
       ...PRIVATE.slice(0, 5),

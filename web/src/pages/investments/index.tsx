@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import type { DisplayCurrency, InvestmentRow, InvestmentsResponse, ViewGroup } from '@wealthview/shared';
+import { useAssetsAhead } from '../../api/ahead';
 import { askAhead } from '../../api/early';
 import { useRangeQuery } from '../../api/query';
 import { useSteadyApi } from '../../api/useApi';
@@ -33,6 +34,7 @@ export default function InvestmentsPage() {
   const { query, setRange } = useRangeQuery();
   const { data, loading, error, waiting } = useSteadyApi('investments', { query });
   const height = useChartHeight(190, 280);
+  useAssetsAhead(sortRows(data?.rows.filter((row) => !row.account) ?? [], ORDERS.value.of).map((row) => row.assetId));
   return (
     <TabPage>
       <Counted items={data?.counted ?? []} />

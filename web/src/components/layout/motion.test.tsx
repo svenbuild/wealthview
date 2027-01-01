@@ -250,6 +250,24 @@ describe('load everything again', () => {
     await waitFor(() => expect(container.textContent).toContain(formatValue(222_222, 'money')), { timeout: 4000 });
   });
 
+  it('shows the numbers of a quick source while a slow one still syncs', async () => {
+    let asked = 0;
+    let done = false;
+    stubApi((call) => {
+      if (call.name === 'sources') {
+        asked++;
+        return { sources: mockResponse('sources').sources.map((source, index) => ({ ...source, status: asked < 3 || (index === 0 && !done) ? 'syncing' : 'ok' })) };
+      }
+      return call.name === 'investments' ? { ...mockResponse('investments'), gain: { value: asked >= 3 ? 222_222 : 111_111, pct: null } } : undefined;
+    });
+    const { container } = await renderApp('/investments');
+    fireEvent.click(screen.getByRole('button', { name: 'Reload everything' }));
+    await waitFor(() => expect(container.textContent).toContain(formatValue(222_222, 'money')), { timeout: 4000 });
+    expect(screen.getByRole('button', { name: 'Reloading' })).toBeTruthy();
+    done = true;
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Reload everything' })).toBeTruthy(), { timeout: 4000 });
+  });
+
   it('does not keep numbers under another currency than the picked one', async () => {
     stubApi();
     const { container } = await renderApp('/');

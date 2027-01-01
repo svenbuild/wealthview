@@ -4,10 +4,12 @@ import fastifyStatic from '@fastify/static';
 import Fastify, { LogController, type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { API_ROUTES, type Logger } from '@wealthview/shared';
+import { API_ROUTES, buildQuery, currenciesOf, type Logger } from '@wealthview/shared';
+import { savedMode } from './api/define';
 import { registerApi, type ApiDeps } from './api/index';
 import { useErrorAnswers } from './api/routes/errors';
 import { authPlugin } from './auth/index';
+import type { Db } from './db/db';
 import { registerCompression } from './compress';
 import { notFound } from './notFound';
 import { demoRoutes, routeToDemo, type DemoLook } from './demo/look';
@@ -60,6 +62,13 @@ export async function buildServer(deps: ApiDeps, options: ServerOptions = {}): P
   await registerApi(app, deps);
   demoRoutes(app, options.demoLook ?? null);
 
+  // The start page needs these in any case. Named here, the browser asks for them together with the scripts, not only once
+  // those have arrived and run (web/src/api/early.ts asks for the very same addresses and takes the answers over).
+  app.addHook('onSend', async (request, reply, payload) => {
+    if (request.method === 'GET' && request.url === '/' && reply.statusCode !== 302) reply.header('link', startAnswers(deps.db));
+    return payload;
+  });
+
   const hasWeb = existsSync(join(deps.config.webDir, 'index.html'));
   if (hasWeb) {
     await app.register(fastifyStatic, {
@@ -93,6 +102,12 @@ export async function buildServer(deps: ApiDeps, options: ServerOptions = {}): P
   });
 
   return app;
+}
+
+function startAnswers(db: Db): string {
+  const query = { range: 'ALL', ...currenciesOf(savedMode(db)) };
+  const addresses = [API_ROUTES.boot.path, `${API_ROUTES.overview.path}${buildQuery(query)}`, API_ROUTES.sources.path];
+  return addresses.map((address) => `<${address}>; rel=preload; as=fetch; crossorigin`).join(', ');
 }
 
 /**

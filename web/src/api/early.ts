@@ -2,7 +2,7 @@
 // load. The page's useApi takes over the running request when it asks for exactly the same; otherwise it asks itself.
 import { matchRoutes } from 'react-router';
 import { currenciesOf, type ApiTypes, type RangeQuery, type RouteName } from '@wealthview/shared';
-import { answerGeneration, cachedAnswer, rememberAnswer, type TaggedAnswer } from './cache';
+import { answerGeneration, cachedAnswer, keptSince, rememberAnswer, type TaggedAnswer } from './cache';
 import { apiUrl, taggedRequest, type ApiInput } from './client';
 import type { Screen } from '../screens';
 import { accountQuery, bookingsQuery, ensureMark, feeMode, feeQuery, modeOf, moneyQuery, rangeQueryOf, rememberedMode, signedOutMark } from './displayQuery';
@@ -73,25 +73,20 @@ export function keepAhead<N extends RouteName>(name: N, input: GetInput<N>): voi
   );
 }
 
-/** The refresh (api/refresh.ts) each answer was asked for in last. */
-const renewed = new Map<string, number>();
-
 /**
- * Like keepAhead, and an answer kept from before the refresh `version` is asked for again. Resolves when the answer is there;
- * false: the server could not be asked, or refused.
+ * Like keepAhead, but an answer from before `time` (ms) is asked for again. Resolves when the answer is there; false: the
+ * server could not be asked, or refused.
  */
-export async function renewAhead<N extends RouteName>(name: N, input: GetInput<N>, version: number): Promise<boolean> {
+export async function renewAhead<N extends RouteName>(name: N, input: GetInput<N>, time: number): Promise<boolean> {
   const key = `${name} ${JSON.stringify(input)}`;
-  const held = cachedAnswer(key) as TaggedAnswer<ApiTypes[N]['response']> | undefined;
-  if (held !== undefined && renewed.get(key) === version) return true;
+  if (keptSince(key, time)) return true;
   const since = answerGeneration();
   try {
-    rememberAnswer(key, await taggedRequest(name, input as ApiInput<N>, held), since);
+    rememberAnswer(key, await taggedRequest(name, input as ApiInput<N>, cachedAnswer(key) as TaggedAnswer<ApiTypes[N]['response']> | undefined), since);
+    return true;
   } catch {
     return false;
   }
-  renewed.set(key, version);
-  return true;
 }
 
 /**

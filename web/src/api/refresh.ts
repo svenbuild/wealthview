@@ -17,9 +17,12 @@ interface RefreshState {
 }
 
 let state: RefreshState = { busy: false, result: null, old: false, away: false, version: 0 };
+/** When `version` went up last (ms): answers from before are old. */
+let refreshedAt = 0;
 const listeners = new Set<() => void>();
 
 function change(next: Partial<RefreshState>): void {
+  if (next.version !== undefined) refreshedAt = Date.now();
   state = { ...state, ...next };
   for (const listener of listeners) listener();
 }
@@ -30,6 +33,7 @@ const subscribe = (listener: () => void) => {
 };
 
 export const useRefreshState = () => useSyncExternalStore(subscribe, () => state);
+export const lastRefresh = () => refreshedAt;
 export const useRefreshVersion = () => useSyncExternalStore(subscribe, () => state.version);
 
 /** Runs `reload` for every refresh after the first render (requests that keep their answer on screen meanwhile). */

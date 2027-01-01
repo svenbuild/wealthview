@@ -7,21 +7,24 @@ import {
   operationNote,
   RAW_ENTRY_KINDS,
   swissToUtc,
+  type DisplayCurrency,
   type Entry,
   type EntryKind,
   type OversoldRow,
   type TransactionRow,
   type TransactionsQuery,
   type TransferLink,
+  type ViewFilter,
 } from '@wealthview/shared';
 import type { Db } from '../../db/db';
+import { keepUntilChanged } from '../../db/kept';
 import { allEntries, deleteOverride, deleteTransferLink, getEntry, listEntries, listTransferLinks, setOverride, setTransferLink } from '../../db/repo/entries';
 import { listNotes, setNote } from '../../db/repo/notes';
 import { RequestError, type SyncService } from '../../sync/index';
 import { FUTURES_ACCOUNT } from '../../connectors/kraken/ledger';
 import { operationsOf } from '../../engine/operations';
 import { everyWithdrawalNeeded, GROUP_CANDIDATES } from '../../engine/transfers';
-import { engineEntries, leavesOutEntry, transferProblem, viewCheck } from '../../sync/recompute';
+import { engineEntries, leavesOutEntry, runOf, transferProblem, viewCheck } from '../../sync/recompute';
 import { routeAnswers } from '../answerCache';
 import { currencyOf, defineRoute } from '../define';
 import type { ApiDeps } from '../index';
@@ -53,15 +56,28 @@ function operationsIn(p: Portfolio, context: TransactionContext, entries: readon
   });
 }
 
+/**
+ * Every operation in a view (JSON), newest first, and the kinds there are. Kept in memory until an entry or what it belongs
+ * to changes: a filter or another page only picks from them.
+ */
+const operationsOfView = keepUntilChanged(
+  ['engine tables', 'account', 'asset', 'entry', 'entry_override', 'source', 'transfer_link'],
+  (db: Db, currency: DisplayCurrency, today: string, view: string, _run: string) => {
+    const p = loadPortfolio(db, currency, new Date(`${today}T00:00:00.000Z`), JSON.parse(view) as ViewFilter | null);
+    const context = transactionContext(db, p);
+    const leftOut = p.view ? viewCheck(db, p.view) : null;
+    const inView = allEntries(db).filter((entry) => !leftOut || !leavesOutEntry(leftOut, entry));
+    const kinds = new Set(inView.map((entry) => effectiveKind(context, entry)));
+    return { all: operationsIn(p, context, inView), kinds: ENTRY_KINDS.filter((kind) => kinds.has(kind)) };
+  },
+);
+
 /** The operations with an entry that matches the query, whole and newest first, and the kinds there are in the view. */
 function operations(db: Db, p: Portfolio, filter: TransactionsQuery) {
   const { context, rows } = query(db, p, filter);
-  const leftOut = p.view ? viewCheck(db, p.view) : null;
-  const inView = allEntries(db).filter((entry) => !leftOut || !leavesOutEntry(leftOut, entry));
-  const all = operationsIn(p, context, inView);
+  const { all, kinds } = operationsOfView(db, p.currency, p.today, JSON.stringify(p.view), runOf(db));
   const matching = new Set(rows.map((entry) => entry.id));
-  const kinds = new Set(inView.map((entry) => effectiveKind(context, entry)));
-  return { context, kinds: ENTRY_KINDS.filter((kind) => kinds.has(kind)), found: all.filter((operation) => operation.entries.some((entry) => matching.has(entry.id))) };
+  return { context, kinds, found: all.filter((operation) => operation.entries.some((entry) => matching.has(entry.id))) };
 }
 
 /** Ids of the entries whose note of the user has the text in it. */

@@ -298,6 +298,9 @@ interface Run {
  */
 const lastRun = new WeakMap<Db, Run>();
 
+/** Names the last run, for what is kept and reads a view: it is another one when the run found other facts. */
+export const runOf = (db: Db): string => String(lastRun.get(db)?.number ?? 0);
+
 /** Runs the engine for CHF and USD; nothing is written unless both runs succeed. */
 export function recomputeAll(db: Db, today: string): void {
   const previous = lastRun.get(db);
@@ -354,5 +357,5 @@ const keptViewResults = keepUntilChanged(
 export function viewResults(db: Db, currency: DisplayCurrency, today: string, view: ViewFilter): StoredResults {
   const { group = null, without = '[]' } = viewQuery(view);
   const run = lastRun.get(db);
-  return keptViewResults(db, currency, run?.today ?? today, JSON.stringify({ group, without: JSON.parse(without) as string[] }), String(run?.number ?? 0));
+  return keptViewResults(db, currency, run?.today ?? today, JSON.stringify({ group, without: JSON.parse(without) as string[] }), runOf(db));
 }

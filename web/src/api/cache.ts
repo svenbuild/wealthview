@@ -33,7 +33,7 @@ export interface TaggedAnswer<T = unknown> {
   etag: string | null;
 }
 
-const answers = new Map<string, TaggedAnswer>();
+const answers = new Map<string, { answer: TaggedAnswer; at: number }>();
 /** Counts the emptyings: an answer is kept only if none happened since its request started. */
 let generation = 0;
 
@@ -42,14 +42,19 @@ export function answerGeneration(): number {
 }
 
 export function cachedAnswer(key: string): TaggedAnswer | undefined {
-  return answers.get(key);
+  return answers.get(key)?.answer;
+}
+
+/** Whether the answer is kept and came at `time` (ms) or later. */
+export function keptSince(key: string, time: number): boolean {
+  return (answers.get(key)?.at ?? -1) >= time;
 }
 
 /** `since`: answerGeneration() when the request started. */
 export function rememberAnswer(key: string, answer: TaggedAnswer, since: number): void {
   if (since !== generation) return;
   answers.delete(key);
-  answers.set(key, answer);
+  answers.set(key, { answer, at: Date.now() });
   if (answers.size > MAX_ANSWERS) answers.delete(answers.keys().next().value!);
 }
 

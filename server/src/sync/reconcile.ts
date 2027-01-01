@@ -10,8 +10,8 @@ import { listAssets } from '../db/repo/assets';
 import { latestSnapshots } from '../db/repo/snapshots';
 import { listSources } from '../db/repo/sources';
 import { amountOf } from '../engine/parsed';
-import { pushTo } from './maps';
 import { engineEntries } from './recompute';
+import type { EngineEntry } from '../engine/index';
 
 /** Relative tolerance: 0.1 % of the position. */
 const DRIFT_SHARE = 0.001;
@@ -25,21 +25,41 @@ function missingBalance(source: SourceKind | undefined, account: string, asset: 
     : 'The bank doesn\'t report the number of units. This number is your starting amount plus every purchase found in the account\'s transactions. Compare it with your bank statement.';
 }
 
+interface Booked {
+  entries: EngineEntry[];
+  /** Of all of them. */
+  sum: Big;
+  lastTime: string;
+}
+/** The entries by account and asset with their sum: most balances are newer than all of them. */
+const bookedByKey = keepUntilChanged(['account', 'entry', 'entry_override'], (db: Db): ReadonlyMap<string, Booked> => {
+  const booked = new Map<string, Booked>();
+  for (const entry of engineEntries(db)) {
+    const key = `${entry.accountId}|${entry.assetId}`;
+    const known = booked.get(key);
+    if (!known) booked.set(key, { entries: [entry], sum: new Big(0).plus(amountOf(entry)), lastTime: entry.time });
+    else {
+      known.entries.push(entry);
+      known.sum = known.sum.plus(amountOf(entry));
+      if (entry.time > known.lastTime) known.lastTime = entry.time;
+    }
+  }
+  return booked;
+});
+
 /** Kept in memory until something it compares changes, and shared: never change it. */
 export const reconcile = keepUntilChanged(['account', 'asset', 'balance_snapshot', 'entry', 'entry_override', 'source'], (db: Db): ReconciliationRow[] => {
   const accounts = new Map(listAccounts(db).map((account) => [account.id, account]));
   const sources = new Map(listSources(db).map((source) => [source.id, source]));
   const assets = new Map(listAssets(db).map((asset) => [asset.id, asset]));
-  const entries = engineEntries(db);
   // Accounts another (older) source reads too are left out, like their entries.
   const duplicates = listDuplicates(db);
 
   // The runner stores every asset an account knows in each report (0 when left out), so the newest snapshot of an
   // account and asset is its newest reported balance, compared with the entries up to its own time.
   const snapshots = new Map(latestSnapshots(db).map((snapshot) => [`${snapshot.accountId}|${snapshot.assetId}`, snapshot]));
-  const entriesByKey = new Map<string, typeof entries>();
-  for (const entry of entries) pushTo(entriesByKey, `${entry.accountId}|${entry.assetId}`, entry);
-  const keys = new Set([...snapshots.keys(), ...entriesByKey.keys()]);
+  const booked = bookedByKey(db);
+  const keys = new Set([...snapshots.keys(), ...booked.keys()]);
 
   const rows: ReconciliationRow[] = [];
   for (const key of keys) {
@@ -52,9 +72,12 @@ export const reconcile = keepUntilChanged(['account', 'asset', 'balance_snapshot
     const source = sources.get(account.sourceId);
     const snapshot = snapshots.get(key);
     const time = snapshot?.time ?? null;
-    const computed = (entriesByKey.get(key) ?? [])
-      .filter((entry) => time === null || entry.time <= time)
-      .reduce((sum, entry) => sum.plus(amountOf(entry)), new Big(0));
+    const own = booked.get(key);
+    const computed = !own
+      ? new Big(0)
+      : time === null || own.lastTime <= time
+        ? own.sum
+        : own.entries.filter((entry) => entry.time <= time).reduce((sum, entry) => sum.plus(amountOf(entry)), new Big(0));
     const reported = snapshot ? new Big(snapshot.amount) : null;
     if (computed.eq(0) && (reported === null || reported.eq(0))) continue;
 

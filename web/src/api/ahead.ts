@@ -9,7 +9,7 @@ import { answerGeneration, onForget } from './cache';
 import { feeQuery, moneyQuery, operationsQuery } from './displayQuery';
 import { renewAhead, type Request } from './early';
 import { useRangeQuery } from './query';
-import { useRefreshVersion } from './refresh';
+import { lastRefresh, useRefreshVersion } from './refresh';
 import { ALL_VIEW, useViews } from './views';
 
 /** The page just opened, or the change just saved, goes first. */
@@ -37,19 +37,17 @@ export function nextRequests(pathname: string, shown: RangeQuery, view: ViewFilt
 
 const savesData = () => (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true;
 
-export function usePagesAhead(): void {
-  const { pathname } = useLocation();
-  const { query } = useRangeQuery();
-  const { view, groups } = useViews();
+/** Asks `requests` one after the other while nothing else happens, and again after a change or a refresh. */
+function useAhead(requests: Request[]): void {
   const version = useRefreshVersion();
   const generation = useSyncExternalStore(onForget, answerGeneration);
-  const wanted = JSON.stringify(nextRequests(pathname, query, view, groups));
+  const wanted = JSON.stringify(requests);
   useEffect(() => {
     if (typeof requestIdleCallback !== 'function' || savesData()) return;
     let active = true;
     let idle = 0;
     const askAll = async () => {
-      for (const [name, input] of JSON.parse(wanted) as Request[]) if (!active || document.hidden || !(await renewAhead(name, input, version))) return;
+      for (const [name, input] of JSON.parse(wanted) as Request[]) if (!active || document.hidden || !(await renewAhead(name, input, lastRefresh()))) return;
     };
     const timer = setTimeout(() => (idle = requestIdleCallback(() => void askAll(), { timeout: 2000 })), PAUSE_MS);
     return () => {
@@ -58,4 +56,22 @@ export function usePagesAhead(): void {
       cancelIdleCallback(idle);
     };
   }, [wanted, version, generation]);
+}
+
+/** For the shell: the other views, ranges and pages. */
+export function usePagesAhead(): void {
+  const { pathname } = useLocation();
+  const { query } = useRangeQuery();
+  const { view, groups } = useViews();
+  useAhead(nextRequests(pathname, query, view, groups));
+}
+
+/** An asset is the largest answer: only those a tap leads to most likely. */
+const MOST_ASSETS = 6;
+
+/** For a list of assets: the pages of the first ones, over the whole time like its links. */
+export function useAssetsAhead(assetIds: string[]): void {
+  const { query } = useRangeQuery();
+  const { from: _from, to: _to, ...rest } = query;
+  useAhead(assetIds.slice(0, MOST_ASSETS).map((assetId) => ['assetDetail', { params: { assetId }, query: { ...rest, range: 'ALL' } }]));
 }

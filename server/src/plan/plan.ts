@@ -13,7 +13,7 @@ import { listNotes } from '../db/repo/notes';
 import { listAnswers, listCosts, listGoals, listMoves, listTaxes } from '../db/repo/plan';
 import { getSetting, setSetting } from '../db/repo/settings';
 import { dayOf } from '../prices/util';
-import { engineEntries } from '../sync/recompute';
+import { engineEntries, runOf } from '../sync/recompute';
 import { askedOf, chargedAgain, dailyPurchases, duesOf, priced, STEP_MONTHS, suggestionsOf, type Cost, type Due, type Move } from './costs';
 import { monthAfter, paydayIn, paydayOf, salaryMonths, type Salary, type SalaryMonth } from './months';
 import { goalsOf, potsOf, reachedOf, savedPerMonth } from './pots';
@@ -87,15 +87,9 @@ function recipientOf(party: BankParty | null, note: string | null): BankParty | 
 }
 
 /** What came to and left the banks, without moves between own accounts and without the accounts `apart`; the salary by itself. */
-export function bookingsOf(db: Db, p: Portfolio, all: Portfolio, apart: ReadonlySet<string>, atBanks = bankMoves(db, p, all)): Bookings {
+function bookingsOf(db: Db, { p, byParty, employers }: Facts, apart: ReadonlySet<string>): Bookings {
   const entries = entriesById(db);
-  const withParty = atBanks.filter(({ use, flow }) => use.kind !== 'own' && !apart.has(flow.accountId)).map((item) => ({ ...item, party: recipientOf(partyOf(sourceKindOf(all, item.booking.accountId), item.booking.note), item.booking.note) }));
-  // The bank named it a salary once; its mails give only the name of the employer.
-  const employers = new Set<string>();
-  for (const entry of engineEntries(db)) {
-    const party = all.accounts.get(entry.accountId)?.type === 'bank' ? partyOf(sourceKindOf(all, entry.accountId), entry.note) : null;
-    if (party?.by === 'salary') employers.add(partyKey(party));
-  }
+  const withParty = byParty.filter(({ flow }) => !apart.has(flow.accountId));
   const fromEmployer = withParty.filter(({ use, party }) => use.kind === 'in' && party !== null && employers.has(partyKey(party)));
   // Expenses the employer pays back are no salary.
   const usual = fromEmployer.slice(-12).map(({ flow }) => flow.value).sort((a, b) => a - b);
@@ -164,35 +158,49 @@ function savingsAccount(db: Db, all: Portfolio, { savingsAccountId, autoSavings 
 const factsTime = (today: string) => `${today}T00:00:00.001Z`;
 
 /**
- * What the plan reads and nobody changes on its page: everything, the banks alone, and what moved there. Kept in memory
- * until one of these tables changes, so a saved goal does not read all bookings again.
+ * What the plan reads and nobody changes on its page. Kept in memory until one of these tables changes, so a saved goal
+ * does not read all bookings again. Shared: never change it.
  */
 const factsOf = keepUntilChanged(
   ['engine tables', 'account', 'asset', 'entry', 'entry_override', 'party_category', 'price_daily', 'price_latest', 'source', 'transfer_link'],
-  (db: Db, today: string) => {
+  (db: Db, today: string, _run: string) => {
     const now = new Date(factsTime(today));
     const all = loadPortfolio(db, CURRENCY, now);
     const p = loadPortfolio(db, CURRENCY, now, { group: 'bank', without: [] });
-    return { all, p, atBanks: bankMoves(db, p, all) };
+    const atBanks = bankMoves(db, p, all);
+    const byParty = atBanks.filter(({ use }) => use.kind !== 'own').map((item) => ({ ...item, party: recipientOf(partyOf(sourceKindOf(all, item.booking.accountId), item.booking.note), item.booking.note) }));
+    const entries = engineEntries(db);
+    // The bank named it a salary once; its mails give only the name of the employer.
+    const employers = new Set<string>();
+    for (const entry of entries) {
+      const party = all.accounts.get(entry.accountId)?.type === 'bank' ? partyOf(sourceKindOf(all, entry.accountId), entry.note) : null;
+      if (party?.by === 'salary') employers.add(partyKey(party));
+    }
+    const byId = entriesById(db);
+    const { transfers } = transactionContext(db, all);
+    /** The bookings of a move between own accounts, with its other side. */
+    const moved = entries.filter((entry) => transfers.has(entry.id)).map((entry) => ({ entry, others: transfers.get(entry.id)!.otherEntryIds.flatMap((id) => byId.get(id) ?? []) }));
+    return { all, p, atBanks, byParty, employers, moved };
   },
   1,
 );
+type Facts = ReturnType<typeof factsOf>;
 
 /** Everything the banks booked, for the shops in it. */
 export function bankHistory(db: Db, now: Date): Move[] {
-  const { all, p, atBanks } = factsOf(db, dayOf(now));
-  return bookingsOf(db, p, all, new Set(), atBanks).moves;
+  return bookingsOf(db, factsOf(db, dayOf(now), runOf(db)), new Set()).moves;
 }
 
 export function buildPlan(db: Db, now: Date): PlanResponse {
-  const { all, p, atBanks } = factsOf(db, dayOf(now));
+  const facts = factsOf(db, dayOf(now), runOf(db));
+  const { all, p, atBanks } = facts;
   const stored = storedOf(db);
   const today = swissToday(now);
   const { accounts, account } = savingsAccount(db, all, stored);
   // The money of the savings account is in the pots; an account funds are bought from lives by itself.
   const apart = new Set(engineEntries(db).filter((entry) => all.assets.get(entry.assetId)?.kind === 'fund' && all.accounts.get(entry.accountId)?.type === 'bank').map((entry) => entry.accountId));
   if (account) apart.add(account.id);
-  const { moves, salaries, checkingId } = bookingsOf(db, p, all, apart, atBanks);
+  const { moves, salaries, checkingId } = bookingsOf(db, facts, apart);
   // Moves between it and the user's other accounts: what somebody else paid in, or was paid from it, is neither saved nor taken back.
   const others = new Set(atBanks.filter(({ use, flow }) => use.kind !== 'own' && flow.accountId === account?.id).map(({ booking }) => booking.id));
   const savingsMoves = engineEntries(db).filter((entry) => entry.accountId === account?.id && entry.assetId === CURRENCY && entry.note !== HELD_BEFORE_NOTE && (entry.kind === 'deposit' || entry.kind === 'withdrawal'))
@@ -236,7 +244,7 @@ export function buildPlan(db: Db, now: Date): PlanResponse {
   // What is paid once a year is no monthly cost: open it is kept free, paid it is spent like anything else.
   const monthly = new Set(dues.flatMap(({ paidBy, cost }) => (paidBy && cost.every === 'month' ? [paidBy] : [])));
 
-  const own = everydayAccounts(db, p, all, apart, account?.id, atBanks);
+  const own = everydayAccounts(db, facts, apart, account?.id);
   const daily = dailyPurchases(moves, today);
   const sumOf = (month: SalaryMonth): { sum: PlanMonth; overview: PlanOverview; spentOn: Move[]; asked: PlanQuestion[] } => {
     const isRunning = month === current;
@@ -396,13 +404,12 @@ export function buildPlan(db: Db, now: Date): PlanResponse {
 const UNDERWAY_DAYS = 10;
 
 /** The accounts the money of every day is on: all at banks but those `apart` and those shared with somebody. */
-function everydayAccounts(db: Db, p: Portfolio, all: Portfolio, apart: ReadonlySet<string>, savingsId: string | undefined, atBanks: ReturnType<typeof bankMoves>) {
+function everydayAccounts(db: Db, { p, all, atBanks, moved: everyMove }: Facts, apart: ReadonlySet<string>, savingsId: string | undefined) {
   const entries = entriesById(db);
-  const { transfers } = transactionContext(db, all);
   const shared = new Set([...all.accounts.values()].filter((account) => isSharedId(account.externalId)).map((account) => account.id));
   const isEveryday = (accountId: string) => all.accounts.get(accountId)?.type === 'bank' && !apart.has(accountId) && !shared.has(accountId);
   // The bookings of a move that both sides are known of.
-  const moved = engineEntries(db).filter((entry) => transfers.has(entry.id) && isEveryday(entry.accountId)).map((entry) => ({ entry, others: transfers.get(entry.id)!.otherEntryIds.flatMap((id) => entries.get(id) ?? []) }));
+  const moved = everyMove.filter(({ entry }) => isEveryday(entry.accountId));
   const dayOf = (entry: { time: string }) => entry.time.slice(0, 10);
   const worth = (entry: { assetId: string; amount: string; time: string }) => Number(entry.amount) * (p.price(entry.assetId, dayOf(entry)) ?? 0);
   return {
