@@ -146,10 +146,10 @@ function entryOr404(db: Db, entryId: unknown): Entry {
  */
 function checkConfirmable(db: Db, outs: Entry[], into: Entry): void {
   if (new Set(outs.map((out) => out.accountId)).size > 1) {
-    throw new RequestError(400, 'One deposit is paid from one account. Pick only withdrawals of the same account.');
+    throw new RequestError(400, 'A deposit can only be funded from one account. Select withdrawals from the same account only.');
   }
   if (outs.length > 1 && !everyWithdrawalNeeded(outs, into)) {
-    throw new RequestError(400, 'The deposit is covered without all of these withdrawals. Pick only the ones that paid it.');
+    throw new RequestError(400, 'The deposit doesn\'t need all of these withdrawals. Select only the ones that funded it.');
   }
   const byId = new Map(engineEntries(db).map((entry) => [entry.id, entry]));
   for (const out of outs) {
@@ -159,7 +159,7 @@ function checkConfirmable(db: Db, outs: Entry[], into: Entry): void {
   const links = listTransferLinks(db).filter((link) => link.state === 'confirmed');
   const chosen = new Set(outs.map((out) => out.id));
   if (links.some((link) => link.inEntryId === into.id && !chosen.has(link.outEntryId))) {
-    throw new RequestError(400, 'This deposit is already paired with another withdrawal. Unlink that pair on the deposit first, then pick all withdrawals that paid it together.');
+    throw new RequestError(400, 'This deposit is already paired with another withdrawal. Unlink that pair on the deposit first, then select all withdrawals that funded it.');
   }
   for (const out of outs) {
     const paired = links
@@ -170,9 +170,9 @@ function checkConfirmable(db: Db, outs: Entry[], into: Entry): void {
     if (outs.length > 1) throw new RequestError(400, 'One of these withdrawals is already paired with another deposit. Unlink that pair first.');
     // A withdrawal that pays a deposit together with others cannot also pay further deposits.
     const inGroup = links.some((link) => link.outEntryId === out.id && links.some((other) => other.inEntryId === link.inEntryId && other.outEntryId !== out.id));
-    if (inGroup) throw new RequestError(400, 'This withdrawal paid a deposit together with other withdrawals. Unlink that group first.');
+    if (inGroup) throw new RequestError(400, 'This withdrawal funded a deposit together with others. Unlink that group first.');
     if (new Big(sumQuantity([...paired, into.amount])).gt(new Big(out.amount).abs())) {
-      throw new RequestError(400, 'Together the deposits of this withdrawal would be more than it sent. Unlink the deposit that does not belong to it first.');
+      throw new RequestError(400, 'The deposits linked to this withdrawal would add up to more than it sent. Unlink the wrong deposit first.');
     }
   }
 }
@@ -256,7 +256,7 @@ export const transactionsRoutes: FastifyPluginAsync<ApiDeps> = async (app, deps)
     if (previous !== undefined) {
       const notes = listNotes(deps.db);
       const current = operationNote(entries.map((item) => notes.get(item.id)));
-      if (current !== previous && current !== note) throw new RequestError(409, 'This note changed elsewhere. Copy your text and reload before editing it again.');
+      if (current !== previous && current !== note) throw new RequestError(409, 'This note was changed elsewhere. Copy your text and reload before editing it again.');
     }
     setNote(deps.db, entries, note);
     return { ok: true as const };

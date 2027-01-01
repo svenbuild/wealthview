@@ -549,7 +549,7 @@ describe('sources', () => {
     upsertAccount(server.db, source.id, { externalId: `btc:p2wpkh:${xpub}`, name: 'Savings', type: 'wallet', chain: 'btc', historyComplete: true });
     const refused = await create('onekey');
     expect(refused.statusCode).toBe(400);
-    expect(refused.json()).toMatchObject({ message: /^The source was not saved: "Savings" is already read by the source "onekey"/ });
+    expect(refused.json()).toMatchObject({ message: /^The source was not saved: "Savings" is already connected through the source "onekey"/ });
 
     const tooOften = await create('onekey', { config: {}, syncIntervalMin: 15 });
     expect(tooOften.statusCode).toBe(400);

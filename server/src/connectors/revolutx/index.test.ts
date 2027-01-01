@@ -47,7 +47,7 @@ describe('Revolut X connector', () => {
   it('test() fails with a readable message for a rejected key, a bad private key or missing secrets', async () => {
     const api = createFakeApi({ now: NOW });
     api.ctx.secrets = { ...api.ctx.secrets, apiKey: 'other-key' };
-    expect(await revolutxConnector.test(api.ctx)).toMatchObject({ ok: false, message: expect.stringMatching(/does not accept the key \("Unauthorized"\)/) });
+    expect(await revolutxConnector.test(api.ctx)).toMatchObject({ ok: false, message: expect.stringMatching(/rejected the key \("Unauthorized"\)/) });
     api.ctx.secrets = { apiKey: 'test-api-key', privateKey: 'garbage' };
     expect(await revolutxConnector.test(api.ctx)).toEqual({ ok: false, message: 'Revolut X private key is not a valid PEM key' });
     api.ctx.secrets = {};

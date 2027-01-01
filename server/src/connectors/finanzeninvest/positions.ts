@@ -35,7 +35,7 @@ export function readPositions(data: Uint8Array): Snapshot {
   const [columns = [], ...rows] = rowsOf(textOf(data));
   const at = (name: string) => {
     const index = columns.indexOf(name);
-    if (index < 0) throw new Error('This is no file with the positions of a depot (web portal, Positionen, arrow down)');
+    if (index < 0) throw new Error('This is not a positions file (web portal, Positionen, download arrow)');
     return index;
   };
   const [name, isin, kind, quantity, cost, day] = ['Name', 'ISIN', 'Art', 'Anzahl', 'Kaufwert', 'Kursdatum'].map(at) as [number, number, number, number, number, number];
@@ -45,7 +45,7 @@ export function readPositions(data: Uint8Array): Snapshot {
   const worth = columns.indexOf('Wert');
   const days: string[] = [];
   const positions = rows.map((cells): Position => {
-    if (!/^[A-Z]{2}[A-Z0-9]{10}$/.test(cells[isin] ?? '')) throw new Error(`A line of the file was not understood, it has no ISIN: "${(cells[name] ?? '').slice(0, 40)}"`);
+    if (!/^[A-Z]{2}[A-Z0-9]{10}$/.test(cells[isin] ?? '')) throw new Error(`A line in the file has no ISIN and could not be read: "${(cells[name] ?? '').slice(0, 40)}"`);
     const priced = dayOfCell(cells[day] ?? '');
     if (!priced) throw changed(`The day "${cells[day] ?? ''}"`);
     const [held, paid] = [quantity, cost].map((column) => {

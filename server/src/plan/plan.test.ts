@@ -894,7 +894,7 @@ describe('messages', () => {
     expect((await ask(start.last)).messages).toEqual([]);
     clock.now = new Date('2027-01-25T09:00:00.000Z');
     const first = await ask(start.last);
-    expect(first.messages).toMatchObject([{ kind: 'taken', title: '300 taken from savings', hiddenTitle: 'Taken from savings', answers: [{ label: 'Car' }, { label: 'Something else', to: { other: true } }, { label: 'Taxes', to: 'taxes' }] }]);
+    expect(first.messages).toMatchObject([{ kind: 'taken', title: '300 withdrawn from savings', hiddenTitle: 'Withdrawn from savings', answers: [{ label: 'Car' }, { label: 'Something else', to: { other: true } }, { label: 'Taxes', to: 'taxes' }] }]);
     expect((await ask(start.last)).messages).toEqual(first.messages);
     expect((await ask(first.last)).messages).toEqual([]);
     clock.now = new Date('2027-01-26T09:00:00.000Z');
@@ -952,7 +952,7 @@ describe('messages', () => {
     expect(plan.overview.toCome).toMatchObject([{ name: 'Zahnarzt', short: true }]);
     const { messages } = (await inject({ url: `/api/plan/messages?after=${last}` })).json() as PlanMessagesResponse;
     expect(messages.map((message) => message.kind)).toEqual(['tight', 'over']);
-    expect(messages[0]!.text).toBe("Zahnarzt: 12'000 on 8 January, your accounts have 9'400");
+    expect(messages[0]!.text).toBe("Zahnarzt: 12'000 on 8 January, your accounts hold 9'400");
     await app.close();
   });
 });

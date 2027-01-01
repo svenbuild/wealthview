@@ -1,8 +1,9 @@
 # Source logos
 
 The official marks of the sources, used only to label your own accounts in this app (nominative use). They are trademarks of their
-companies, **not part of the license of WealthView (AGPL)**, and WealthView is not connected with any of these companies. Nothing here
-is redrawn or recolored. An owner who does not want a mark here writes an issue or to the address in `SECURITY.md`: it is taken out. Shown in a rounded square, the way app icons are
+companies, **not part of the license of WealthView (AGPL)**, and WealthView is not affiliated with any of these companies. Nothing
+here
+is redrawn or recolored. An owner who does not want a mark here can open an issue or write to the address in `SECURITY.md`, and it will be removed. The marks are shown in a rounded square, the way app icons are
 shown (`components/SourceLogo.tsx`). Kinds without a file here get a line icon of their type (exchange, wallet, bank,
 broker) from `components/layout/icons.tsx`, which is the app's own drawing.
 
@@ -15,7 +16,8 @@ broker) from `components/layout/icons.tsx`, which is the app's own drawing.
 | `revolut.webp` | Revolut app icon, scaled from 512 to 128 px, WebP | The icon Revolut Ltd publishes on the Apple App Store (`com.revolut.revolut`). Trademark of Revolut Ltd. |
 | `finanzeninvest.webp` | Finanzen Invest app icon, scaled from 512 to 128 px, WebP | The icon finanzen.net zero GmbH publishes on the Apple App Store (`de.gratisbroker.ios.mobileapp`). |
 
-The marks of fund providers and companies in `../issuers` label funds and shares, in the same way. A selection of large providers and well-known companies:
+The marks of fund providers and companies in `../issuers` label funds and shares in the same way. They cover a selection of large
+providers and well-known companies:
 
 | File | What | Taken from |
 | --- | --- | --- |
@@ -38,4 +40,4 @@ The marks of fund providers and companies in `../issuers` label funds and shares
 | `spotify.webp` | Spotify site icon, on a white tile | open.spotify.com (`favicon32`). Trademark of Spotify AB. |
 | `swisscanto.svg` | Swisscanto site icon, vector | swisscanto.com (`favicons/swc/favicon.svg`). Trademark of Zürcher Kantonalbank. |
 
-Raiffeisen's own funds (Futura) use `raiffeisen.svg`. A fund or share of anybody else gets a line icon of its kind.
+Raiffeisen's own funds (Futura) use `raiffeisen.svg`. A fund or share from anyone else gets a line icon for its kind.

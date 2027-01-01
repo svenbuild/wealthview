@@ -59,7 +59,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
   };
   return (
     <button ref={button} type="button" className="small copy" aria-label={`Copy ${label}`} onClick={() => void copy()}>
-      {state === 'copied' ? 'Copied' : state === 'failed' ? 'Mark it' : 'Copy'}
+      {state === 'copied' ? 'Copied' : state === 'failed' ? 'Select it' : 'Copy'}
     </button>
   );
 }

@@ -30,7 +30,7 @@ describe('account page', () => {
   it('searches the bookings and opens one where it is', async () => {
     const calls = stubApi();
     const { container } = await renderApp(URL_OF);
-    const search = screen.getByLabelText('Search the bookings');
+    const search = screen.getByLabelText('Search transactions');
     fireEvent.change(search, { target: { value: 'Muster' } });
     fireEvent.keyDown(search, { key: 'Enter' });
     await waitFor(() => expect(callsOf(calls, 'operations').at(-1)!.query.get('q')).toBe('Muster'));

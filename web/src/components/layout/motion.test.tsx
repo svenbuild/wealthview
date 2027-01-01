@@ -146,14 +146,14 @@ describe('load everything again', () => {
     });
     const { container } = await renderApp('/');
     expect(worth(container)).toBe(formatValue(111_111, 'money'));
-    fireEvent.click(screen.getByRole('button', { name: 'Load everything again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reload everything' }));
     // A second tap meanwhile does nothing.
-    fireEvent.click(screen.getByRole('button', { name: 'Loading everything again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reloading' }));
     await waitFor(() => expect(worth(container)).toBe(formatValue(222_222, 'money')));
     expect(callsOf(calls, 'syncAll')).toHaveLength(1);
     // The mocks hold one source that fails.
     expect(screen.getByText('Revolut X could not sync', { selector: '.toast' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Load everything again' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Reload everything' })).toBeTruthy();
   });
 
   it('starts with a page pulled down far enough', async () => {
@@ -166,7 +166,7 @@ describe('load everything again', () => {
     drag(main, along([100, 100], [100, 260]));
     await waitFor(() => expect(callsOf(calls, 'syncAll')).toHaveLength(1));
     expect(container.querySelector<HTMLElement>('.pull-page')!.style.transform).toBe('');
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Load everything again' })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Reload everything' })).toBeTruthy());
   });
 
   it('waits for syncs that were running already, and does not call a paused source up to date', async () => {
@@ -179,7 +179,7 @@ describe('load everything again', () => {
       return undefined;
     });
     await renderApp('/investments');
-    fireEvent.click(screen.getByRole('button', { name: 'Load everything again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reload everything' }));
     expect(await screen.findByText(/could not sync$/, { selector: '.toast' }, { timeout: 3000 })).toBeTruthy();
     expect(asked).toBeGreaterThanOrEqual(3);
   });
@@ -224,7 +224,7 @@ describe('load everything again', () => {
     stubApi((call) => (call.name === 'overview' ? withWorth(111_111) : undefined));
     const { container } = await renderApp('/');
     away();
-    fireEvent.click(screen.getByRole('button', { name: 'Load everything again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reload everything' }));
     fireEvent.click(within(await waitFor(() => screen.getByText(LINE).closest<HTMLElement>('.alert')!)).getByRole('button', { name: 'Retry' }));
     fireEvent.click(screen.getAllByRole('link', { name: 'Transactions' })[0]!);
     await waitFor(() => expect(container.querySelector('.hero-value')).toBeNull());
@@ -245,8 +245,8 @@ describe('load everything again', () => {
       return call.name === 'investments' ? { ...mockResponse('investments'), gain: { value: synced ? 222_222 : 111_111, pct: null } } : undefined;
     });
     const { container } = await renderApp('/investments');
-    fireEvent.click(screen.getByRole('button', { name: 'Load everything again' }));
-    expect(await screen.findByText('Still syncing. The numbers follow.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reload everything' }));
+    expect(await screen.findByText('Still syncing. The numbers will update shortly.')).toBeTruthy();
     await waitFor(() => expect(container.textContent).toContain(formatValue(222_222, 'money')), { timeout: 4000 });
   });
 
@@ -264,7 +264,7 @@ describe('load everything again', () => {
     await renderApp('/');
     const sources = mockResponse('sources').sources.map((source) => ({ ...source, status: 'ok' }));
     vi.stubGlobal('fetch', vi.fn(async (url: string) => (/overview/.test(url) ? Response.json({}, { status: 502 }) : Response.json(/sync/.test(url) ? { started: 1 } : /views/.test(url) ? { groups: [], priceSources: {}, saved: [] } : { sources }))));
-    fireEvent.click(screen.getByRole('button', { name: 'Load everything again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reload everything' }));
     expect(await screen.findByText(/last known numbers/i)).toBeTruthy();
     expect(screen.queryByText('Everything is up to date')).toBeNull();
   });

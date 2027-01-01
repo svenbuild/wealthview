@@ -221,7 +221,7 @@ export function createSyncService(deps: SyncDeps): SyncService {
     } catch (error) {
       const fields = deps.connectors[row.kind].configFields.filter((field) => field.secret && !field.removableAs).map((field) => field.key);
       if (fields.every((key) => key in replacements)) return replacements;
-      throw new RequestError(400, `The stored API keys cannot be read (${errorMessage(error)}); enter all of them again`);
+      throw new RequestError(400, `The stored API keys can't be read (${errorMessage(error)}). Please enter all of them again`);
     }
   }
 
@@ -480,7 +480,7 @@ export function createSyncService(deps: SyncDeps): SyncService {
         const row = source(sourceId);
         const { checkpoint } = getSyncState(db, sourceId) ?? {};
         const state = mailStateOf(checkpoint);
-        if (row.kind !== 'raiffeisen' || !state.mails.some((mail) => keyOf(mail) === key)) throw new RequestError(400, 'No mail waits for this answer');
+        if (row.kind !== 'raiffeisen' || !state.mails.some((mail) => keyOf(mail) === key)) throw new RequestError(400, 'No email is waiting for this answer');
         if (!listAccounts(db, sourceId).some((account) => account.externalId === iban)) throw new RequestError(400, 'Unknown account');
         updateSource(db, sourceId, { config: withAssigned(row.config, { ...assignedOf(row.config), [key]: iban }, state) });
       });
@@ -492,7 +492,7 @@ export function createSyncService(deps: SyncDeps): SyncService {
     async startConsent(sourceId) {
       const row = source(sourceId);
       const { consent } = deps.connectors[row.kind];
-      if (!consent) throw new RequestError(400, 'This source needs no permission');
+      if (!consent) throw new RequestError(400, 'This source doesn\'t need permission');
       // The one registered at the provider; without https of its own the user pastes the address the bank sent them to.
       const returnUrl = typeof row.config.returnUrl === 'string' ? row.config.returnUrl : config.publicUrl && `${config.publicUrl}${API_ROUTES.bankCallback.path}`;
       if (!returnUrl) throw new RequestError(400, 'WV_PUBLIC_URL is not set: the bank could not send you back to WealthView');
@@ -506,7 +506,7 @@ export function createSyncService(deps: SyncDeps): SyncService {
     async finishConsent(state, code) {
       const open = consents.get(state);
       consents.delete(state);
-      if (!open || open.until < config.now().getTime()) throw new RequestError(400, 'This permission is unknown or too old. Start it again in Sources.');
+      if (!open || open.until < config.now().getTime()) throw new RequestError(400, 'This permission request is unknown or has expired. Start again in Sources.');
       await sourceLock(open.sourceId).run(async () => {
         const row = source(open.sourceId);
         addSecrets(row, await refusing(row, (secrets) => deps.connectors[row.kind].consent!.finish(sourceContext(deps, row, secrets, new AbortController().signal), code)));

@@ -7,11 +7,11 @@ export type SetupKind = SourceKind | 'manual';
 
 export const WHAT: Record<SetupKind, string> = {
   kraken: 'Crypto exchange',
-  revolutx: 'Crypto exchange of Revolut',
+  revolutx: 'Revolut\'s crypto exchange',
   onekey: 'Ledger, Trezor, OneKey',
   revolut: 'Bank account',
   raiffeisen: 'Bank account in Switzerland',
-  finanzeninvest: 'Depot, once finanzen.net zero',
+  finanzeninvest: 'Brokerage account, formerly finanzen.net zero',
   manual: 'Cash, another bank, other coins',
 };
 

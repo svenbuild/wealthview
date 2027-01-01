@@ -6,7 +6,7 @@ import { SettingRow } from './Groups';
 import { CopyButton } from './TwoFactor';
 
 const COMMAND = 'docker exec wealthview cat /data/master.key';
-const WHY = 'It opens the stored API keys, the two-factor login and your papers for the taxes. No backup holds it. If the server breaks and the key is gone, they are lost; your bookings are not.';
+const WHY = 'It decrypts your stored API keys, two-factor login and tax documents. Backups don\'t include it. If the server fails and the key is gone, those are lost, but your transactions are not.';
 
 export function MasterKey({ stored }: { stored: boolean }) {
   const [copied, setCopied] = useState(stored);
@@ -19,7 +19,7 @@ export function MasterKey({ stored }: { stored: boolean }) {
     });
   return (
     <div id="master-key">
-      <SettingRow label="Master key" info={WHY} sub={<StatusLabel tone={copied ? 'ok' : 'problem'}>{copied ? 'You have a copy' : 'No copy yet'}</StatusLabel>}>
+      <SettingRow label="Master key" info={WHY} sub={<StatusLabel tone={copied ? 'ok' : 'problem'}>{copied ? 'Backed up' : 'Not backed up yet'}</StatusLabel>}>
         {copied ? null : (
           <button type="button" disabled={action.busy} onClick={confirm}>
             I have a copy
@@ -28,7 +28,7 @@ export function MasterKey({ stored }: { stored: boolean }) {
       </SettingRow>
       {copied ? null : (
         <>
-          <p className="sub">On the server. Put what it shows into your password manager.</p>
+          <p className="sub">Run this on the server and save the output in your password manager.</p>
           <div className="copy-line">
             <code>{COMMAND}</code>
             <CopyButton text={COMMAND} label="Copy" done="Copied" />

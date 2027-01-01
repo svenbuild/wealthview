@@ -56,7 +56,7 @@ export class SetupCode {
 
   constructor(log: Logger, generate: () => string = newSetupCode) {
     this.code = generate();
-    log.warn(`First start, no password yet: open WealthView in the browser and enter the setup code ${this.code}`, { setupCode: this.code });
+    log.warn(`No password set yet: open WealthView in the browser and enter the setup code ${this.code}`, { setupCode: this.code });
   }
 
   matches(given: string): boolean {

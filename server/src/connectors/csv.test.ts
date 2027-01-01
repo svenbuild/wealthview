@@ -22,15 +22,15 @@ describe('the file of an account', () => {
   ])('is read %s', (_name, data) => expect(said(data)).toEqual(RIGHT));
 
   it.each([
-    ['nothing in it', '', /no account file of Raiffeisen/],
-    ['the file of another bank', 'Datum;Buchungstext;Betrag\n1;2;3', /no account file of Raiffeisen/],
-    ['only the head line', `${HEAD}\r\n`, /holds no bookings/],
-    ['days Excel made unreadable', BANK.replaceAll(/2026-05-\d\d 00:00:00\.0/g, '00:00.0'), /The day "00:00.0".*Use the file as it was downloaded/],
+    ['nothing in it', '', /not a Raiffeisen account file/],
+    ['the file of another bank', 'Datum;Buchungstext;Betrag\n1;2;3', /not a Raiffeisen account file/],
+    ['only the head line', `${HEAD}\r\n`, /contains no transactions/],
+    ['days Excel made unreadable', BANK.replaceAll(/2026-05-\d\d 00:00:00\.0/g, '00:00.0'), /The day "00:00.0".*Use the file exactly as downloaded/],
     ['a day that does not exist', BANK.replaceAll('2026-05-04', '2026-02-31'), /The day "2026-02-31/],
     ['an amount turned into a month', BANK.replace(';-10.5;', ';Okt 50;'), /The amount "Okt 50"/],
     ['an end in the middle of a line', BANK.slice(0, BANK.indexOf('Kauf') + 2), /ends in the middle of a line/],
     ['an end in the middle of the last number', BANK.slice(0, BANK.indexOf('84.5') + 2), /ends in the middle of a line/],
-    ['a booking taken out', BANK.replace(/CH1+;2026-05-05.*\r\n/, `${IBANS.private};2026-05-06 00:00:00.0;Kauf;-1;80;x\r\n`), /is not complete/],
+    ['a booking taken out', BANK.replace(/CH1+;2026-05-05.*\r\n/, `${IBANS.private};2026-05-06 00:00:00.0;Kauf;-1;80;x\r\n`), /is incomplete/],
   ])('says what is wrong with %s', (_name, text, message) => expect(() => readCsv(Buffer.from(text, 'latin1'))).toThrow(message));
 
   it('keeps separators, quotes and line breaks inside a text', () => {
@@ -66,7 +66,7 @@ describe('the positions of a depot', () => {
   });
 
   it('are refused when Excel changed the numbers: 4.125 shares would be 4125', () => {
-    expect(() => readPositions(Buffer.from(file(['4.125', '788.06', '3250.75'])))).toThrow(/The number "788.06".*Use the file as it was downloaded/);
+    expect(() => readPositions(Buffer.from(file(['4.125', '788.06', '3250.75'])))).toThrow(/The number "788.06".*Use the file exactly as downloaded/);
     expect(() => readPositions(Buffer.from(file(['4,125', '', 'x'])))).toThrow(/The number "x"/);
     expect(() => readPositions(Buffer.from(file(['4,125', '1', '1'], '46203')))).toThrow(/The day "46203"/);
   });

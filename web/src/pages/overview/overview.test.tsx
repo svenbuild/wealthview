@@ -35,7 +35,7 @@ describe('overview page', () => {
   it('shows the money in CHF with its code in the mixed mode', async () => {
     vi.stubGlobal('fetch', vi.fn(mockFetch()));
     const { container } = renderAt('/?currency=MIXED');
-    await screen.findByRole('heading', { name: 'What you hold' });
+    await screen.findByRole('heading', { name: 'Your holdings' });
     const data = mockResponse('overview', 'CHF', 'USD');
     const plain = (value: number) => formatValue(value, 'money', 'CHF', false, false);
     expect(container.querySelector('.hero-value')!.textContent).toBe(`${plain(data.tiles.netWorth)}CHF`);
@@ -47,7 +47,7 @@ describe('overview page', () => {
   it('shows net worth with the change in range and the key figures', async () => {
     vi.stubGlobal('fetch', vi.fn(mockFetch()));
     const { container } = renderAt('/');
-    await screen.findByRole('heading', { name: 'What you hold' });
+    await screen.findByRole('heading', { name: 'Your holdings' });
     const { tiles } = mockResponse('overview');
     expect(container.querySelector('.hero-value')!.textContent).toBe(`${formatValue(tiles.netWorth, 'money')}CHF`);
     // Today and the picked range, each an amount with the percent of the same change (same sign).
@@ -66,7 +66,7 @@ describe('overview page', () => {
   it('shows the gain on every range, the same as after picking it', async () => {
     vi.stubGlobal('fetch', vi.fn(mockFetch()));
     const { container } = renderAt('/');
-    await screen.findByRole('heading', { name: 'What you hold' });
+    await screen.findByRole('heading', { name: 'Your holdings' });
     const { ranges, tiles } = mockResponse('overview');
     expect(ranges.ALL.pctOfMoneyIn).toBe(tiles.changeRange.pctOfMoneyIn);
     const pills = [...container.querySelectorAll('.range-pills button')].map((pill) => pill.textContent);
@@ -89,7 +89,7 @@ describe('overview page', () => {
   it('lists every coin with its share, value and what it made in the range, and the sources', async () => {
     vi.stubGlobal('fetch', vi.fn(mockFetch()));
     renderAt('/?range=1Y');
-    const holdings = (await screen.findByRole('heading', { name: 'What you hold' })).closest('section')!;
+    const holdings = (await screen.findByRole('heading', { name: 'Your holdings' })).closest('section')!;
     const { allocationByAsset } = mockResponse('overview');
     const rows = () => within(holdings).getAllByRole('listitem').map((item) => item.textContent);
     expect(rows()).toHaveLength(allocationByAsset.length);
@@ -123,7 +123,7 @@ describe('overview page', () => {
     const oneDay = (data: OverviewResponse) => ({ ...data, chart: { days: data.chart.days.slice(-1), series: data.chart.series.map((item) => ({ ...item, values: item.values.slice(-1) })) } });
     vi.stubGlobal('fetch', vi.fn(mockFetch({ overview: oneDay })));
     const { container } = renderAt('/');
-    expect(await screen.findByText('The chart starts once there are two days of history.')).toBeTruthy();
+    expect(await screen.findByText('The chart appears once there are two days of history.')).toBeTruthy();
     expect(container.querySelector('.hero canvas')).toBeNull();
     expect(container.querySelector('.hero-value')!.textContent).toMatch(/CHF$/);
   });
@@ -142,7 +142,7 @@ describe('overview page', () => {
   it('keeps the normal page when a source exists but nothing is held (all withdrawn or unpriced)', async () => {
     vi.stubGlobal('fetch', vi.fn(mockFetch({ overview: withoutHoldings })));
     const { container } = renderAt('/');
-    await screen.findByRole('heading', { name: 'What you hold' });
+    await screen.findByRole('heading', { name: 'Your holdings' });
     expect(screen.queryByText('Welcome to WealthView')).toBeNull();
     expect(container.querySelector('.hero-value')).not.toBeNull();
     expect(screen.getByText('Nothing to show yet')).toBeTruthy();
@@ -156,7 +156,7 @@ describe('overview page', () => {
     const { tiles } = mockResponse('overview');
     vi.stubGlobal('fetch', vi.fn(mockFetch({ overview: weighted(0.42, 0.67) })));
     const { container } = renderAt('/');
-    await screen.findByRole('heading', { name: 'What you hold' });
+    await screen.findByRole('heading', { name: 'Your holdings' });
     expect(rangeChange(container).textContent).toContain(formatSigned(0.42, 'percent'));
     expect(figure('Total gain')).toBe(`${formatSigned(tiles.totalPnl.value, 'money')}${formatSigned(0.67, 'percent')}`);
     cleanup();
@@ -164,7 +164,7 @@ describe('overview page', () => {
     // A gain with a negative percent (deposits before a fall) would read as a contradiction: the percent is left out.
     vi.stubGlobal('fetch', vi.fn(mockFetch({ overview: weighted(-0.1, -0.2) })));
     const second = renderAt('/');
-    await screen.findByRole('heading', { name: 'What you hold' });
+    await screen.findByRole('heading', { name: 'Your holdings' });
     // The numbers of the last visit show first, until the fresh answer is there.
     await waitFor(() => expect(rangeChange(second.container).textContent).not.toContain('%'));
     expect(figure('Total gain')).toBe(formatSigned(tiles.totalPnl.value, 'money'));
@@ -174,9 +174,9 @@ describe('overview page', () => {
     const below = (data: OverviewResponse) => ({ ...data, tiles: { ...data.tiles, netInvested: -2500 } });
     vi.stubGlobal('fetch', vi.fn(mockFetch({ overview: below })));
     renderAt('/');
-    await screen.findByRole('heading', { name: 'What you hold' });
+    await screen.findByRole('heading', { name: 'Your holdings' });
     expect(figure('Net invested')).toBe(formatValue(-2500, 'money'));
-    expect(explained('Net invested')).toContain(`${formatValue(2500, 'money')} CHF more went out than came in`);
+    expect(explained('Net invested')).toContain(`${formatValue(2500, 'money')} CHF more was withdrawn than paid in`);
   });
 
   it('shows warnings, including incomplete history and stale prices, with links', async () => {
@@ -195,9 +195,9 @@ describe('overview page', () => {
     expect(within(strip).getByRole('button', { name: 'Retry' })).toBeTruthy();
     fireEvent.click(line);
     const link = (name: RegExp) => within(strip).getByRole('link', { name });
-    expect(link(/The history of an account is incomplete/).getAttribute('href')).toBe('/sources');
-    expect(link(/The history of an account is incomplete/).textContent).toContain('Kraken: the history is not complete, P/L may be incomplete.');
-    expect(link(/The price of DOT is old/).getAttribute('href')).toBe('/investments');
+    expect(link(/An account's history is incomplete/).getAttribute('href')).toBe('/sources');
+    expect(link(/An account's history is incomplete/).textContent).toContain('Kraken: the history is not complete, P/L may be incomplete.');
+    expect(link(/The price of DOT is outdated/).getAttribute('href')).toBe('/investments');
     expect(link(/A balance differs from the source/).getAttribute('href')).toBe('/reconciliation');
     expect(link(/1 transfer needs your review/).getAttribute('href')).toBe('/transactions');
   });

@@ -191,8 +191,8 @@ describe('file of an account', () => {
   });
 
   it.each([
-    ['another file', Buffer.from('a;b\r\n1;2'), /no account file of Raiffeisen/],
-    ['a missing booking', Buffer.from(Buffer.from(csvOf(IBANS.private, 100, LINES)).toString('latin1').replace(/.*TWINT.*\r\n/, ''), 'latin1'), /not complete/],
+    ['another file', Buffer.from('a;b\r\n1;2'), /not a Raiffeisen account file/],
+    ['a missing booking', Buffer.from(Buffer.from(csvOf(IBANS.private, 100, LINES)).toString('latin1').replace(/.*TWINT.*\r\n/, ''), 'latin1'), /is incomplete/],
   ])('refuses %s', async (_name, data, message) => {
     await expect(raiffeisenConnector.importFile!(ctx(), { name: 'x.csv', data })).rejects.toThrow(message);
   });
@@ -270,7 +270,7 @@ describe('mails of the bank', () => {
     mail('e', { subject: 'Periodische Saldoinformation', text: 'Der Saldo auf Ihrem Privatkonto "Alltag" beträgt per 01.05.2026 20:01:\n1.00 CHF' });
     const { added, error } = await sync();
     expect(added).toHaveLength(1);
-    expect(error).toMatch(/^Bookings are missing\. .*looks different.*account "Ferien"/);
+    expect(error).toMatch(/^Transactions are missing\. .*format of the bank's emails has changed.*account "Ferien"/);
     // Read again as soon as it can be read.
     mail('b', wage);
     expect((await sync()).added).toHaveLength(1);
@@ -305,5 +305,5 @@ it('checks the settings', () => {
   expect(check({})).not.toThrow();
   expect(check({ accounts: [CONFIG.accounts[1], CONFIG.accounts[1]] })).toThrow(/twice/);
   expect(check({ accounts: [CONFIG.accounts[0], { ...CONFIG.accounts[1], name: NAMES.private }] })).toThrow(/same name/);
-  expect(check({ ...CONFIG, funds: [{ ...CONFIG.funds[0], iban: 'CH99' }] })).toThrow(/none of the accounts/);
+  expect(check({ ...CONFIG, funds: [{ ...CONFIG.funds[0], iban: 'CH99' }] })).toThrow(/doesn't belong to any of the accounts/);
 });

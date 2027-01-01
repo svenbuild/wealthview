@@ -47,7 +47,7 @@ const active = () => bar().querySelector('[aria-pressed="true"]')!.textContent;
 const pill = (name: string | RegExp) => within(bar()).getByRole('button', { name });
 const heading = () => document.querySelector('main h1')!.textContent;
 const shownWorth = () => document.querySelector('.hero-value .num')!.textContent;
-const list = () => screen.getByRole('heading', { name: 'What you hold' }).closest('section')!;
+const list = () => screen.getByRole('heading', { name: 'Your holdings' }).closest('section')!;
 const lastQuery = (calls: ApiCall[], name: ApiCall['name']) => callsOf(calls, name).at(-1)!.query;
 const withoutBtc: SavedView = { id: 'v1', name: 'My coins', group: null, without: ['asset:BTC'] };
 
@@ -229,7 +229,7 @@ describe('views', () => {
     await waitFor(() => expect(heading()).toBe('No Ether'));
     fireEvent.click(pill('No Ether: rename or delete'));
     fireEvent.click(await enabledButton('Delete view'));
-    fireEvent.click(await enabledButton('Delete for good'));
+    fireEvent.click(await enabledButton('Delete permanently'));
     await waitFor(() => expect(active()).toBe('All'));
     expect(callsOf(calls, 'deleteView')[0]!.path).toBe('/api/views/new');
     expect(pills()).toHaveLength(4);
@@ -260,7 +260,7 @@ describe('views', () => {
     await renderApp('/assets/BTC');
     expect(screen.queryByText(/not in this view/)).toBeNull();
     fireEvent.click(pill('My coins'));
-    expect(await screen.findByText('BTC is not in this view. These are all its numbers.')).toBeTruthy();
+    expect(await screen.findByText('BTC is not part of the current view. These numbers show all of it.')).toBeTruthy();
   });
 });
 

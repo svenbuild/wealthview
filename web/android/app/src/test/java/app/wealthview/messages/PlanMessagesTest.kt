@@ -7,13 +7,13 @@ import org.junit.Test
 
 private const val ANSWER = """{
   "messages": [
-    { "id": 7, "kind": "taken", "title": "CHF 500 taken from savings", "text": "Which pot?", "hiddenTitle": "Money taken from savings", "path": "/plan", "answers": [
+    { "id": 7, "kind": "taken", "title": "CHF 500 taken from savings", "text": "Which pot?", "hiddenTitle": "Withdrawal from savings", "path": "/plan", "answers": [
       { "entryId": "bank:a/1 b", "label": "Car", "to": { "goalId": "g1" } },
       { "entryId": "bank:a/1 b", "label": "Taxes", "to": "taxes" },
       { "entryId": "bank:a/1 b", "label": "Trip", "to": { "goalId": "g2" } },
       { "entryId": "bank:a/1 b", "label": "Too many", "to": "free" }
     ] },
-    { "id": 9, "kind": "a new kind", "title": "Salary is here", "text": "CHF 100 a day", "hiddenTitle": "Salary is here", "path": "/plan", "answers": [] }
+    { "id": 9, "kind": "a new kind", "title": "Salary received", "text": "CHF 100 a day", "hiddenTitle": "Salary received", "path": "/plan", "answers": [] }
   ],
   "last": 9, "hideAmounts": true
 }"""
@@ -29,7 +29,7 @@ class PlanMessagesTest {
         // As it comes back from a tapped button.
         for (message in listOf(question, PlanMessage(JSONObject(question.json.toString())))) {
             assertEquals("CHF 500 taken from savings", message.title)
-            assertEquals("Money taken from savings", message.hiddenTitle)
+            assertEquals("Withdrawal from savings", message.hiddenTitle)
             assertEquals("/plan", message.path)
             assertEquals(listOf("Car", "Taxes", "Trip"), message.answers.map { it.label })
             assertEquals("/api/plan/answers/bank%3Aa%2F1%20b", message.answers[0].path)

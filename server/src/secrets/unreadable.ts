@@ -42,7 +42,7 @@ export function describeUnreadable({ sources, twoFactor, ai, papers }: Unreadabl
   return [
     ...sources.map((name) => `the API keys of the source "${name}"`),
     ...(twoFactor ? ['the two-factor login (recovery codes still work)'] : []),
-    ...(ai ? ['the key of the AI'] : []),
-    ...(papers > 0 ? ['the papers for the taxes'] : []),
+    ...(ai ? ['the AI key'] : []),
+    ...(papers > 0 ? ['the tax documents'] : []),
   ];
 }

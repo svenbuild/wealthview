@@ -26,15 +26,15 @@ afterEach(() => sessionStorage.clear());
 
 describe('one source', () => {
   it('Kraken: the page of its keys, the three rights, two fields, and what is wrong stays in sight', async () => {
-    let answer: unknown = refused('Take away at Kraken: Funds "Withdraw"');
+    let answer: unknown = refused('Remove these permissions in Kraken: Funds "Withdraw"');
     const calls = await page('/sources?add=kraken', [], (call) => (call.name === 'createSource' ? answer : undefined));
-    expect(linkTo('Open the API keys of Kraken')).toBe('https://pro.kraken.com/app/settings/api');
+    expect(linkTo('Open Kraken\'s API keys')).toBe('https://pro.kraken.com/app/settings/api');
     expect([...document.querySelectorAll('.rights dd')].map((item) => item.textContent)).toEqual(['Query', 'Query closed orders & trades', 'Query ledger entries']);
     expect(dialog().queryByLabelText(/Futures/)).toBeNull();
     type('API key', ' public-key ');
     type('Private key', 'private-key');
     press('Check and add');
-    expect(await dialog().findByText('Take away at Kraken: Funds "Withdraw"')).toBeTruthy();
+    expect(await dialog().findByText('Remove these permissions in Kraken: Funds "Withdraw"')).toBeTruthy();
     expect((dialog().getByLabelText('API key') as HTMLInputElement).value).toBe(' public-key ');
     answer = { source: sourceOf('kraken') };
     press('Check and add');
@@ -47,7 +47,7 @@ describe('one source', () => {
     const source = sourceOf('kraken', { storedSecrets: ['apiKey', 'apiSecret'] });
     const calls = await page('/sources?edit=kraken-1', [source], (call) => (call.name === 'updateSource' ? { source } : undefined));
     expect(dialog().queryByLabelText('API key')).toBeNull();
-    press('Add their key');
+    press('Add futures key');
     type('Futures: public key', 'future-public');
     type('Futures: private key', 'future-private');
     press('Check and save');
@@ -74,12 +74,12 @@ describe('one source', () => {
     expect(add().disabled).toBe(false);
     type('Public key or address', '0x'.padEnd(42, 'a'));
     expect(add().disabled).toBe(true);
-    expect(await dialog().findByLabelText('API key of Etherscan')).toBeTruthy();
-    expect(dialog().queryByLabelText('API key of Blockscout')).toBeNull();
+    expect(await dialog().findByLabelText('Etherscan API key')).toBeTruthy();
+    expect(dialog().queryByLabelText('Blockscout API key')).toBeNull();
     fireEvent.click(dialog().getByLabelText('Also OP and Gnosis'));
-    type('API key of Etherscan', 'etherscan-key');
+    type('Etherscan API key', 'etherscan-key');
     expect(add().disabled).toBe(true);
-    type('API key of Blockscout', 'blockscout-key');
+    type('Blockscout API key', 'blockscout-key');
     fireEvent.click(add());
     await waitFor(() => expect(callsOf(calls, 'createSource')[0]?.body).toEqual({ kind: 'onekey', name: 'Hardware wallet', config: ether.more.config, secrets: { etherscanApiKey: 'etherscan-key', blockscoutApiKey: 'blockscout-key' } }));
   });
@@ -105,7 +105,7 @@ describe('one source', () => {
   it('Finanzen Invest: asks for savings plans only of funds nobody knows', async () => {
     const source = sourceOf('finanzeninvest', { storedSecrets: ['positions'], config: { cash: '5' }, fundsWithoutPlan: [{ isin: 'IE00TEST0001', name: 'World', day: '2026-03-05' }, { isin: 'IE00TEST0002', name: 'Bonds', day: '2026-03-05' }] });
     const calls = await page('/sources?edit=finanzeninvest-1', [source], (call) => (call.name === 'updateSource' ? { source } : undefined));
-    type('EUR a month for World', '50');
+    type('EUR per month for World', '50');
     expect((dialog().getByRole('button', { name: 'Save plans' }) as HTMLButtonElement).disabled).toBe(true);
     type('Day of the month for World', '15');
     press('Save plans');
@@ -139,13 +139,13 @@ describe('Revolut', () => {
       if (call.name === 'createSource') sources.push(made);
       return call.name === 'createSource' ? { source: made } : call.name === 'startConsent' ? { url: 'https://bank.example/allow' } : undefined;
     });
-    press('Set it up');
+    press('Set up');
     expect(dialog().getByText('https://localhost/api/bank/callback')).toBeTruthy();
     type('Application ID', ' app-1 ');
     press('Check');
     await waitFor(() => expect(callsOf(calls, 'createSource')[0]?.body).toEqual({ kind: 'revolut', name: 'Revolut', config: { appId: 'app-1', returnUrl: 'https://localhost/api/bank/callback' }, secrets: {}, ownKey: true }));
     fireEvent.click(await dialog().findByRole('button', { name: 'Allow access' }));
-    const field = await dialog().findByLabelText('Address of the page after it');
+    const field = await dialog().findByLabelText('Address of the page that opens next');
     expect(tab.location.href).toBe('https://bank.example/allow');
     expect(tab.opener).toBeNull();
     fireEvent.change(field, { target: { value: 'https://localhost/api/bank/callback?state=s&code=c' } });
@@ -159,21 +159,21 @@ describe('the first setup', () => {
   it('asks what there is and goes through it one after the other, to the overview', async () => {
     const calls = await page('/sources', [], (call) => (call.name === 'createSource' ? { source: sourceOf('kraken') } : undefined));
     expect(screen.queryByRole('button', { name: 'Add source' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /^By hand/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Manual entry/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Kraken/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Revolut X/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Set up these 3' }));
     expect(await screen.findByRole('dialog', { name: 'Add Kraken' })).toBeTruthy();
-    expect(dialog().getByText('Then Revolut X, By hand.')).toBeTruthy();
+    expect(dialog().getByText('Then Revolut X, Manual entry.')).toBeTruthy();
     expect(dialog().queryByRole('group', { name: 'Kind' })).toBeNull();
     type('API key', 'public-key');
     type('Private key', 'private-key');
     press('Check and add');
     expect(await screen.findByRole('dialog', { name: 'Add Revolut X' })).toBeTruthy();
-    expect(dialog().getByText(/^Kraken added.*Then By hand.$/)).toBeTruthy();
+    expect(dialog().getByText(/^Kraken added.*Then Manual entry.$/)).toBeTruthy();
     press('Skip');
-    expect(await screen.findByRole('dialog', { name: 'Add by hand' })).toBeTruthy();
-    expect(dialog().getByText('The last one.')).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: 'Add manually' })).toBeTruthy();
+    expect(dialog().getByText('This is the last one.')).toBeTruthy();
     press('Skip');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await waitFor(() => expect(callsOf(calls, 'overview').length).toBeGreaterThan(0));
@@ -184,7 +184,7 @@ describe('the first setup', () => {
       if (call.name === 'importFile') sources.push(sourceOf('raiffeisen', { name: 'Raiffeisen' }));
       return undefined;
     });
-    fireEvent.change(screen.getByLabelText('Files of a bank or broker'), { target: { files: [new File(['a'], 'konto.csv')] } });
+    fireEvent.change(screen.getByLabelText('Files from a bank or broker'), { target: { files: [new File(['a'], 'konto.csv')] } });
     await waitFor(() => expect(callsOf(calls, 'importFile')[0]?.body).toEqual({ name: 'konto.csv', data: btoa('a') }));
     expect(await screen.findByText('Raiffeisen', { selector: '.source-title b' })).toBeTruthy();
   });
@@ -196,7 +196,7 @@ describe('the first setup', () => {
     const calls = await page('/sources', [], (call) => (call.name === 'importFile' ? refused('Upload attempted') : undefined));
     const file = new File(['a'], 'konto.csv');
     Object.defineProperty(file, 'size', { value: size });
-    fireEvent.change(screen.getByLabelText('Files of a bank or broker'), { target: { files: [file] } });
+    fireEvent.change(screen.getByLabelText('Files from a bank or broker'), { target: { files: [file] } });
     expect((await screen.findByRole('alert')).textContent).toBe(`konto.csv: ${message}`);
     expect(callsOf(calls, 'importFile')).toHaveLength(0);
   });
@@ -210,7 +210,7 @@ describe('the first setup', () => {
       return { source, added: 1, created: true };
     });
     const files = [new File(['a'], 'konto.csv'), new File(['b'], 'wrong.csv')];
-    fireEvent.change(screen.getByLabelText('Files of a bank or broker'), { target: { files } });
+    fireEvent.change(screen.getByLabelText('Files from a bank or broker'), { target: { files } });
     expect(await screen.findByText('Raiffeisen', { selector: '.source-title b' })).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toContain('wrong.csv: Unknown file format');
   });
@@ -219,6 +219,6 @@ describe('the first setup', () => {
     sessionStorage.setItem('wv-setup-waiting', 'manual');
     sessionStorage.setItem('wv-asked-bank', '1');
     await page('/sources?bank=allowed', [sourceOf('revolut')]);
-    expect(await screen.findByRole('dialog', { name: 'Add by hand' })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: 'Add manually' })).toBeTruthy();
   });
 });

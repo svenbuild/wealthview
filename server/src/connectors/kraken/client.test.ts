@@ -136,17 +136,17 @@ describe('Kraken error payloads', () => {
     await expect(invalid.call('BalanceEx')).rejects.toThrow(KrakenApiError);
     expect(invalid.kraken.calls).toHaveLength(1);
     const denied = client(() => ({ error: ['EGeneral:Permission denied'] }));
-    await expect(denied.call('BalanceEx')).rejects.toThrow('The Kraken key lacks a right: Funds "Query"');
+    await expect(denied.call('BalanceEx')).rejects.toThrow('The Kraken key is missing a permission: Funds "Query"');
   });
 
   it.each([
-    ['EAPI:Invalid key', /does not know this API key/, false],
-    ['EAPI:Invalid signature', /private key does not belong/, false],
-    ['EGeneral:Temporary lockout', /locked every key.*20 minutes/, true],
+    ['EAPI:Invalid key', /doesn't recognize this API key/, false],
+    ['EAPI:Invalid signature', /private key doesn't match/, false],
+    ['EGeneral:Temporary lockout', /blocked all keys.*20 minutes/, true],
     ['EService:Unavailable', /not available right now/, true],
     ['EGeneral:Internal error', /not available right now/, true],
-    ['EAuth:Account temporary disabled', /Sign in at Kraken/, false],
-    ['ESomething:New', /refused the question \(ESomething:New\)/, false],
+    ['EAuth:Account temporary disabled', /Sign in to Kraken/, false],
+    ['ESomething:New', /rejected the request \(ESomething:New\)/, false],
   ])('says in plain words what %s means, and whether it passes by itself', async (error, words, passes) => {
     const failed = await client(() => ({ error: [error] }), `words${error.length}`).call('BalanceEx').catch((reason: unknown) => reason);
     expect((failed as Error).message).toMatch(words);

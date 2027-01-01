@@ -71,13 +71,13 @@ describe('the AI of the settings', () => {
   });
 
   it.each([
-    [{ status: 401, body: { error: { message: `bad ${KEY}` } } }, 'The AI does not accept the key'],
-    [{ status: 402, body: { error: { type: 'billing_error' } } }, 'The credit at the AI is used up'],
-    [{ status: 429, body: { error: { type: 'insufficient_quota', code: 'credit_balance_exhausted' } } }, 'The credit at the AI is used up'],
+    [{ status: 401, body: { error: { message: `bad ${KEY}` } } }, 'The AI rejected the key'],
+    [{ status: 402, body: { error: { type: 'billing_error' } } }, 'Your AI provider credit is used up'],
+    [{ status: 429, body: { error: { type: 'insufficient_quota', code: 'credit_balance_exhausted' } } }, 'Your AI provider credit is used up'],
     [{ status: 429, body: { error: { code: 'rate_limit_exceeded' } } }, 'The AI is busy. Try again later'],
-    [{ status: 404, body: { error: { code: 'model_not_found' } } }, 'The AI does not know the model m, or its address is wrong'],
-    [{ status: 200, body: null }, 'The AI gave no answer that can be used'],
-    [openAi({ category: 'banana', name: '', every: 'no' }), 'This model does not answer as asked. Pick another one'],
+    [{ status: 404, body: { error: { code: 'model_not_found' } } }, 'The AI doesn\'t know the model m, or the address is wrong'],
+    [{ status: 200, body: null }, 'The AI\'s answer could not be used'],
+    [openAi({ category: 'banana', name: '', every: 'no' }), 'This model doesn\'t respond in the expected format. Pick another one'],
   ])('says in plain words what is wrong, and stores nothing then: %j', async (answer, message) => {
     const { app, send, setting } = await wealthview(() => answer);
     const refused = await send('PUT', '', { provider: 'openai', model: 'm', key: KEY });
@@ -93,7 +93,7 @@ describe('the AI of the settings', () => {
     await send('PUT', '', { provider: 'openai', model: 'm', key: KEY });
     answer = { status: 402, body: null };
     await expect(ai().ask(QUESTION)).rejects.toMatchObject({ isForUser: true });
-    expect((await setting()).problem).toBe('The credit at the AI is used up');
+    expect((await setting()).problem).toBe('Your AI provider credit is used up');
     // Busy is nothing to mend.
     answer = openAi(FOOD);
     await ai().ask(QUESTION);
@@ -118,7 +118,7 @@ describe('the AI of the settings', () => {
     await send('PUT', '', { provider: 'openai', model: 'm', key: KEY });
     answer = openAi('{}'.repeat(125_000) + '{');
     const began = performance.now();
-    await expect(ai().ask(QUESTION)).rejects.toThrow('no answer that can be used');
+    await expect(ai().ask(QUESTION)).rejects.toThrow('answer could not be used');
     expect(performance.now() - began).toBeLessThan(200);
     answer = openAi(FOOD);
     db.prepare("INSERT INTO shop_answer (party, name, text, tried_at) VALUES ('p', 'Praxis', 'Zahnarzt', '2026-12-31T00:00:00.000Z')").run();
@@ -154,15 +154,15 @@ describe('the address of an own AI', () => {
     });
     await new Promise<void>((resolve) => server!.listen(0, '127.0.0.1', resolve));
     const port = (server.address() as AddressInfo).port;
-    for (const url of [`https://127.0.0.1:${port}/v1`, `https://localhost:${port}/v1`, `https://[::1]:${port}/v1`, 'https://169.254.169.254/v1', 'https://192.168.1.1/v1']) await expect(ask(url, false)).rejects.toThrow('is no server in the internet');
+    for (const url of [`https://127.0.0.1:${port}/v1`, `https://localhost:${port}/v1`, `https://[::1]:${port}/v1`, 'https://169.254.169.254/v1', 'https://192.168.1.1/v1']) await expect(ask(url, false)).rejects.toThrow('is not on the internet');
     await expect(ask(`http://127.0.0.1:${port}/v1`, false)).rejects.toThrow('must start with https');
     expect(calls).toBe(0);
     expect(await ask(`http://127.0.0.1:${port}/v1`, true)).toEqual({ status: 200, body: { got: `Bearer ${KEY}` } });
     // A redirect is not followed, and nothing keeps it waiting or fills the memory.
     expect((await ask(`http://127.0.0.1:${port}/moved`, true)).status).toBe(302);
-    await expect(ask(`http://127.0.0.1:${port}/huge`, true)).rejects.toThrow('does not answer');
-    await expect(ask(`http://127.0.0.1:${port}/silent`, true, 200)).rejects.toThrow('does not answer');
-    await expect(ask(`http://127.0.0.1:${port}/switch`, true, 1500)).rejects.toThrow('does not answer');
+    await expect(ask(`http://127.0.0.1:${port}/huge`, true)).rejects.toThrow('is not responding');
+    await expect(ask(`http://127.0.0.1:${port}/silent`, true, 200)).rejects.toThrow('is not responding');
+    await expect(ask(`http://127.0.0.1:${port}/switch`, true, 1500)).rejects.toThrow('is not responding');
     server.closeAllConnections();
   });
 });

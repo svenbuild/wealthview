@@ -87,7 +87,7 @@ function FirstRun({ warnings }: { warnings: Warning[] }) {
       <WarningStrip warnings={warnings} />
       <div className="card first-run">
         <h1>Welcome to WealthView</h1>
-        <p>Say what you have, and this page shows your net worth, profit and history.</p>
+        <p>Add your accounts and this page shows your net worth, gains and history.</p>
         <Link to="/sources" className="button primary button-pill">
           Start
         </Link>
@@ -161,7 +161,7 @@ function NetWorthHero({ data, waiting, range }: { data: OverviewResponse | null;
         data && data.chart.days.length > 1 ? (
           <TimeChart data={data.chart} format="money" currency={currency} dashed={DASHED} height={height} onHover={setHover} logScale={logScale} tools={<ScaleToggle />} />
         ) : (
-          <ChartPlaceholder height={height}>The chart starts once there are two days of history.</ChartPlaceholder>
+          <ChartPlaceholder height={height}>The chart appears once there are two days of history.</ChartPlaceholder>
         )
       }
     />
@@ -219,7 +219,7 @@ function Holdings({ data, waiting, sources, query }: HoldingsProps) {
   return (
     <>
     <section className={className}>
-      <h2 className="visually-hidden">What you hold</h2>
+      <h2 className="visually-hidden">Your holdings</h2>
       {picking ? (
         <PickRows {...parts} waiting={waiting} tabs={tabs} query={query} onDone={() => setPicking(false)} />
       ) : (
@@ -244,7 +244,7 @@ function Holdings({ data, waiting, sources, query }: HoldingsProps) {
       )}
     </section>
     {under.length > 0 ? (
-      <section className={`${className} under`} aria-label="More of what you hold">
+      <section className={`${className} under`} aria-label="More holdings">
         <Groups {...parts} groups={under} single={false} query={query} />
       </section>
     ) : null}
@@ -291,7 +291,7 @@ function HeldIcon({ row }: { row: AllocationRow }) {
 }
 
 function SourceRows({ data, list, kinds }: RowsProps) {
-  if (data.allocationByAsset.length === 0 || list !== 'Sources') return <p className="empty">{data.view ? 'Nothing in this view' : 'Nothing to show yet'}</p>;
+  if (data.allocationByAsset.length === 0 || list !== 'Sources') return <p className="empty">{data.view ? 'This view is empty' : 'Nothing to show yet'}</p>;
   return (
     <ul className="held">
       {data.allocationBySource.map((row, index) => (
@@ -474,11 +474,11 @@ function Totals({ data }: { data: OverviewResponse }) {
             label: before ? 'Total gain, before fees' : 'Total gain',
             // The percent of the money put in has the sign of the amount.
             value: tiles.totalPnl.value === null ? null : <ValueWithPct value={tiles.totalPnl.value} pct={tiles.totalPnl.pctOfMoneyIn} currency={currency} />,
-            info: `${before ? 'Price gain and income add up to it, the fees are not taken off.' : 'Price gain and income, less the fees.'} The percent is the gain of the value at the start plus the most money paid in at any time, net. Prices as of ${formatTime(data.asOf)}.`,
+            info: `${before ? 'Price gain plus income, without subtracting fees.' : 'Price gain plus income, minus fees.'} The percentage is the gain divided by the starting value plus the highest net amount paid in at any time. Prices as of ${formatTime(data.asOf)}.`,
           },
-          { label: 'Price gain', value: money(tiles.priceGain, true), info: <>Of what you hold and what you sold, before fees. Sales so far, after the fees of their trades: {money(tiles.realizedPnl, true)}</> },
+          { label: 'Price gain', value: money(tiles.priceGain, true), info: <>On current and sold holdings, before fees. Realized so far, after trading fees: {money(tiles.realizedPnl, true)}</> },
           { label: 'Income', value: money(tiles.income, true) },
-          { label: before ? 'Fees, not counted' : 'Fees', value: before ? money(tiles.feesPaid) : money(-tiles.feesPaid, true) },
+          { label: before ? 'Fees, not included' : 'Fees', value: before ? money(tiles.feesPaid) : money(-tiles.feesPaid, true) },
         ]}
       />
       {data.hidden.length > 0 ? (

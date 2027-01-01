@@ -28,17 +28,17 @@ const codeOf = (error: unknown): string => (error as { cause?: { code?: string }
 
 export function sourceError(error: unknown, source: string, now: Date): unknown {
   const later = (message: string, wait = AGAIN_MS) => new RetryLaterError(message, new Date(now.getTime() + Math.max(wait, AGAIN_MS)));
-  if (error instanceof BadAnswerError) return later(`${serviceOf(error.url)} sent an answer that broke off or cannot be read. Nothing was changed.`);
+  if (error instanceof BadAnswerError) return later(`${serviceOf(error.url)} sent an incomplete or unreadable response. Nothing was changed.`);
   if (error instanceof HttpError) {
     const service = serviceOf(error.url);
-    if (error.status === 429) return later(`${service} was asked too often for now.`, error.retryAfter ?? AGAIN_MS);
-    if (error.status >= 500 || error.status === 408) return later(`${service} has a problem of its own right now (HTTP ${error.status}).`, error.retryAfter ?? AGAIN_MS);
-    if (error.status === 401 || error.status === 403) return new Error(`${service} refused the access (HTTP ${error.status}). Check the key of this source, or enter a new one`);
-    return new Error(`${service} did not accept the question (HTTP ${error.status}). If it stays like this, WealthView needs an update`);
+    if (error.status === 429) return later(`Too many requests to ${service} for now.`, error.retryAfter ?? AGAIN_MS);
+    if (error.status >= 500 || error.status === 408) return later(`${service} is having problems right now (HTTP ${error.status}).`, error.retryAfter ?? AGAIN_MS);
+    if (error.status === 401 || error.status === 403) return new Error(`${service} denied access (HTTP ${error.status}). Check this source's key or enter a new one`);
+    return new Error(`${service} rejected the request (HTTP ${error.status}). If this keeps happening, WealthView needs an update`);
   }
   if (!(error instanceof Error)) return error;
-  if (CLOCK_CODES.has(codeOf(error))) return new Error(`The connection to ${source} is not secure by the clock of this server. Check its date and time`);
-  if (error.name === 'TimeoutError') return later(`${source} did not answer in time.`);
+  if (CLOCK_CODES.has(codeOf(error))) return new Error(`The connection to ${source} isn't secure because this server's clock appears to be wrong. Check its date and time`);
+  if (error.name === 'TimeoutError') return later(`${source} took too long to respond.`);
   if (error instanceof TypeError && /fetch failed|terminated/.test(error.message)) return later(`${source} could not be reached. Is this server connected to the internet?`);
   return error;
 }

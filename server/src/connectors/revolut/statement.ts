@@ -55,7 +55,7 @@ function numberOf(cell: string): Big {
 /** The booked rows, in the order of the file. */
 function rowsIn(data: Uint8Array): Row[] {
   const cells = rowsOf(textOf(data));
-  if (!isStatement(cells)) throw new Error('This is no statement of Revolut (in the app: the account, More, Statement, Excel)');
+  if (!isStatement(cells)) throw new Error('This is not a Revolut statement (in the app: the account, More, Statement, Excel)');
   return cells.slice(1).flatMap((row): Row[] => {
     const [type, product, started, completed, text, amount, fee, currency, state, balance] = row as [string, string, string, string, string, string, string, string, string, string];
     if (row.length < COLUMNS) throw new Error('A line of the file is cut off. Download the statement again');
@@ -103,7 +103,7 @@ function entryOf(row: Row, rows: Row[], id: string): RawEntry {
 /** `known`: accounts of earlier files, kept in the settings of the source. */
 export function readStatement(ctx: Pick<SyncContext, 'knownIds' | 'isKnown'>, data: Uint8Array, known: RawAccount[]): Pick<ImportResult, 'accounts' | 'entries' | 'balances'> {
   const rows = rowsIn(data);
-  if (rows.length === 0) throw new Error('The file has no bookings. Pick a longer time for the statement');
+  if (rows.length === 0) throw new Error('The file contains no transactions. Select a longer period for the statement');
   const accounts = new Map([...known, ...rows.map((row) => accountOf(row.product))].map((account) => [account.externalId, account]));
   const entries: RawEntry[] = [];
   const balances: NonNullable<ImportResult['balances']> = [];

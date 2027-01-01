@@ -36,7 +36,7 @@ class DownloadRequest(val versionCode: Int, val sha256: String, val size: Long?,
 
 /** The only URL an update is downloaded from: the server of this app plus the integer versionCode. JavaScript never passes a URL. */
 fun downloadUrl(serverUrl: String?, versionCode: Int): URL {
-    if (!isOrigin(serverUrl)) throw UpdateException("no_server", "No server to load the update from")
+    if (!isOrigin(serverUrl)) throw UpdateException("no_server", "No server to download the update from")
     return URL("$serverUrl/api/app/android/apk/${requestedVersionCode(versionCode)}")
 }
 
@@ -83,7 +83,7 @@ class ApkDownload(private val open: (URL) -> HttpURLConnection = { it.openConnec
                         output.write(buffer, 0, read)
                         digest.update(buffer, 0, read)
                         downloaded += read
-                        if (size != null && downloaded > size) throw UpdateException("checksum", "The download is bigger than the published update")
+                        if (size != null && downloaded > size) throw UpdateException("checksum", "The download is larger than the published update")
                         onProgress(downloaded, total)
                     }
                 }

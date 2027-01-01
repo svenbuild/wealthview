@@ -105,7 +105,7 @@ export default function TransactionsPage() {
       <PageHeader
         title="Transactions"
         description={list.data ? `${formatCount(total)} ${total === 1 ? 'transaction' : 'transactions'}${active > 0 ? ' match the filters' : ''}` : null}
-        info="A purchase, its payment and its fees are one line. So are the rewards of a day, and a move between two of your accounts. Bookings over 0.00, like the check of a card, are only in the CSV export, which has every single booking."
+        info="A purchase, its payment and its fees are shown as one line. The same goes for a day's rewards and for transfers between your accounts. Transactions of 0.00, such as card checks, appear only in the CSV export, which lists every entry."
       >
         {phone ? (
           <button type="button" className="icon-button" aria-haspopup="dialog" onClick={() => setFiltersOpen(true)}>

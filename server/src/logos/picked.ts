@@ -13,7 +13,7 @@ import { RequestError } from '../sync/index';
 const MAX_PIXELS = 60_000_000;
 /** A HEIC takes 25 bytes of memory for each while it is read. Browsers that can read one send a small PNG instead. */
 const MAX_HEIC_PIXELS = 13_000_000;
-const CANNOT = 'This picture cannot be read. Take a PNG, JPG, WebP or HEIC';
+const CANNOT = 'This image can\'t be read. Use a PNG, JPG, WebP or HEIC file';
 const HEIC = /^(heic|heix|heim|heis|hevc|hevx|mif1|msf1)$/;
 
 /** By the first bytes; null: no picture this app takes (also SVG, which can hold more than a picture). */
@@ -51,7 +51,7 @@ async function squares(data: Buffer): Promise<Buffer[]> {
   let picture = sharp(data, { limitInputPixels: MAX_PIXELS, pages: 1 }).rotate();
   if (typeOf(data) === 'heic') {
     const image = await readHeic(data);
-    if (!image) throw new RequestError(400, 'This HEIC is too large. Take a JPG of it, or a screenshot');
+    if (!image) throw new RequestError(400, 'This HEIC file is too large. Convert it to JPG or use a screenshot');
     picture = sharp(Buffer.from(image.data.buffer), { raw: { width: image.width, height: image.height, channels: 4 } });
   }
   // Small first: the whole of a photo would take 200 MB of memory.
@@ -69,9 +69,9 @@ function exists(db: Db, target: string): boolean {
 }
 
 export async function pickLogo(db: Db, { target, data }: { target?: unknown; data?: unknown }): Promise<void> {
-  if (typeof target !== 'string' || !exists(db, target)) throw new RequestError(404, 'There is nothing with this name any more');
+  if (typeof target !== 'string' || !exists(db, target)) throw new RequestError(404, 'This item no longer exists');
   const bytes = typeof data === 'string' ? Buffer.from(data, 'base64') : Buffer.alloc(0);
-  if (bytes.length > LOGO_MAX_BYTES) throw new RequestError(400, `The picture is larger than ${LOGO_MAX_BYTES / 1024 / 1024} MB`);
+  if (bytes.length > LOGO_MAX_BYTES) throw new RequestError(400, `The image is larger than ${LOGO_MAX_BYTES / 1024 / 1024} MB`);
   if (!typeOf(bytes)) throw new RequestError(400, CANNOT);
   const [small, large] = await inTurn(() => squares(bytes)).catch((error: unknown) => {
     throw error instanceof RequestError ? error : new RequestError(400, CANNOT);

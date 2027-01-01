@@ -90,7 +90,7 @@ describe('unpriced warning', () => {
   it('says that a CoinGecko mapping needs a key, and only while there is none', () => {
     const mapped = asset(null, { coingeckoId: 'abc-coin' });
     expect(unpricedText('ABC', mapped, false)).toBe(
-      'ABC (Abc) has no price. It is mapped to CoinGecko abc-coin, but no CoinGecko key is set, so nothing prices it. Enter a free key in Settings, or remove the mapping.',
+      'ABC (Abc) has no price. It is mapped to CoinGecko abc-coin, but no CoinGecko key is set, so it has no price. Enter a free key in Settings or remove the mapping.',
     );
     expect(unpricedText('ABC', mapped, true)).toBe('ABC (Abc) has no price yet; the next price refresh asks its source again.');
   });

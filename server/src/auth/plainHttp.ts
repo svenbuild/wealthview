@@ -17,7 +17,7 @@ export function refusesPlainHttp(request: FastifyRequest, reply: FastifyReply): 
   if (openedOver(request) !== 'refused') return false;
   void reply.code(400).send({
     error: 'needs_https',
-    message: 'This address is not encrypted, so the password could be read on the way. Open WealthView over https, or at its address in your home network.',
+    message: 'This connection isn\'t encrypted, so your password could be intercepted. Open WealthView over HTTPS or at its address in your home network.',
   });
   return true;
 }

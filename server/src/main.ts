@@ -56,7 +56,7 @@ function masterKeyFor(config: Config, db: Db, log: Logger): MasterKey {
   const path = generatedMasterKeyPath(config.dataDir);
   // A missing key is made only while nothing is encrypted yet; otherwise the start stops and says what is missing.
   const { key, created } = loadOrCreateMasterKey(path, () => !holdsEncryptedSecrets(db));
-  if (created) log.warn(`Master key created: ${path}. Copy it to a safe place outside this server. The backups do not hold it, and without it the stored API keys and papers for the taxes cannot be opened`, { file: path });
+  if (created) log.warn(`Master key created: ${path}. Copy it to a safe place outside this server. Backups don't include it, and without it your stored API keys and tax documents can't be decrypted`, { file: path });
   return key;
 }
 
@@ -78,7 +78,7 @@ async function start(): Promise<void> {
   const log = createConsoleLogger();
   const { db, masterKey } = await openAppDatabase(config, log);
   const unreadable = config.demo ? [] : describeUnreadable(unreadableWith(db, masterKey, 'newest'));
-  if (unreadable.length > 0) log.warn('The master key does not open everything in this database. Put the right one back, or enter these again', { unreadable });
+  if (unreadable.length > 0) log.warn('The master key can\'t decrypt everything in this database. Put the right one back, or enter these again', { unreadable });
   // A fresh instance: its owner sets the first password in the browser with the code printed here (auth/setup.ts).
   const setupCode = !config.demo && !hasPassword(db) ? new SetupCode(log, () => storedSetupCode(db)) : null;
 

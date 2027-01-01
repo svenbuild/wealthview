@@ -649,7 +649,7 @@ describe('price service with automatic sources', () => {
     expect(getAsset(db, 'RARE')!.autoPrice).toMatchObject({
       ref: { coingeckoId: 'rare-coin' },
       withCoingecko: false,
-      note: 'Only CoinGecko prices RARE, and no CoinGecko key is set. A free one is enough: Settings, Price sources.',
+      note: 'Only CoinGecko prices RARE, and no CoinGecko key is set. A free key is enough: Settings, Price sources.',
     });
     expect(listDailyPrices(db, { assetIds: ['RARE'] })).toEqual([old]);
   });

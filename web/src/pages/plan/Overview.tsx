@@ -55,11 +55,11 @@ export function Overview({ plan, show, onSettings }: { plan: PlanResponse; show:
     <section className="hero plan-overview">
       <div className="plan-top">
         <h1 className="visually-hidden">Plan</h1>
-        {big('Left a day', month.leftPerDay, true)}
+        {big('Left per day', month.leftPerDay, true)}
         {big(`Left until ${hasSalary ? 'salary, ' : ''}${weekday(month.until, 'short')} ${longDay(month.until)}`, left)}
         {before === 0 ? null : (
           <div className="plan-only">
-            <span>{hasSalary ? 'Only from this salary' : 'Only this month'}</span>
+            <span>{hasSalary ? 'From this salary only' : 'This month only'}</span>
             <b className={left < before ? 'negative' : undefined}>
               <Value value={left - before} format="number" />
               <Chf />
@@ -70,7 +70,7 @@ export function Overview({ plan, show, onSettings }: { plan: PlanResponse; show:
           </div>
         )}
         <button type="button" className="quiet" onClick={onSettings}>
-          Salary and messages
+          Salary and notifications
         </button>
       </div>
       <Split
@@ -81,10 +81,10 @@ export function Overview({ plan, show, onSettings }: { plan: PlanResponse; show:
         ]}
       />
       <p className="plan-came">
-        <button type="button" className="plan-name" onClick={() => setShown({ title: 'Came in', entries: [...overview.cameIn.entries, ...(before === 0 ? [] : [{ entryId: '', day: dayBefore(month.from), name: hasSalary ? 'On your accounts before the salary' : 'On your accounts at the start', amount: month.before }])] })}>
+        <button type="button" className="plan-name" onClick={() => setShown({ title: 'Came in', entries: [...overview.cameIn.entries, ...(before === 0 ? [] : [{ entryId: '', day: dayBefore(month.from), name: hasSalary ? 'In your accounts before payday' : 'In your accounts at the start', amount: month.before }])] })}>
           <span>
             <Value value={cameIn} format="number" />
-            <Chf /> came in{hasSalary && !month.salary.arrived ? ', the salary is expected' : ''}
+            <Chf /> came in{hasSalary && !month.salary.arrived ? ', salary expected' : ''}
             {before === 0 ? null : (
               <>
                 {before > 0 ? ' + ' : ' - '}
@@ -121,14 +121,14 @@ export function Overview({ plan, show, onSettings }: { plan: PlanResponse; show:
                   </small>
                 ) : null}
               </span>
-              <span className={row.short ? 'negative' : undefined}>{row.amount === null ? <small className="sub-warning">amount missing</small> : <Value value={comeParts[index]!} format="number" />}</span>
+              <span className={row.short ? 'negative' : undefined}>{row.amount === null ? <small className="sub-warning">no amount yet</small> : <Value value={comeParts[index]!} format="number" />}</span>
             </li>
           ))}
           {toCome.length === 0 ? <li className="muted">Nothing</li> : null}
         </Lines>
       </div>
-      {toCome.some((row) => row.short) ? <p className="negative">Red: your accounts would be below zero after it</p> : null}
-      {missing.length > 0 ? <p className="sub-warning">Without {missing.join(', ')}: the amount is missing</p> : null}
+      {toCome.some((row) => row.short) ? <p className="negative">Red: your accounts would drop below zero</p> : null}
+      {missing.length > 0 ? <p className="sub-warning">Without {missing.join(', ')}: no amount yet</p> : null}
       {shown ? <Bookings {...shown} onClose={() => setShown(null)} /> : null}
       {cost ? <CostSheet cost={cost} others={plan.costs} today={today} show={show} onClose={() => setEditing(null)} /> : null}
     </section>

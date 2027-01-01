@@ -21,17 +21,17 @@ export function replaceMasterKey(db: Db, config: Config): string {
   const path = generatedMasterKeyPath(config.dataDir);
   let kept = '';
   if (existsSync(path)) {
-    if (opensEverything(db, path)) throw new StartError(`The master key ${path} is there and opens everything. Nothing was changed.`);
+    if (opensEverything(db, path)) throw new StartError(`The master key ${path} exists and decrypts everything. Nothing was changed.`);
     const old = `${path}.old-${new Date().toISOString().replace(/[:.]/g, '-')}`;
     renameSync(path, old);
-    kept = `The key that did not fit was kept as ${old}.\n`;
+    kept = `The key that didn't match was kept as ${old}.\n`;
   }
   const lost = describeUnreadable(unreadableWith(db, generateMasterKey(), 'all'));
   loadOrCreateMasterKey(path, () => true);
   deleteSetting(db, KEY_COPIED_SETTING);
   const twoFactorOff = disableTwoFactorFromCli(db);
   return `${kept}New master key: ${path}. Copy it to a safe place now, then start WealthView again.
-All bookings and numbers are still there.${lost.length > 0 ? `\nCannot be opened any more, enter or add it again:\n${lost.map((line) => `  ${line}`).join('\n')}` : ''}${twoFactorOff ? '\nTwo-factor login was switched off, set it up again in Settings.' : ''}`;
+All transactions and numbers are still there.${lost.length > 0 ? `\nCan no longer be decrypted, please enter or add again:\n${lost.map((line) => `  ${line}`).join('\n')}` : ''}${twoFactorOff ? '\nTwo-factor login was turned off. Set it up again in Settings.' : ''}`;
 }
 
 function opensEverything(db: Db, path: string): boolean {

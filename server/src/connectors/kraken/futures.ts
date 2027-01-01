@@ -57,7 +57,7 @@ async function get<T>(ctx: SyncContext, path: string, prefix = ''): Promise<T> {
     },
   });
   const url = `${HOST}${prefix}${path}`;
-  const wrongKey = (why: string) => new Error(`Kraken Futures does not accept the key (${why}). It has to be one of the "Futures trading API" (Kraken Pro, Settings, API, at the bottom), copied whole and not deleted`);
+  const wrongKey = (why: string) => new Error(`Kraken Futures rejected the key (${why}). It must be a "Futures trading API" key (Kraken Pro, Settings, API, at the bottom), copied completely and not deleted`);
   if (response.status === 401 || response.status === 403) throw wrongKey(`HTTP ${response.status}`);
   if (!response.ok) throw new HttpError(response.status, url);
   const answer = (await response.json().catch((error: unknown) => {
@@ -67,8 +67,8 @@ async function get<T>(ctx: SyncContext, path: string, prefix = ''): Promise<T> {
   if (answer.result === 'error') {
     const error = String(answer.error ?? 'error').replaceAll(key, '[redacted]');
     if (/authentication|apikey|nonce/i.test(error)) throw wrongKey(error);
-    if (/apilimit|unavailable|server/i.test(error)) throw new RetryLaterError(`Kraken Futures does not answer right now (${error}).`, new Date(ctx.now().getTime() + 5 * 60_000));
-    throw new Error(`Kraken Futures refused the question (${error})`);
+    if (/apilimit|unavailable|server/i.test(error)) throw new RetryLaterError(`Kraken Futures is not responding right now (${error}).`, new Date(ctx.now().getTime() + 5 * 60_000));
+    throw new Error(`Kraken Futures rejected the request (${error})`);
   }
   return answer;
 }
@@ -76,7 +76,7 @@ async function get<T>(ctx: SyncContext, path: string, prefix = ''): Promise<T> {
 /** Kraken offers full access first when a key is made: a key that may trade or withdraw is refused. */
 export async function checkFuturesKey(ctx: SyncContext): Promise<string[]> {
   const { permissions } = await get<{ permissions?: Record<string, string> }>(ctx, KEY_PATH);
-  if (!permissions) return ['Kraken Futures does not say what the key may do'];
+  if (!permissions) return ['Kraken Futures doesn\'t report the key\'s permissions'];
   // What it does not say counts as too much: only a clear no is one.
   const more = Object.entries({ transfer: 'unknown', ...permissions }).filter(([name, value]) => value !== 'NO_ACCESS' && value !== PERMISSIONS[name as keyof typeof PERMISSIONS]);
   if (more.length > 0) return [`The Futures key may do more than read (${more.map(([name, value]) => `${name} ${value}`).join(', ')}); create one with General API "Read only" and Withdrawal API "No access"`];

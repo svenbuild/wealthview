@@ -34,35 +34,35 @@ export function RevolutSetup({ source, returnUrl, onCreated, onChanged }: SetupP
   return (
     <Steps>
       {hasApp ? null : (
-        <Step number={1} title="Drop the statements of your account" done={source !== null}>
+        <Step number={1} title="Import your account statements" done={source !== null}>
           {source ? null : (
             <>
               <OpenPage link="revolut">Open Revolut</OpenPage>
               <p>
-                In the app or on this page: your account, <b>More</b>, <b>Statement</b>, the longest time, <b>Excel</b>. One file for each currency.
+                In the app or on this page, open your account, then <b>More</b>, <b>Statement</b>, select the longest period, <b>Excel</b>. You need one file per currency.
               </p>
             </>
           )}
-          <DropFiles label="Statements of Revolut" text={source ? 'Add more files' : 'Drop the files here, or pick them'} busy={action.busy} onFiles={read} />
+          <DropFiles label="Revolut statements" text={source ? 'Add more files' : 'Drop files here or choose them'} busy={action.busy} onFiles={read} />
           <ActionNote action={action} />
         </Step>
       )}
-      <Step number={hasApp ? 1 : 2} title="Get new bookings by themselves" optional={!hasApp} done={hasApp}>
+      <Step number={hasApp ? 1 : 2} title="Import new transactions automatically" optional={!hasApp} done={hasApp}>
         {hasApp ? null : automatic ? (
           <Application source={source} address={address} known={returnUrl !== null} onSaved={(made) => (source ? onChanged() : onCreated(made))} />
         ) : (
           <>
             <p className="lead">
-              Through Enable Banking, a licensed service. Free for your own accounts, takes about five minutes.
-              <Info>Enable Banking may read bank accounts in Europe for its users. Your bookings go from Revolut through it to WealthView, read-only. Revolut asks for your permission again every 180 days.</Info>
+              Uses Enable Banking, a licensed service. Free for your own accounts. Setup takes about five minutes.
+              <Info>Enable Banking is licensed to access bank accounts in Europe. Your transactions go from Revolut through Enable Banking to WealthView, read-only. Revolut asks for your permission again every 180 days.</Info>
             </p>
             <button type="button" className="small" onClick={() => setAutomatic(true)}>
-              Set it up
+              Set up
             </button>
           </>
         )}
       </Step>
-      <Step number={hasApp ? 2 : 3} title="Allow the access at Revolut" done={allowed !== null && Date.parse(allowed) > Date.now()} waits={!hasApp}>
+      <Step number={hasApp ? 2 : 3} title="Grant access at Revolut" done={allowed !== null && Date.parse(allowed) > Date.now()} waits={!hasApp}>
         {hasApp && source ? <Allow source={source} address={address} onChanged={onChanged} /> : null}
       </Step>
     </Steps>
@@ -85,7 +85,7 @@ function Application({ source, address, known, onSaved }: { source: SourceDto | 
   return (
     <>
       <div className="buttons">
-        <OpenPage link="enableBankingLogin">Sign in with your mail address</OpenPage>
+        <OpenPage link="enableBankingLogin">Sign in with your email address</OpenPage>
         <OpenPage link="enableBankingApps">Open API applications</OpenPage>
       </div>
       <p>
@@ -98,7 +98,7 @@ function Application({ source, address, known, onSaved }: { source: SourceDto | 
         </div>
         <div className="copy-row">
           <dt>Private key</dt>
-          <dd>Do not let it make one: give it this public key</dd>
+          <dd>Don't generate one there. Use this public key instead</dd>
         </div>
       </dl>
       <PublicKey kind="revolut" fileName="wealthview-public.pem" />
@@ -110,12 +110,12 @@ function Application({ source, address, known, onSaved }: { source: SourceDto | 
           <dt>Email for data protection</dt>
           <dd>Your own</dd>
         </div>
-        <CopyRow label="Privacy policy and terms" value={page} name="address for privacy policy and terms">
-          {page} <Info>Enable Banking asks for both, but does not look at them while only your own accounts are linked.</Info>
+        <CopyRow label="Privacy policy and terms" value={page} name="address for the privacy policy and terms">
+          {page} <Info>Enable Banking asks for both but doesn't check them as long as only your own accounts are linked.</Info>
         </CopyRow>
       </dl>
       <p>
-        Then press <b>Link accounts</b> at the new application and pick Revolut. Only accounts linked there can be read.
+        Then press <b>Link accounts</b> in the new application and pick Revolut. Only accounts linked there can be read.
       </p>
       <form
         className="form"
@@ -125,7 +125,7 @@ function Application({ source, address, known, onSaved }: { source: SourceDto | 
           void save();
         }}
       >
-        <Field label="Application ID" htmlFor="revolut-app" help="It stands at the application, like aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee.">
+        <Field label="Application ID" htmlFor="revolut-app" help="Shown in the application, looks like aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee.">
           <input id="revolut-app" autoComplete="off" autoCapitalize="none" spellCheck={false} value={appId} onChange={(event) => setAppId(event.target.value)} />
         </Field>
         <ActionNote action={action} />
@@ -168,7 +168,7 @@ function Allow({ source, address, onChanged }: { source: SourceDto; address: str
       await apiRequest('finishConsent', { body: { address: back } });
       setWaiting(false);
       onChanged();
-      return 'Access allowed. The bookings arrive with the sync that runs now.';
+      return 'Access granted. Your transactions are being imported now.';
     });
   return (
     <>
@@ -185,7 +185,7 @@ function Allow({ source, address, onChanged }: { source: SourceDto; address: str
             void finish();
           }}
         >
-          <Field label="Address of the page after it" htmlFor="revolut-back" help="After you allowed it, a page opens that cannot be shown. That is right: copy its whole address from the address bar.">
+          <Field label="Address of the page that opens next" htmlFor="revolut-back" help="After you grant access, a page opens that can't be displayed. That's expected. Copy its full address from the address bar.">
             <input id="revolut-back" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder={`${LOCAL}/...`} value={back} onChange={(event) => setBack(event.target.value)} />
           </Field>
           <div className="form-actions">

@@ -29,7 +29,7 @@ export function WidgetSetting() {
   }, []);
   if (!state || (!state.placed && !state.canAdd)) return null;
   return (
-    <SettingRow label="Home screen widget" sub="Your net worth and today's change without opening the app. Hide amounts hides them there too.">
+    <SettingRow label="Home screen widget" sub="Shows your net worth and today's change without opening the app. The eye icon hides the amounts here too.">
       {state.placed ? (
         <StatusLabel tone="ok">Added</StatusLabel>
       ) : (

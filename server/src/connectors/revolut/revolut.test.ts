@@ -128,8 +128,8 @@ describe('bookings', () => {
   });
 
   it('refuse other files', async () => {
-    await expect(importOf('no json')).rejects.toThrow(/no Revolut file/);
-    await expect(importOf({ hello: 1 })).rejects.toThrow(/no Revolut file/);
+    await expect(importOf('no json')).rejects.toThrow(/not a Revolut file/);
+    await expect(importOf({ hello: 1 })).rejects.toThrow(/not a Revolut file/);
   });
 });
 
@@ -191,9 +191,9 @@ describe('permission and calls', () => {
     // Nothing is allowed yet: nothing to read.
     expect(await revolutConnector.fetchBalances!(context(noHttp), start)).toEqual([]);
     const ended = { session: JSON.stringify({ ...SESSION, access: { valid_until: '2026-06-01T00:00:00Z' } }) };
-    await expect(revolutConnector.fetchBalances!(context(noHttp, ended), start)).rejects.toThrow(/Allow it/);
+    await expect(revolutConnector.fetchBalances!(context(noHttp, ended), start)).rejects.toThrow(/Renew it/);
     const refusing = (status: number) => revolutConnector.fetchBalances!(context(fakeHttp(() => jsonResponse({}, status)).http, secrets), start);
-    await expect(refusing(401)).rejects.toThrow(/Allow it/);
+    await expect(refusing(401)).rejects.toThrow(/Renew it/);
     await expect(refusing(429)).rejects.toMatchObject({ retryAt: new Date('2026-06-10T18:00:00.000Z') });
   });
 

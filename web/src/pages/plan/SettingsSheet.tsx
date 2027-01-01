@@ -10,16 +10,16 @@ import { ActionNote, Field } from '../../components/manage/manage';
 import { AmountField, amountText, useChange, type Show } from './parts';
 
 const MESSAGES: Record<PlanMessageKind, string> = {
-  salary: 'Salary came in',
-  report: 'Report of the month',
-  taken: 'Money taken from savings',
-  came: 'Large amount came in',
-  tight: 'Salary account gets short',
-  over: 'More spent than free',
-  subscription: 'Subscription new or dearer',
+  salary: 'Salary received',
+  report: 'Monthly report',
+  taken: 'Withdrawal from savings',
+  came: 'Large deposit received',
+  tight: 'Salary account running low',
+  over: 'Spent more than available',
+  subscription: 'New or more expensive subscription',
   goal: 'Goal reached',
-  bank: 'Bank access runs out',
-  shop: 'New shop: what is it?',
+  bank: 'Bank access expiring',
+  shop: 'New shop to sort',
 };
 
 interface SettingsSheetProps {
@@ -55,11 +55,11 @@ export function SettingsSheet({ plan, show, allow, onClose }: SettingsSheetProps
     onClose();
   };
   return (
-    <Sheet title="Salary and messages" onClose={close}>
+    <Sheet title="Salary and notifications" onClose={close}>
       <div className="form">
         <div className="plan-pair">
-          <AmountField id="plan-salary" label="Net salary in CHF" value={salary} onChange={setSalary} onBlur={saveSalary} error={salaryValue === undefined ? 'e.g. 5000' : null} placeholder="The last one" />
-          <Field label="Comes on the" htmlFor="plan-payday">
+          <AmountField id="plan-salary" label="Net salary in CHF" value={salary} onChange={setSalary} onBlur={saveSalary} error={salaryValue === undefined ? 'e.g. 5000' : null} placeholder="Last one" />
+          <Field label="Paid on the" htmlFor="plan-payday">
             <Select id="plan-payday" value={settings.payday} onChange={(event) => save({ payday: Number(event.target.value) })}>
               {Array.from({ length: 31 }, (_, index) => (
                 <option key={index} value={index + 1}>
@@ -69,7 +69,7 @@ export function SettingsSheet({ plan, show, allow, onClose }: SettingsSheetProps
             </Select>
           </Field>
           <AmountField id="plan-extra" label="13th salary" value={extra} onChange={setExtra} onBlur={() => saveExtra(month)} error={extraValue === undefined ? 'e.g. 5000' : null} placeholder="None" />
-          <Field label="Comes in" htmlFor="plan-extra-month">
+          <Field label="Paid in" htmlFor="plan-extra-month">
             <Select
               id="plan-extra-month"
               value={month}
@@ -102,7 +102,7 @@ export function SettingsSheet({ plan, show, allow, onClose }: SettingsSheetProps
         <div className="plan-switch">
           <h3>
             Messages
-            <Info>The Android app shows them on the phone.</Info>
+            <Info>Shown on your phone by the Android app.</Info>
           </h3>
           {allow ? (
             <button type="button" className="primary small" onClick={allow}>

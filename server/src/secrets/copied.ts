@@ -16,5 +16,5 @@ export function ownMasterKey(db: Db, { masterKeyFile, demo }: Config): { copied:
 /** Only once something is encrypted: before that the key opens nothing. */
 export function masterKeyWarning(db: Db, config: Config): Warning[] {
   if (ownMasterKey(db, config)?.copied !== false || !holdsEncryptedSecrets(db)) return [];
-  return [{ kind: 'master_key', message: 'Your stored keys open only with the master key of this server, and no backup holds it. Copy it once.', ref: null }];
+  return [{ kind: 'master_key', message: 'Your stored keys can only be decrypted with this server\'s master key, and backups don\'t include it. Save a copy.', ref: null }];
 }

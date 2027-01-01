@@ -42,16 +42,16 @@ describe('plan page', () => {
 
   it('starts with what is left, and what is paid and still to come adds up to it', async () => {
     const { container } = await openPlan();
-    expect(bigOnes(container)).toEqual([['Left a day', '120 CHF'], ['Left until salary, Mon 25 January', "1'560 CHF"]]);
-    expect(container.querySelector('.plan-only')!.textContent).toBe("Only from this salary1'300 CHF100 a day");
+    expect(bigOnes(container)).toEqual([['Left per day', '120 CHF'], ['Left until salary, Mon 25 January', "1'560 CHF"]]);
+    expect(container.querySelector('.plan-only')!.textContent).toBe("From this salary only1'300 CHF100 a day");
     expect(container.querySelector('.plan-came')!.textContent).toBe("5'050 CHF came in + 260 from before13 days to go");
     const [paid, toCome] = [lines('Paid'), lines('Still to come')];
     expect([paid.total, toCome.total]).toEqual([2710, 1040]);
     for (const part of [paid, toCome]) expect(part.rows.reduce((sum, [, value]) => sum + value, 0)).toBe(part.total);
-    expect(paid.rows.map(([text]) => text)).toEqual(['Fixed costs50', "Shops, food, cash1'360", 'Crypto250', 'Muster Broker150', 'Savings account500', 'Taxes put aside400']);
+    expect(paid.rows.map(([text]) => text)).toEqual(['Fixed costs50', "Shops, food, cash1'360", 'Crypto250', 'Muster Broker150', 'Savings account500', 'Taxes set aside400']);
     expect(toCome.rows[0]![0]).toBe('every dayCrypto 10 a day130');
     expect(toCome.rows[3]![0]).toBe('20 JanLoan Muster400');
-    expect(screen.getByText('Without Liability: the amount is missing')).toBeTruthy();
+    expect(screen.getByText('Without Liability: no amount yet')).toBeTruthy();
     // Always in CHF, over no range and in no view.
     expect(callsOf(calls, 'plan').map((call) => String(call.query))).toEqual(['']);
     expect(screen.queryByRole('group', { name: 'Range' })).toBeNull();
@@ -106,10 +106,10 @@ describe('plan page', () => {
 
   it('answers a question with one tap and shows the new plan without asking again', async () => {
     await openPlan({ after: { ...PLAN, questions: PLAN.questions.slice(0, 1), month: { ...PLAN.month, free: 2200, perDay: 169.23, left: 2460, leftPerDay: 189.23 }, overview: { ...PLAN.overview, cameIn: { amount: 5950, entries: [] } } } });
-    const question = within(screen.getByText(/taken from savings on 8 January/).closest('li')!);
+    const question = within(screen.getByText(/withdrawn from savings on 8 January/).closest('li')!);
     expect(question.getAllByRole('button').map((button) => button.textContent)).toEqual(['New kitchen', 'Car', 'Emergency fund', 'Taxes', 'Something else']);
     fireEvent.click(question.getByRole('button', { name: 'Car' }));
-    await waitFor(() => expect(screen.queryByText(/taken from savings/)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/withdrawn from savings/)).toBeNull());
     expect(screen.getByText("2'460")).toBeTruthy();
     expect(sent()).toEqual([['PUT', '/api/plan/answers/taken-1', { to: { goalId: 'car' } }]]);
     expect(callsOf(calls, 'plan')).toHaveLength(1);
@@ -132,16 +132,16 @@ describe('plan page', () => {
     await renderApp('/plan');
     click('Free');
     expect((await screen.findByRole('alert')).textContent).toBe('Not saved');
-    expect(screen.getByText(/taken from savings/)).toBeTruthy();
+    expect(screen.getByText(/withdrawn from savings/)).toBeTruthy();
   });
 
   it('takes the sure suggestions at once, the others one by one, or drops one', async () => {
     await openPlan();
     const [news, storage, maps] = PLAN.suggestions.map(({ party, kind, name, amount, every, next }) => ({ party, kind, name, amount, every, next, state: 'on' }));
-    expect(section('Fixed costs').getByText(/new, is this one/)).toBeTruthy();
+    expect(section('Fixed costs').getByText(/new, is this a fixed cost/)).toBeTruthy();
     click('Not a fixed cost: Muster Storage');
     await waitFor(() => expect(sent()).toEqual([['POST', '/api/plan/costs', { costs: [{ ...storage, state: 'off' }] }]]));
-    fireEvent.click(await enabledButton('Take the sure ones'));
+    fireEvent.click(await enabledButton('Add the certain ones'));
     await waitFor(() => expect(sent()[1]).toEqual(['POST', '/api/plan/costs', { costs: [news, storage] }]));
     fireEvent.click(await enabledButton('Add Muster Maps'));
     await waitFor(() => expect(sent()[2]).toEqual(['POST', '/api/plan/costs', { costs: [maps] }]));
@@ -150,15 +150,15 @@ describe('plan page', () => {
   it('takes a cancelled one off the page at once, and brings it back with Undo', async () => {
     calls = stubApi((call) => (call.name === 'plan' ? PLAN : call.name === 'addPlanCosts' ? { ...PLAN, suggestions: PLAN.suggestions.slice(1), added: ['new1'] } : /PlanCost/.test(call.name) ? { ...PLAN, suggestions: PLAN.suggestions.slice(1) } : undefined));
     await renderApp('/plan');
-    click('Cancelled: Muster News');
-    expect((await screen.findByText(/Muster News is cancelled/)).textContent).toContain('Undo');
-    expect(section('Fixed costs').queryByRole('button', { name: 'Cancelled: Muster News' })).toBeNull();
+    click('Canceled: Muster News');
+    expect((await screen.findByText(/Muster News is canceled/)).textContent).toContain('Undo');
+    expect(section('Fixed costs').queryByRole('button', { name: 'Canceled: Muster News' })).toBeNull();
     fireEvent.click(await enabledButton('Undo'));
     await waitFor(() => expect(sent()).toMatchObject([['POST', '/api/plan/costs', { costs: [{ name: 'Muster News', state: 'cancelled' }] }], ['DELETE', '/api/plan/costs/new1', {}]]));
     await waitFor(() => expect(screen.queryByText(/is cancelled/)).toBeNull());
     fireEvent.click(section('Fixed costs').getByRole('button', { name: /^Muster Insurance/ }));
     fireEvent.click(await enabledButton('Cancelled'));
-    await screen.findByText(/Muster Insurance is cancelled/);
+    await screen.findByText(/Muster Insurance is canceled/);
     fireEvent.click(await enabledButton('Undo'));
     await waitFor(() => expect(sent().slice(2)).toMatchObject([['PUT', '/api/plan/costs/insurance', { state: 'cancelled' }], ['PUT', '/api/plan/costs/insurance', { state: 'on', amount: 220 }]]));
   });
@@ -190,13 +190,13 @@ describe('plan page', () => {
     fireEvent.click(section('Fixed costs').getByRole('button', { name: /^Not every month/ }));
     expect(section('Fixed costs').getByText('Muster Cloud', { selector: 'b' }).closest('button')!.textContent).toContain('120.00a year');
     expect(section('Fixed costs').getByRole('button', { name: /^Health insurance/ }).textContent).toContain('from November');
-    expect(section('Fixed costs').getByText('amount missing')).toBeTruthy();
+    expect(section('Fixed costs').getByText('no amount yet')).toBeTruthy();
     expect(section('Fixed costs').getByText(/Muster Radio was charged again/)).toBeTruthy();
-    fireEvent.click(section('From salary on').getByRole('button', { name: 'Muster Cloud' }));
+    fireEvent.click(section('Starting with your next salary').getByRole('button', { name: 'Muster Cloud' }));
     expect(screen.getByRole('dialog', { name: 'Muster Cloud' })).toBeTruthy();
     click('Close');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(screen.getByText('Muster Music', { selector: 'b' }).closest('button')!.textContent).toContain('dearer, was 13');
+    expect(screen.getByText('Muster Music', { selector: 'b' }).closest('button')!.textContent).toContain('went up, was 13');
   });
 
   it('changes, deletes and adds a fixed cost', async () => {
@@ -208,14 +208,14 @@ describe('plan page', () => {
     expect(sent()).toEqual([['PUT', '/api/plan/costs/loan', { kind: 'fixed', name: 'Loan Muster', amount: 450, every: 'month', newEveryYear: false, next: '2027-01-20', until: '2027-04', from: null, state: 'on' }]]);
     fireEvent.click(section('Fixed costs').getByRole('button', { name: /^Loan Muster/ }));
     click('Delete');
-    click('Delete for good');
+    click('Delete permanently');
     await waitFor(() => expect(sent()[1]!.slice(0, 2)).toEqual(['DELETE', '/api/plan/costs/loan']));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     click('+ Add');
     type('Name', 'Muster Rent');
     type('Amount in CHF', "1'000");
-    type('Next charged', '1.6.2027');
-    fireEvent.blur(screen.getByLabelText('Next charged'));
+    type('Next charge', '1.6.2027');
+    fireEvent.blur(screen.getByLabelText('Next charge'));
     click('Add');
     // Its first day is months away: it has not begun.
     await waitFor(() => expect(sent()[2]).toEqual(['POST', '/api/plan/costs', { costs: [{ kind: 'fixed', name: 'Muster Rent', amount: 1000, every: 'month', newEveryYear: false, next: '2027-06-01', until: null, from: '2027-06', state: 'on' }] }]));
@@ -223,7 +223,7 @@ describe('plan page', () => {
 
   it('names what starts, and marks in red what the account is too short for', async () => {
     await openPlan();
-    const coming = section('From salary on');
+    const coming = section('Starting with your next salary');
     expect(coming.getByText('every year').closest('li')!.textContent).toBe('14 JunMuster Cloud every year-120.00');
     expect(coming.getByText('starts').closest('li')!.textContent).toContain('Health insurance');
     expect(coming.getByText('Salary').closest('li')!.textContent).toContain("+5'000.00");
@@ -233,13 +233,13 @@ describe('plan page', () => {
 
   it('puts money aside for taxes, and takes an entry out again', async () => {
     await openPlan();
-    click('+ Put aside');
+    click('+ Set aside');
     type('Amount in CHF', '200');
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Put aside' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Set aside' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(sent()).toEqual([['POST', '/api/plan/taxes', { amount: 200, day: '2027-01-12' }]]);
-    click('+ Put aside');
-    click('Delete the one of 4 Jan 2027');
+    click('+ Set aside');
+    click('Delete the entry from 4 Jan 2027');
     await waitFor(() => expect(sent()[1]!.slice(0, 2)).toEqual(['DELETE', '/api/plan/taxes/tax-1']));
   });
 
@@ -254,7 +254,7 @@ describe('plan page', () => {
     await waitFor(() => expect(sent()).toEqual([['PUT', '/api/plan/goals/licence', { name: 'New kitchen', target: 3000, perMonth: 600, main: false, refill: false }]]));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     fireEvent.click(savings.getByRole('button', { name: /^Car/ }));
-    expect(screen.queryByLabelText('In it now')).toBeNull();
+    expect(screen.queryByLabelText('Saved so far')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
   });
 
@@ -265,16 +265,16 @@ describe('plan page', () => {
     expect([...row.querySelectorAll<HTMLElement>('.plan-rail > i')].map((part) => [part.className, part.style.width])).toEqual([['', '50%'], ['used', '10%']]);
     expect(savings.getByRole('button', { name: /^Emergency fund/ }).querySelectorAll('.plan-rail > i')).toHaveLength(1);
     fireEvent.click(row);
-    const choice = screen.getByLabelText<HTMLSelectElement>('What the one of 6 Jan 2027 was for');
+    const choice = screen.getByLabelText<HTMLSelectElement>('What the withdrawal on 6 Jan 2027 was for');
     expect(choice.value).toBe('licence');
-    expect(screen.getByLabelText<HTMLSelectElement>('What the one of 29 Dec 2026 was for').value).toBe('other');
+    expect(screen.getByLabelText<HTMLSelectElement>('What the withdrawal on 29 Dec 2026 was for').value).toBe('other');
     fireEvent.change(choice, { target: { value: 'other' } });
     await waitFor(() => expect(sent()).toEqual([['PUT', '/api/plan/answers/lesson-1', { to: { goalId: 'licence', other: true } }]]));
   });
 
   it('adds the first goal as the one that gets the rest', async () => {
     await openPlan({ plan: { ...PLAN, savings: { ...PLAN.savings, goals: [], unassigned: 3800 } } });
-    expect(screen.getByText('Without a goal').closest('li')!.textContent).toContain("3'800.00");
+    expect(screen.getByText('No goal').closest('li')!.textContent).toContain("3'800.00");
     click('+ New goal');
     type('Name', 'Car');
     type('Target in CHF', '20000');
@@ -290,10 +290,10 @@ describe('plan page', () => {
 
   it('saves the salary and the messages as they are changed', async () => {
     await openPlan();
-    click('Salary and messages');
+    click('Salary and notifications');
     type('Net salary in CHF', '5100');
     fireEvent.blur(screen.getByLabelText('Net salary in CHF'));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'More spent than free' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Spent more than available' }));
     type('13th salary', '');
     fireEvent.blur(screen.getByLabelText('13th salary'));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Hide amounts on the lock screen' }));
@@ -313,21 +313,21 @@ describe('plan page', () => {
   it('tells last month in two sentences, the whole of it after a tap, and the months before', async () => {
     const older = { ...PLAN.reports[0]!, from: '2026-10-25', to: '2026-11-24', result: 410, reason: null, cancelled: null };
     await openPlan({ plan: { ...PLAN, reports: [PLAN.reports[0]!, older] } });
-    const part = () => section(/^(Last month|The month before)$/);
-    expect(part().getByText('more went out than came in', { exact: false }).textContent).toBe('320 CHF more went out than came in');
-    expect(part().getByText(/^Mostly one thing/).textContent).toBe('Mostly one thing: Muster Gym, 900. Without it, 580 would be left.');
+    const part = () => section(/^(Last month|Previous month)$/);
+    expect(part().getByText('spent more than came in', { exact: false }).textContent).toBe('320 CHF spent more than came in');
+    expect(part().getByText(/^Mostly due to one item/).textContent).toBe('Mostly due to one item: Muster Gym, 900. Without it, 580 would have been left.');
     expect(part().queryByText('What was different')).toBeNull();
-    click('Show the month');
+    click('Show month');
     const sum = [...document.querySelectorAll('.plan-report .sum dd')].map((cell) => Number(cell.textContent!.replace(/[^-\d.]/g, '')));
     expect(sum[0]! - sum[1]! - sum[2]! - sum[3]!).toBe(sum[4]);
     expect(part().getByRole('link', { name: /^Leisure/ }).getAttribute('href')).toBe('/transactions?category=leisure&from=2026-11-25&to=2026-12-21');
-    expect(part().getByText(/2 subscriptions cancelled/)).toBeTruthy();
-    click('Month before');
+    expect(part().getByText(/2 subscriptions canceled/)).toBeTruthy();
+    click('Previous month');
     // At once, with its days: nothing is asked for.
     expect(part().getByText('left over', { exact: false }).textContent).toBe('410 CHF left over');
     expect(part().getByText(/25 Oct to 24 Nov/)).toBeTruthy();
     expect(callsOf(calls, 'plan')).toHaveLength(1);
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Month before' }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Previous month' }).disabled).toBe(true);
   });
 
   it('says what is paid in and what it is worth, now and later, together and by provider', async () => {
@@ -338,7 +338,7 @@ describe('plan page', () => {
     // 7'100 paid for what is worth 8'000, and 150 a month.
     expect(columns()).toEqual(["8'000 CHF+900 growth7'100 paid inToday", "20'382 CHF+4'282 growth16'100 paid inIn 5 years", "36'186 CHF+11'086 growth25'100 paid inIn 10 years"]);
     expect(part.queryByRole('table')).toBeNull();
-    click('8 %');
+    click('8%');
     expect(columns()[0]).toBe("8'000 CHF+900 growth7'100 paid inToday");
     const [worth, growth, paid] = columns()[2]!.replaceAll("'", '').match(/\d+/g)!.map(Number) as [number, number, number];
     expect(growth).toBeGreaterThan(11_086);
@@ -371,7 +371,7 @@ describe('plan page', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Subscriptions/ }));
     expect(bigOnes(container).map(([, value]) => value)).toEqual([`${MASK} CHF`, `${MASK} CHF`]);
     // What is left are days, years and how many days there are until the salary.
-    const numbers = visibleText(container.querySelector('main')!).replace(/\d+ [A-Z][a-z]+|20\d\d|13 +days|1 +dearer|In (5|10) years|[258] *%/g, '');
+    const numbers = visibleText(container.querySelector('main')!).replace(/\d+ [A-Z][a-z]+|20\d\d|13 +days|1 +more expensive|In (5|10) years|[258] *%/g, '');
     expect(numbers).not.toMatch(/\d/);
     fireEvent.click(section('Savings account').getByRole('button', { name: /^Car/ }));
     expect((screen.getByLabelText('Target in CHF') as HTMLInputElement).value).toBe(MASK);

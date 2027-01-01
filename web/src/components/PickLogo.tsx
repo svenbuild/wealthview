@@ -54,7 +54,7 @@ export function PickLogo({ target, name, children, size }: PickLogoProps) {
     if (!file || action.busy) return;
     run(async () => {
       const picture = await smaller(file);
-      if (picture.size > LOGO_MAX_BYTES) throw new Error(`The picture is larger than ${LOGO_MAX_BYTES / 1024 / 1024} MB`);
+      if (picture.size > LOGO_MAX_BYTES) throw new Error(`The image is larger than ${LOGO_MAX_BYTES / 1024 / 1024} MB`);
       return apiRequest('pickLogo', { body: { target, data: (await asUpload(picture)).data } });
     });
   };

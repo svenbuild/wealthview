@@ -77,8 +77,8 @@ export async function reloadAfterSyncs(): Promise<void> {
   loadAgain();
 }
 
-const FOLLOWING = 'Still syncing. The numbers follow.';
-const UNREACHABLE = 'WealthView cannot reach its server right now';
+const FOLLOWING = 'Still syncing. The numbers will update shortly.';
+const UNREACHABLE = 'WealthView can\'t reach its server right now';
 
 /** Syncs every source and loads the numbers on screen again. A second call while it runs does nothing. */
 export async function refreshAll(): Promise<void> {

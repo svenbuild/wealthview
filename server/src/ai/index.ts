@@ -87,9 +87,9 @@ const TRIAL: AiQuestion = { geschaeft: 'Muster Bakery', text: 'bread for breakfa
 async function tryOut(deps: AiDeps, stored: Stored, key: string): Promise<void> {
   try {
     const { kategorie } = await askProvider(deps, stored, key, TRIAL);
-    if (![...TRIAL.kategorien.map((item) => item.id), 'neu', 'unklar'].includes(kategorie)) throw new AiError('This model does not answer as asked. Pick another one', true);
+    if (![...TRIAL.kategorien.map((item) => item.id), 'neu', 'unklar'].includes(kategorie)) throw new AiError('This model doesn\'t respond in the expected format. Pick another one', true);
   } catch (error) {
-    throw new RequestError(400, error instanceof AiError ? error.message : 'The AI does not answer');
+    throw new RequestError(400, error instanceof AiError ? error.message : 'The AI is not responding');
   }
 }
 
@@ -102,7 +102,7 @@ function works(db: Db): void {
 /** Asked once with an invented shop; stored only when that works. */
 export async function setUpAi(deps: AiDeps, input: Partial<UpdateAiRequest>): Promise<AiSettings> {
   const { db, config, masterKey } = deps;
-  if (config.aiSocket) throw new RequestError(400, 'The AI is set up on this server');
+  if (config.aiSocket) throw new RequestError(400, 'The AI is configured on the server');
   if (config.demo) throw new RequestError(400, 'Not in the demo');
   const { provider } = input;
   if (!provider || !AI_PROVIDERS.includes(provider)) throw new RequestError(400, 'Pick a provider');
@@ -114,7 +114,7 @@ export async function setUpAi(deps: AiDeps, input: Partial<UpdateAiRequest>): Pr
   // A stored key goes only where it was entered for.
   const key = typed || (before?.provider === provider && before.url === url ? keyOf(deps) : '');
   if (key === '' && provider !== 'own') throw new RequestError(400, 'Enter the key');
-  if (!/^[\x21-\x7e]*$/.test(key) || key.length > 500) throw new RequestError(400, 'This is no key');
+  if (!/^[\x21-\x7e]*$/.test(key) || key.length > 500) throw new RequestError(400, 'This is not a valid key');
   if (key !== '' && !masterKey) throw new RequestError(400, 'WV_MASTER_KEY_FILE is not set: keys cannot be stored');
   const next: Stored = { provider, url, model };
   await tryOut(deps, next, key);
@@ -129,7 +129,7 @@ export async function setUpAi(deps: AiDeps, input: Partial<UpdateAiRequest>): Pr
 
 export async function testAi(deps: AiDeps): Promise<AiSettings> {
   const stored = storedOf(deps.db);
-  if (deps.config.aiSocket || !stored) throw new RequestError(400, 'No AI is set up here');
+  if (deps.config.aiSocket || !stored) throw new RequestError(400, 'No AI is set up');
   await tryOut(deps, stored, keyOf(deps));
   works(deps.db);
   return aiSettings(deps);
@@ -184,7 +184,7 @@ async function askProvider({ config }: AiDeps, { provider, url, model }: Stored,
   try {
     found = JSON.parse(json) as typeof found;
   } catch {
-    throw new AiError('The AI gave no answer that can be used');
+    throw new AiError('The AI\'s answer could not be used');
   }
   const category = String(found.category ?? '');
   return { kategorie: CATEGORY[category] ?? category, name: String(found.name ?? ''), abo: EVERY[String(found.every)] ?? 'nein' };
@@ -194,29 +194,29 @@ async function askProvider({ config }: AiDeps, { provider, url, model }: Stored,
 function checked({ status, body }: JsonAnswer, model: string): unknown {
   if (status === 200) return body;
   const { type = '', code = '' } = ((body as { error?: { type?: unknown; code?: unknown } } | null)?.error ?? {}) as { type?: string; code?: string };
-  if (status === 401 || status === 403) throw new AiError('The AI does not accept the key', true);
-  if (status === 402 || /insufficient_quota|credit_balance|billing/.test(`${type} ${code}`)) throw new AiError('The credit at the AI is used up', true);
-  if (status === 404) throw new AiError(`The AI does not know the model ${model}, or its address is wrong`, true);
+  if (status === 401 || status === 403) throw new AiError('The AI rejected the key', true);
+  if (status === 402 || /insufficient_quota|credit_balance|billing/.test(`${type} ${code}`)) throw new AiError('Your AI provider credit is used up', true);
+  if (status === 404) throw new AiError(`The AI doesn't know the model ${model}, or the address is wrong`, true);
   if (status === 429 || status >= 500) throw new AiError('The AI is busy. Try again later');
-  throw new AiError('The AI refused the question. Check the model', true);
+  throw new AiError('The AI rejected the request. Check the model', true);
 }
 
 function askSocket(socketPath: string, question: AiQuestion): Promise<AiAnswer> {
   return new Promise((resolve, reject) => {
     const socket = connect({ path: socketPath, allowHalfOpen: true });
     let answer = '';
-    socket.setTimeout(AI_MS, () => socket.destroy(new Error('The AI does not answer')));
+    socket.setTimeout(AI_MS, () => socket.destroy(new Error('The AI is not responding')));
     socket.on('connect', () => socket.end(JSON.stringify(question)));
     socket.on('data', (part) => {
       answer += part.toString('utf8');
-      if (answer.length > MAX_ANSWER) socket.destroy(new Error('The answer of the AI is too long'));
+      if (answer.length > MAX_ANSWER) socket.destroy(new Error('The AI\'s answer is too long'));
     });
     socket.on('error', reject);
     socket.on('end', () => {
       try {
         resolve(JSON.parse(answer) as AiAnswer);
       } catch {
-        reject(new Error('The AI gave no answer'));
+        reject(new Error('The AI didn\'t respond'));
       }
     });
   });

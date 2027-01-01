@@ -200,8 +200,7 @@ export function SourceSheet({ connectors, returnUrl, source, kind, picker, flow,
         />
         {restartsHistory ? (
           <p className="note">
-            Changed wallets or settings: the next sync reads the whole history of this source again. Accounts of removed wallets or addresses are deleted
-            with their entries and overrides.
+            If you changed wallets or settings, the next sync reads this source's full history again. Accounts of removed wallets or addresses are deleted along with their entries and overrides.
           </p>
         ) : null}
         <FieldErrorsNote errors={errors} />
@@ -230,7 +229,7 @@ export function SourceSheet({ connectors, returnUrl, source, kind, picker, flow,
       {flow}
       {flow || (isRaiffeisen && !source) ? null : (
         <details className="sheet-part source-details" open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
-          <summary>{editing ? 'Show setup steps' : source ? 'Name and settings by hand' : 'Enter everything by hand'}</summary>
+          <summary>{editing ? 'Show setup steps' : source ? 'Name and manual settings' : 'Enter everything manually'}</summary>
           {expanded ? (editing ? guide : form) : null}
         </details>
       )}
@@ -282,9 +281,9 @@ export function SourceSheet({ connectors, returnUrl, source, kind, picker, flow,
             </div>
             {testing ? (
               <p className="note test-result" role="status">
-                <StatusLabel tone="busy">Testing the connection</StatusLabel>
+                <StatusLabel tone="busy">Testing connection</StatusLabel>
                 {source.status === 'syncing' ? (
-                  <span className="sub">A sync of this source is running. While the source pauses for its rate limit, the test waits too (up to 5 minutes).</span>
+                  <span className="sub">This source is currently syncing. If it is paused by a rate limit, the test waits too (up to 5 minutes).</span>
                 ) : null}
               </p>
             ) : null}
@@ -306,7 +305,7 @@ export function SourceSheet({ connectors, returnUrl, source, kind, picker, flow,
             <div className="sheet-part">
               <div className="with-info">
                 <h3>Accounts</h3>
-                <Info>Click a name to change it. It is the one every page shows; empty brings back the name of the source.</Info>
+                <Info>Click a name to change it everywhere. Leave it empty to restore the original name.</Info>
               </div>
               {accounts}
               {source.lastOkAt ? <p className="sub">Last successful sync {formatTime(source.lastOkAt)}</p> : null}

@@ -35,7 +35,7 @@ export function ManualSetup({ onDone }: { onDone(message: string): void }) {
           note: null,
         },
       });
-      onDone(`${asset} added. More of it under Transactions, Add entry.`);
+      onDone(`${asset} added. To add more entries, go to Transactions, Add entry.`);
       return null;
     });
   return (
@@ -47,7 +47,7 @@ export function ManualSetup({ onDone }: { onDone(message: string): void }) {
         void save();
       }}
     >
-      <Field label="What" htmlFor="own-symbol" help="The code of a currency or a coin: CHF, EUR, BTC. Its price is found by itself.">
+      <Field label="What" htmlFor="own-symbol" help="A currency or coin code such as CHF, EUR or BTC. WealthView finds the price automatically.">
         <input id="own-symbol" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={12} placeholder="CHF" value={symbol} onChange={(event) => setSymbol(event.target.value)} />
       </Field>
       <Field label="How much" htmlFor="own-quantity">
@@ -58,10 +58,10 @@ export function ManualSetup({ onDone }: { onDone(message: string): void }) {
       </Field>
       {asset === 'CHF' ? null : (
         <Field label="Paid in CHF (optional)" htmlFor="own-paid" error={chf === undefined ? 'Enter zero or more, e.g. 1250.50' : null}>
-          <input id="own-paid" inputMode="decimal" autoComplete="off" placeholder="Price of that day" value={paid} onChange={(event) => setPaid(event.target.value)} />
+          <input id="own-paid" inputMode="decimal" autoComplete="off" placeholder="That day's price" value={paid} onChange={(event) => setPaid(event.target.value)} />
         </Field>
       )}
-      <Field label="Where it is (optional)" htmlFor="own-place">
+      <Field label="Location (optional)" htmlFor="own-place">
         <input id="own-place" autoComplete="off" maxLength={60} placeholder="By hand" value={place} onChange={(event) => setPlace(event.target.value)} />
       </Field>
       <ActionNote action={action} />

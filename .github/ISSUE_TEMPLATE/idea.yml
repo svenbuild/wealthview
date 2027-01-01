@@ -1,11 +1,11 @@
-name: An idea
+name: Feature idea
 description: Something WealthView should do
 labels: [idea]
 body:
   - type: textarea
     id: why
-    attributes: { label: "What do you want to find out or get done?", description: The goal helps more than a finished solution. }
+    attributes: { label: "What do you want to find out or get done?", description: Your goal helps more than a ready-made solution. }
     validations: { required: true }
   - type: textarea
     id: how
-    attributes: { label: "How could it look?" }
+    attributes: { label: "What could it look like?" }

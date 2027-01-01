@@ -9,7 +9,7 @@ import { ActionNote, useAction } from '../manage/manage';
 import { Value } from '../Value';
 
 /** What was made of the words; also said in the booking's editor. */
-export const answerText = ({ name, category, problem }: ShopAnswerResponse) => (category ? `${name}: ${category.name}` : problem ? `${name}: kept. ${problem} (Settings, AI)` : `${name}: kept, and sorted as soon as possible`);
+export const answerText = ({ name, category, problem }: ShopAnswerResponse) => (category ? `${name}: ${category.name}` : problem ? `${name}: saved. ${problem} (Settings, AI)` : `${name}: saved, and will be sorted as soon as possible`);
 
 interface ShopsSheetProps extends UnknownShopsResponse {
   onClose(): void;
@@ -20,7 +20,7 @@ export function ShopsSheet({ shops, categories, words, onClose, onChanged }: Sho
   // As it was when it opened: a sorted one stays, to be changed.
   const [shown] = useState(shops);
   return (
-    <Sheet title="What are these?" onClose={onClose}>
+    <Sheet title="What kind of shops are these?" onClose={onClose}>
       <ul className="list shop-list">
         {shown.map((shop) => (
           <Shop key={shop.entryId} shop={shop} categories={categories} hasWords={words} onChanged={onChanged} />
@@ -63,7 +63,7 @@ function Shop({ shop, categories, hasWords, onChanged }: { shop: UnknownShop; ca
           void send({ text: words });
         }}
       >
-        <input value={words} maxLength={200} placeholder="or write what it is" aria-label={`What ${shop.name} is`} onChange={(event) => setWords(event.target.value)} />
+        <input value={words} maxLength={200} placeholder="or describe it" aria-label={`Description of ${shop.name}`} onChange={(event) => setWords(event.target.value)} />
         <button type="submit" disabled={action.busy || words.trim() === ''}>
           {action.busy ? 'Sorting' : 'Send'}
         </button>

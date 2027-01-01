@@ -143,7 +143,7 @@ interface ConfirmDeleteProps {
 }
 
 /** A delete button that asks once more before it deletes. */
-export function ConfirmDelete({ label, button, busy, onDelete, answers = ['Delete for good', 'Keep it'], children }: ConfirmDeleteProps) {
+export function ConfirmDelete({ label, button, busy, onDelete, answers = ['Delete permanently', 'Keep'], children }: ConfirmDeleteProps) {
   const [asking, setAsking] = useState(false);
   if (!asking) {
     return (

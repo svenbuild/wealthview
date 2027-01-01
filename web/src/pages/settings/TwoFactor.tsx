@@ -45,7 +45,7 @@ export function CopyButton({ text, label, done }: { text: string; label: string;
     Promise.resolve()
       .then(() => navigator.clipboard.writeText(text))
       .then(() => setResult(done))
-      .catch(() => setResult('Copying is blocked here. Select the text and copy it by hand.'));
+      .catch(() => setResult('Copying is blocked here. Select the text and copy it manually.'));
   };
   return (
     <>
@@ -111,7 +111,7 @@ function Setup({ onConfirmed, onCancel }: { onConfirmed(codes: string[]): void; 
       <li>
         <h3>Add WealthView to the authenticator app</h3>
         <p className="lead">
-          Scan the code with an app such as Aegis, 2FAS or Google Authenticator. On the phone itself, add the key by hand instead (time based, 6 digits).
+          Scan the code with an app such as Aegis, 2FAS or Google Authenticator. If you're on your phone, enter the key manually instead (time-based, 6 digits).
         </p>
         <div className="tf-pair">
           <QrCode text={enrolment.uri} label="QR code for the authenticator app" />
@@ -141,7 +141,7 @@ function Setup({ onConfirmed, onCancel }: { onConfirmed(codes: string[]): void; 
           <ActionNote action={action} />
           <div className="buttons">
             <button type="submit" className="primary" disabled={action.busy || code.trim() === ''}>
-              {action.busy ? 'Checking…' : 'Switch on'}
+              {action.busy ? 'Checking…' : 'Turn on'}
             </button>
             <button type="button" onClick={onCancel} disabled={action.busy}>
               Cancel
@@ -157,8 +157,7 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone(): void }) {
   return (
     <div className="form">
       <p className="lead">
-        <span className="tf-attention">Save these recovery codes now, they are not shown again.</span> Each one logs in once instead of an app code, for
-        example when the phone is lost. Keep them in a password manager or on paper, not on the phone.
+        <span className="tf-attention">Save these recovery codes now. They won't be shown again.</span> Each code works once in place of an app code, for example if you lose your phone. Keep them in a password manager or on paper, not on your phone.
       </p>
       <ol className="tf-codes" aria-label="Recovery codes">
         {codes.map((code) => (
@@ -168,7 +167,7 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone(): void }) {
         ))}
       </ol>
       <div className="buttons">
-        <CopyButton text={codes.join('\n')} label="Copy codes" done="Copied. Paste them somewhere safe." />
+        <CopyButton text={codes.join('\n')} label="Copy codes" done="Copied. Save them somewhere safe." />
         <button type="button" className="primary" onClick={onDone}>
           I saved them
         </button>
@@ -201,7 +200,7 @@ function Disable({ onDisabled, onCancel }: { onDisabled(): void; onCancel(): voi
 
   return (
     <form className="form tf-form" onSubmit={submit} noValidate>
-      <p className="lead">Switching off needs the password and a code. Login then asks for the password only.</p>
+      <p className="lead">Turning it off requires your password and a code. After that, you log in with just your password.</p>
       <Field label="Password" htmlFor={passwordId}>
         <input id={passwordId} type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
       </Field>
@@ -220,7 +219,7 @@ function Disable({ onDisabled, onCancel }: { onDisabled(): void; onCancel(): voi
       <ActionNote action={action} />
       <div className="buttons">
         <button type="submit" className="danger primary" disabled={action.busy || password === '' || code.trim() === ''}>
-          {action.busy ? 'Checking…' : 'Switch off'}
+          {action.busy ? 'Checking…' : 'Turn off'}
         </button>
         <button type="button" onClick={onCancel} disabled={action.busy}>
           Cancel
@@ -231,12 +230,12 @@ function Disable({ onDisabled, onCancel }: { onDisabled(): void; onCancel(): voi
 }
 
 function statusText(status: TwoFactorStatusResponse, on: boolean) {
-  if (!on) return 'Login asks for the password only. Switched on, it also asks for a 6-digit code from an authenticator app on your phone.';
+  if (!on) return 'You currently log in with just your password. Turn this on to also require a 6-digit code from an authenticator app on your phone.';
   // Not on yet on the server: a demo preview of the "on" steps.
   const left = status.enabled ? status.recoveryCodesLeft : DEMO_RECOVERY_CODES.length;
   return (
     <>
-      Login asks for the password and a code from the authenticator app.{' '}
+      You log in with your password and a code from your authenticator app.{' '}
       <span className={left <= FEW_CODES_LEFT ? 'tf-attention' : undefined}>
         {left} recovery {left === 1 ? 'code' : 'codes'} left.
       </span>
@@ -277,7 +276,7 @@ export function TwoFactorSection() {
           <SettingRow label={<StatusLabel tone={on ? 'ok' : 'off'}>{on ? 'On' : 'Off'}</StatusLabel>} sub={statusText(status.data, on)} stacked>
             {on ? (
               <button type="button" onClick={() => open('disable')}>
-                Switch off
+                Turn off
               </button>
             ) : (
               <button type="button" className="primary" disabled={!status.data.available} onClick={() => open('setup')}>
@@ -308,7 +307,7 @@ export function TwoFactorSection() {
         </Sheet>
       ) : null}
       {status.data && step === 'disable' ? (
-        <Sheet title="Switch off two-factor login" variant="dialog" onClose={close}>
+        <Sheet title="Turn off two-factor login" variant="dialog" onClose={close}>
           <Disable
             onDisabled={() => {
               setChosen('status');

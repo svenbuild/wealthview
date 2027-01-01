@@ -18,7 +18,7 @@ describe('calendar', () => {
   it('takes two taps in any order as a range, and says that the second is missing', () => {
     const onApply = sheet();
     fireEvent.click(day('20 Dec 2026'));
-    expect(screen.getByRole('button', { name: 'Pick the last day' })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('button', { name: 'Pick an end date' })).toHaveProperty('disabled', true);
     fireEvent.click(day('5 Dec 2026'));
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     expect(onApply).toHaveBeenCalledWith('2026-12-05', '2026-12-20');
@@ -32,7 +32,7 @@ describe('calendar', () => {
       fireEvent.blur(field);
     };
     type('From', '1.6.2026');
-    expect(screen.getByRole('button', { name: 'Pick the last day' })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('button', { name: 'Pick an end date' })).toHaveProperty('disabled', true);
     type('To', '31.6.2026');
     // No day: it stays there, marked, and nothing can be applied.
     expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'To' }).value).toBe('31.6.2026');
@@ -73,7 +73,7 @@ describe('calendar', () => {
     // 1 December 2026 is a Tuesday.
     expect(day('1 Dec 2026').style.gridColumnStart).toBe('2');
     expect(day('16 Dec 2026').disabled).toBe(true);
-    expect(screen.getByRole('button', { name: 'Month after' })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('button', { name: 'Next month' })).toHaveProperty('disabled', true);
     fireEvent.keyDown(day('10 Dec 2026'), { key: 'ArrowDown' });
     expect(document.activeElement).toBe(day('15 Dec 2026'));
     fireEvent.keyDown(day('15 Dec 2026'), { key: 'PageUp' });

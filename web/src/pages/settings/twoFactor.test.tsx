@@ -56,12 +56,12 @@ describe('two-factor login in settings', () => {
     expect(input.inputMode).toBe('numeric');
 
     fireEvent.change(input, { target: { value: '123 456' } });
-    fireEvent.click(section().getByRole('button', { name: 'Switch on' }));
+    fireEvent.click(section().getByRole('button', { name: 'Turn on' }));
     const list = await section().findByRole('list', { name: 'Recovery codes' });
     expect(sheet('Recovery codes').getByRole('list', { name: 'Recovery codes' })).toBe(list);
     expect(within(list).getAllByRole('listitem').map((item) => item.textContent)).toEqual(CODES);
     expect(callsOf(calls, 'confirmTwoFactor')[0]!.body).toEqual({ secret: SECRET, code: '123 456' });
-    expect(section().getByText(/not shown again/)).toBeTruthy();
+    expect(section().getByText(/won't be shown again/)).toBeTruthy();
 
     fireEvent.click(section().getByRole('button', { name: 'I saved them' }));
     await waitFor(() => expect(section().getByText('On')).toBeTruthy());
@@ -76,9 +76,9 @@ describe('two-factor login in settings', () => {
     twoFactorServer();
     await renderApp('/settings');
     fireEvent.change(await openSetup(), { target: { value: '123456' } });
-    fireEvent.click(section().getByRole('button', { name: 'Switch on' }));
+    fireEvent.click(section().getByRole('button', { name: 'Turn on' }));
     fireEvent.click(await section().findByRole('button', { name: 'Copy codes' }));
-    expect(await section().findByText('Copied. Paste them somewhere safe.')).toBeTruthy();
+    expect(await section().findByText('Copied. Save them somewhere safe.')).toBeTruthy();
     expect(writeText).toHaveBeenCalledWith(CODES.join('\n'));
   });
 
@@ -91,7 +91,7 @@ describe('two-factor login in settings', () => {
     await renderApp('/settings');
     await openSetup();
     fireEvent.click(section().getByRole('button', { name: 'Copy key' }));
-    expect(await section().findByText(/Select the text and copy it by hand/)).toBeTruthy();
+    expect(await section().findByText(/Select the text and copy it manually/)).toBeTruthy();
   });
 
   it('goes to the login when the session ended before the setup started', async () => {
@@ -108,7 +108,7 @@ describe('two-factor login in settings', () => {
     });
     await renderApp('/settings');
     fireEvent.change(await openSetup(), { target: { value: '000000' } });
-    fireEvent.click(section().getByRole('button', { name: 'Switch on' }));
+    fireEvent.click(section().getByRole('button', { name: 'Turn on' }));
     expect((await section().findByRole('alert')).textContent).toBe('Wrong code. Check the time on the phone.');
     expect(section().getByText('Off')).toBeTruthy();
     expect(section().getByLabelText('6-digit code')).toBeTruthy();
@@ -128,9 +128,9 @@ describe('two-factor login in settings', () => {
     const calls = twoFactorServer({ enabled: true });
     await renderApp('/settings');
     await waitFor(() => expect(section().getByText('On')).toBeTruthy());
-    fireEvent.click(section().getByRole('button', { name: 'Switch off' }));
-    const dialog = sheet('Switch off two-factor login');
-    const submit = dialog.getByRole('button', { name: 'Switch off' }) as HTMLButtonElement;
+    fireEvent.click(section().getByRole('button', { name: 'Turn off' }));
+    const dialog = sheet('Turn off two-factor login');
+    const submit = dialog.getByRole('button', { name: 'Turn off' }) as HTMLButtonElement;
     expect(submit.className).toBe('danger primary');
     expect(submit.disabled).toBe(true);
     fireEvent.change(dialog.getByLabelText('Password'), { target: { value: 'my long password!' } });
@@ -158,11 +158,11 @@ describe('two-factor login in settings', () => {
     });
     await renderApp('/settings');
     await waitFor(() => expect(section().getByText('On')).toBeTruthy());
-    fireEvent.click(section().getByRole('button', { name: 'Switch off' }));
-    const dialog = sheet('Switch off two-factor login');
+    fireEvent.click(section().getByRole('button', { name: 'Turn off' }));
+    const dialog = sheet('Turn off two-factor login');
     fireEvent.change(dialog.getByLabelText('Password'), { target: { value: 'my long password!' } });
     fireEvent.change(dialog.getByLabelText('Code from the app or a recovery code'), { target: { value: '123456' } });
-    fireEvent.click(dialog.getByRole('button', { name: 'Switch off' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Turn off' }));
     expect(await section().findByRole('button', { name: 'Set up two-factor login' })).toBeTruthy();
     expect(section().getByText('Off')).toBeTruthy();
     expect(section().queryByRole('dialog')).toBeNull();
@@ -197,11 +197,11 @@ describe('two-factor login in settings', () => {
     twoFactorServer({
       demo: true,
       answer: (call) =>
-        call.name === 'confirmTwoFactor' ? Response.json({ error: 'demo', message: 'The demo does not switch two-factor login on or off.' }, { status: 403 }) : undefined,
+        call.name === 'confirmTwoFactor' ? Response.json({ error: 'demo', message: 'Two-factor login can\'t be changed in the demo.' }, { status: 403 }) : undefined,
     });
     await renderApp('/settings?twofactor=setup');
     fireEvent.change(await section().findByLabelText('6-digit code'), { target: { value: '123456' } });
-    fireEvent.click(section().getByRole('button', { name: 'Switch on' }));
-    expect((await section().findByRole('alert')).textContent).toBe('The demo does not switch two-factor login on or off.');
+    fireEvent.click(section().getByRole('button', { name: 'Turn on' }));
+    expect((await section().findByRole('alert')).textContent).toBe('Two-factor login can\'t be changed in the demo.');
   });
 });

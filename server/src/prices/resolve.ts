@@ -145,7 +145,7 @@ export function resolvePrice(input: ResolveInput): AutoPrice {
     kept.filter((candidate) => candidate.market.venue === venue).map((candidate) => (candidate.active ? candidate.market : { ...candidate.market, delisted: true })),
   );
   if (markets.length === 0 && !coingeckoId) {
-    if (notes.length === 0) notes.push(input.withCoingecko ? `No exchange${coingecko ? ' and no CoinGecko coin' : ''} lists ${symbol}. Map it in Settings.` : `No exchange lists ${symbol}. CoinGecko knows more coins, with a free key: Settings, Price sources.`);
+    if (notes.length === 0) notes.push(input.withCoingecko ? `No exchange${coingecko ? ' and no CoinGecko coin' : ''} lists ${symbol}. Map it in Settings.` : `No exchange lists ${symbol}. CoinGecko covers more coins with a free key: Settings, Price sources.`);
     return result(null);
   }
   return result({ ...(coingeckoId ? { coingeckoId } : {}), ...(markets.length > 0 ? { markets } : {}) });

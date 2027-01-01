@@ -90,19 +90,19 @@ it('never gives up https by itself: not when asked for, and not because of a cer
 });
 
 it.each([
-  ['', {}, 'That is not an address'],
-  ['my server', {}, 'That is not an address'],
-  ['ftp://nas.lan', {}, 'That is not an address'],
-  ['https://me:secret@nas.lan', {}, 'That is not an address'],
-  ['nas.lan', {}, 'the same network? Some addresses need their port'],
-  ['nas.lan:8080', {}, 'nas.lan:8080 does not answer'],
+  ['', {}, 'That is not a valid address'],
+  ['my server', {}, 'That is not a valid address'],
+  ['ftp://nas.lan', {}, 'That is not a valid address'],
+  ['https://me:secret@nas.lan', {}, 'That is not a valid address'],
+  ['nas.lan', {}, 'the same network? Some addresses need a port'],
+  ['nas.lan:8080', {}, 'nas.lan:8080 is not responding'],
   ['nas.lan', { 'https://nas.lan': { problem: 'unknown_name' } }, 'nas.lan was not found'],
-  ['nas.lan', { 'https://nas.lan': { problem: 'offline' } }, 'no network'],
+  ['nas.lan', { 'https://nas.lan': { problem: 'offline' } }, 'is offline'],
   // Of the two tries the one that says more.
   ['nas.lan', { 'http://nas.lan': { problem: 'other' } }, 'it is not WealthView'],
   ['nas.lan', { 'https://nas.lan': { problem: 'down' } }, 'is not running'],
-  ['wealth.example.org', { 'http://wealth.example.org': { problem: 'public' } }, 'does not answer'],
-  ['http://wealth.example.org', { 'http://wealth.example.org': { problem: 'public' } }, 'has no https'],
+  ['wealth.example.org', { 'http://wealth.example.org': { problem: 'public' } }, 'is not responding'],
+  ['http://wealth.example.org', { 'http://wealth.example.org': { problem: 'public' } }, 'use https'],
   ['nas.lan', { 'https://nas.lan': { problem: 'server_old' } }, 'too old for this app'],
 ])('"%s" with %o says "%s"', async (typed, servers, text) => {
   const app = open('?setup', servers as Record<string, Answer>);

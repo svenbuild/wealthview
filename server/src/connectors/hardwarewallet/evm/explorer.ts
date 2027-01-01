@@ -115,7 +115,7 @@ function checkBudget(provider: ProviderSettings, now: Date): void {
   const day = now.toISOString().slice(0, 10);
   if (usedToday(provider, day) + provider.callCost > provider.dailyBudget) {
     throw new RetryLaterError(
-      `Today's share of the free ${provider.keyLabel} quota is used up; the sync goes on tomorrow.`,
+      `Today's free ${provider.keyLabel} quota is used up. The sync continues tomorrow.`,
       new Date(Date.parse(day) + DAY_MS),
     );
   }
@@ -145,10 +145,10 @@ function refusal(provider: ProviderSettings, chain: EvmChain, message: string, n
   const { keyLabel } = provider;
   if (DAY_USED_UP.test(message)) {
     const named = Date.parse(`${/resets (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)/i.exec(message)?.[1]?.replace(' ', 'T')}Z`);
-    return new RetryLaterError(`The free ${keyLabel} calls of today are used up.`, new Date(named > now.getTime() ? named : Date.parse(now.toISOString().slice(0, 10)) + DAY_MS));
+    return new RetryLaterError(`Today's free ${keyLabel} calls are used up.`, new Date(named > now.getTime() ? named : Date.parse(now.toISOString().slice(0, 10)) + DAY_MS));
   }
-  if (/rate limit|timeout|too many|try again/i.test(message)) return new RetryLaterError(`${keyLabel} was asked too often for now (${message}).`, new Date(now.getTime() + 5 * 60_000));
-  if (/invalid api key|missing.*api key/i.test(message)) return new Error(`${keyLabel} does not know this API key. Copy it again from ${keyLabel}; a new one works after some minutes, one of another explorer never does (${message})`);
+  if (/rate limit|timeout|too many|try again/i.test(message)) return new RetryLaterError(`Too many requests to ${keyLabel} for now (${message}).`, new Date(now.getTime() + 5 * 60_000));
+  if (/invalid api key|missing.*api key/i.test(message)) return new Error(`${keyLabel} doesn't recognize this API key. Copy it again from ${keyLabel}. New keys take a few minutes to work, and keys from other explorers don't work (${message})`);
   if (/free api access is not supported|free tier|upgrade.*plan/i.test(message)) return new Error(`${chain.name} needs a paid ${keyLabel} plan, and this API key has none. Use a paid key, or remove ${chain.name} from this source.`);
   return new Error(`${keyLabel} (${chain.name}): ${message}`);
 }

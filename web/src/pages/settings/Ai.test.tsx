@@ -18,15 +18,15 @@ const pick = (value: string) => fireEvent.change(group().getByRole('combobox', {
 describe('the AI in the settings', () => {
   it('is off, and goes on only with a key that works', async () => {
     let works = false;
-    const calls = await opened(OFF, (call) => (call.name !== 'updateAi' ? undefined : works ? ON : Response.json({ error: 'bad_request', message: 'The AI does not accept the key' }, { status: 400 })));
+    const calls = await opened(OFF, (call) => (call.name !== 'updateAi' ? undefined : works ? ON : Response.json({ error: 'bad_request', message: 'The AI rejected the key' }, { status: 400 })));
     expect(group().queryByLabelText('Key')).toBeNull();
     pick('openai');
     expect((group().getByLabelText('Model') as HTMLInputElement).value).toBe('gpt-6-luna');
-    const button = () => group().getByRole('button', { name: 'Test and switch on' }) as HTMLButtonElement;
+    const button = () => group().getByRole('button', { name: 'Test and turn on' }) as HTMLButtonElement;
     expect(button().disabled).toBe(true);
     fireEvent.change(group().getByLabelText('Key'), { target: { value: 'sk-invented' } });
     fireEvent.click(button());
-    expect(await group().findByText('The AI does not accept the key')).toBeTruthy();
+    expect(await group().findByText('The AI rejected the key')).toBeTruthy();
     works = true;
     fireEvent.click(button());
     expect(await group().findByText('On')).toBeTruthy();
@@ -36,13 +36,13 @@ describe('the AI in the settings', () => {
   });
 
   it('asks an own address for no key, says what is wrong, and goes off with one pick', async () => {
-    const calls = await opened({ ...ON, problem: 'The credit at the AI is used up' }, (call) => (call.name === 'removeAi' ? OFF : undefined));
-    expect(group().getByText('The credit at the AI is used up')).toBeTruthy();
+    const calls = await opened({ ...ON, problem: 'Your AI provider credit is used up' }, (call) => (call.name === 'removeAi' ? OFF : undefined));
+    expect(group().getByText('Your AI provider credit is used up')).toBeTruthy();
     pick('own');
-    expect(group().getByLabelText('Key, if it needs one')).toBeTruthy();
+    expect(group().getByLabelText('API key, if required')).toBeTruthy();
     fireEvent.change(group().getByLabelText('Address'), { target: { value: 'https://ai.example.org/v1' } });
     fireEvent.change(group().getByLabelText('Model'), { target: { value: 'local' } });
-    expect((group().getByRole('button', { name: 'Test and switch on' }) as HTMLButtonElement).disabled).toBe(false);
+    expect((group().getByRole('button', { name: 'Test and turn on' }) as HTMLButtonElement).disabled).toBe(false);
     pick('');
     await waitFor(() => expect(callsOf(calls, 'removeAi')).toHaveLength(1));
     expect(group().queryByLabelText('Model')).toBeNull();
@@ -57,7 +57,7 @@ describe('the AI in the settings', () => {
 
   it('has nothing to fill in when the server has one', async () => {
     await opened({ ...OFF, state: 'server' });
-    expect(group().getByText('Set up on this server')).toBeTruthy();
+    expect(group().getByText('Configured on the server')).toBeTruthy();
     expect(group().queryByRole('combobox')).toBeNull();
   });
 });

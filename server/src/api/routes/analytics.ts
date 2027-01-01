@@ -188,7 +188,7 @@ function overview(db: Db, p: Portfolio, inv: Portfolio, all: Portfolio, range: R
       days,
       [
         { key: 'netWorth', label: p.view ? 'Value' : 'Net worth', values: days.map((day) => p.valueOn(day)) },
-        { key: 'netInvested', label: p.beforeFees ? 'Net invested, less fees' : 'Net invested', values: days.map((day) => investedOn.get(day) ?? 0) },
+        { key: 'netInvested', label: p.beforeFees ? 'Net invested, minus fees' : 'Net invested', values: days.map((day) => investedOn.get(day) ?? 0) },
       ],
       MONEY_DECIMALS,
     ),

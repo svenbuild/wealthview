@@ -69,7 +69,7 @@ describe('asset detail page', () => {
     expect([figure('Savings plan'), figure('Next purchase')]).toEqual(['70.00 EUR', '7 Dec 2026']);
     expect(screen.getByText('Price of 19 Nov', { selector: 'dt' })).toBeTruthy();
     const purchases = [...screen.getByRole('heading', { name: 'Purchases' }).closest('section')!.querySelectorAll('.list-row')].map((row) => row.textContent);
-    expect(purchases).toEqual(['Bought 2Depot, 7 Nov 202663.0031.50 / unit', 'Held before 10Depot, 1 Jan 2026300.0030.00 / unit']);
+    expect(purchases).toEqual(['Bought 2Depot, 7 Nov 202663.0031.50 / unit', 'Already held 10Depot, 1 Jan 2026300.0030.00 / unit']);
   });
 
   it('shows a currency with its accounts, without price, purchases or sales', async () => {

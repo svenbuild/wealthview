@@ -58,12 +58,12 @@ export function checkKeyInfo(info: ApiKeyInfo, now: Date): KeyCheck {
   const permissions = Array.isArray(info.permissions) ? info.permissions.map(String) : [];
 
   const forbidden = permissions.filter((permission) => !ALLOWED_PERMISSIONS.has(permission));
-  if (forbidden.length > 0) problems.push(`it may do more than read. Take away at Kraken: ${namesOf(forbidden)}`);
+  if (forbidden.length > 0) problems.push(`it is not read-only. Remove these permissions in Kraken: ${namesOf(forbidden)}`);
   const missing = REQUIRED_PERMISSIONS.filter((permission) => !permissions.includes(permission));
-  if (missing.length > 0) problems.push(`a right is missing. Add at Kraken: ${namesOf(missing)}`);
+  if (missing.length > 0) problems.push(`a permission is missing. Add it in Kraken: ${namesOf(missing)}`);
 
   const validUntil = seconds(info, 'valid_until', 'validUntil');
-  if (validUntil > 0 && validUntil * 1000 <= now.getTime()) problems.push(`it expired on ${day(validUntil)}. Make a new one`);
+  if (validUntil > 0 && validUntil * 1000 <= now.getTime()) problems.push(`it expired on ${day(validUntil)}. Create a new one`);
   else if (validUntil > 0) warnings.push(`Key expires on ${day(validUntil)}`);
 
   const queryFrom = seconds(info, 'query_from', 'queryFrom');

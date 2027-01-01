@@ -57,7 +57,7 @@ describe('sources page', () => {
     expect(cardText('OneKey')).toEqual({ info: 'Hardware wallet, syncs every 6 h', status: 'Synced 21 Nov 2026, 01:00', counts: '22 entries, 3 accounts' });
     expect(cardText('Revolut X')).toEqual({
       info: 'Syncs every 1 h',
-      status: `Last sync failed${revolut.lastError}. Last good sync 20 Nov 2026, 06:25.`,
+      status: `Last sync failed${revolut.lastError}. Last successful sync 20 Nov 2026, 06:25.`,
       counts: '255 entries, 1 account',
     });
     expect(within(card('Revolut X')).getByText('Last sync failed').className).toContain('status-problem');
@@ -91,7 +91,7 @@ describe('sources page', () => {
     stubApi((call) => (call.name === 'sources' ? sourcesWith(onekey.id, { status: 'waiting', lastError: message, nextTryAt: '2026-11-21T07:00:00.000Z' }) : undefined));
     await renderApp('/sources');
     expect(cardText('OneKey').status).toBe(
-      `Waiting for the data service${message} WealthView will try again at 21 Nov 2026, 08:00. Last good sync 21 Nov 2026, 01:00.`,
+      `Waiting for the data service${message} WealthView will try again at 21 Nov 2026, 08:00. Last successful sync 21 Nov 2026, 01:00.`,
     );
     expect(within(card('OneKey')).getByText('Waiting for the data service').className).toContain('status-off');
   });
@@ -125,7 +125,7 @@ describe('sources page', () => {
     stubApi();
     await renderApp('/sources?add=kraken');
     const kinds = within(screen.getByRole('group', { name: 'Kind' })).getAllByRole('button');
-    expect(kinds.map((button) => button.textContent)).toEqual(['Kraken', 'Revolut X', 'Hardware wallet', 'Revolut', 'Raiffeisen', 'Finanzen Invest', 'By hand']);
+    expect(kinds.map((button) => button.textContent)).toEqual(['Kraken', 'Revolut X', 'Hardware wallet', 'Revolut', 'Raiffeisen', 'Finanzen Invest', 'Manual entry']);
     // The banks and the broker have a line icon.
     expect(kinds.slice(0, 3).map((button) => button.querySelector('img')?.getAttribute('src') ?? '')).toEqual([
       expect.stringContaining('kraken'),
@@ -328,8 +328,8 @@ describe('sources page', () => {
     await renderApp('/sources');
     const text = cardText('Kraken');
     expect(text.status).toContain('First import running');
-    expect(text.status).toContain("1'500 of 3'000 Kraken ledger entries read so far. The numbers fill in as it reads.");
-    expect(text.counts).toBe('1 account, entries are counted when the import ends');
+    expect(text.status).toContain("1'500 of 3'000 Kraken ledger entries read so far. The numbers fill in as the import continues.");
+    expect(text.counts).toBe('1 account, entries are counted once the import finishes');
     expect(screen.queryByText(/incomplete history/)).toBeNull();
     const bar = within(card('Kraken')).getByRole('progressbar', { name: 'Sync of Kraken' });
     expect(bar.getAttribute('aria-valuenow')).toBe('50');
@@ -386,7 +386,7 @@ describe('sources page', () => {
     expect((form.getByLabelText('Extended public key') as HTMLInputElement).value).toBe(ZPUB);
     fireEvent.click(form.getByRole('button', { name: 'Remove Bitcoin wallet 1' }));
     expect(form.queryByLabelText('Extended public key')).toBeNull();
-    expect(form.getByText(/reads the whole history of this source again/)).toBeTruthy();
+    expect(form.getByText(/reads this source's full history again/)).toBeTruthy();
   });
 
   it('edits without prefilled secrets and sends only what changed', async () => {
@@ -439,7 +439,7 @@ describe('sources page', () => {
 
     fireEvent.click(form.getByRole('button', { name: 'Delete source' }));
     expect(callsOf(calls, 'deleteSource')).toHaveLength(0);
-    fireEvent.click(form.getByRole('button', { name: 'Delete for good' }));
+    fireEvent.click(form.getByRole('button', { name: 'Delete permanently' }));
     await waitFor(() => expect(callsOf(calls, 'deleteSource').map((call) => call.path)).toEqual([`/api/sources/${revolut.id}`]));
     expect(await screen.findByText('Revolut X deleted.')).toBeTruthy();
   });
@@ -454,11 +454,11 @@ describe('sources page', () => {
     });
     await renderApp(`/sources?edit=${kraken.id}`);
     fireEvent.click(dialog().getByRole('button', { name: 'Test connection' }));
-    expect(await dialog().findByText('Testing the connection')).toBeTruthy();
+    expect(await dialog().findByText('Testing connection')).toBeTruthy();
     expect(dialog().getByText(/the test waits too \(up to 5 minutes\)/)).toBeTruthy();
     answer({ ok: true, message: 'Key is read-only.', warnings: [] });
     expect(await dialog().findByText('Connection works')).toBeTruthy();
-    expect(dialog().queryByText('Testing the connection')).toBeNull();
+    expect(dialog().queryByText('Testing connection')).toBeNull();
   });
 
   it('shows a failed connection test with its message', async () => {
@@ -516,7 +516,7 @@ describe('sources page', () => {
       const renew = (name: string) => within(card(name)).getByRole('button', { name: 'Renew' }).className;
       expect(cardText('Bank').status).toContain('Access until');
       expect([renew('Bank'), renew('Soon'), renew('Over')]).toEqual(['quiet', 'small primary', 'small primary']);
-      expect(cardText('Over').status).toContain('The access has ended');
+      expect(cardText('Over').status).toContain('Access has expired');
     });
 
     it('take several files at once and say what was new', async () => {
@@ -524,7 +524,7 @@ describe('sources page', () => {
       await renderApp('/sources');
       const input = within(card('Bank')).getByLabelText('Add files to Bank');
       fireEvent.change(input, { target: { files: [new File(['one'], 'a.csv'), new File(['two'], 'b.csv')] } });
-      expect(await screen.findByText('14 new entries read.')).toBeTruthy();
+      expect(await screen.findByText('14 new entries imported.')).toBeTruthy();
       expect(callsOf(calls, 'importSource').map((call) => call.body)).toEqual([{ name: 'a.csv', data: btoa('one') }, { name: 'b.csv', data: btoa('two') }]);
     });
 
@@ -539,7 +539,7 @@ describe('sources page', () => {
     it('never show the words of a link somebody sent, only that a permission failed', async () => {
       stubApi();
       await renderApp('/sources?bankError=Account+locked,+call+0900+000+000');
-      expect(screen.getByRole('alert').textContent).toBe('The bank did not allow the access. Start it again here.');
+      expect(screen.getByRole('alert').textContent).toBe('The bank didn\'t grant access. Try again here.');
     });
   });
 });

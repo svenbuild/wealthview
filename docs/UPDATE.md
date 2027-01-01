@@ -1,28 +1,28 @@
 # Update
 
-Settings, About shows your version, and WealthView tells you there when a newer one is out. In the folder of `compose.yml`:
+Settings, About shows your version and tells you when a newer one is available. In the folder with `compose.yml`, run:
 
 ```sh
 docker compose pull && docker compose up -d
 ```
 
-It is back within a minute. A running sync goes on where it was. Before it touches the data, the new version writes a backup by itself (`before-update-...`). You can skip versions.
+WealthView is back within a minute. A running sync continues where it left off. Before the new version changes your data, it makes a backup (`before-update-...`). You can skip versions.
 
 ## On a NAS or in Portainer
 
 | | |
 | --- | --- |
-| Portainer | Stacks, your stack, Editor, Update the stack, with the switch that pulls the image again if it is shown. If the version stays the same: Images, pull `ghcr.io/svenbuild/wealthview:latest`, then update the stack once more |
+| Portainer | Stacks, your stack, Editor, Update the stack. If you see a switch to pull the image again, turn it on. If the version stays the same: Images, pull `ghcr.io/svenbuild/wealthview:latest`, then update the stack again |
 | Synology | Container Manager, Image: update `wealthview`. Then Project: stop it, and Build |
 | UGREEN | Docker, Project, your project, Compose configuration, Redeploy, with "Pull the latest image" |
 | Unraid | Docker, Compose, your stack, Update Stack |
-| CasaOS | the menu of the app, Check then update |
+| CasaOS | the app's menu, Check then update |
 
-The names change now and then with the version of the interface. The volume with your data always stays.
+These names may differ slightly between versions. The volume with your data is always kept.
 
 ## Going back
 
-Data from before the update is needed too, because an older version refuses a newer database. In `compose.yml` replace `latest` by the version you had, for example `ghcr.io/svenbuild/wealthview:1.0.52`, then:
+You also need your data from before the update, because an older version refuses a newer database. In `compose.yml`, replace `latest` with the version you had, for example `ghcr.io/svenbuild/wealthview:1.0.52`, then run:
 
 ```sh
 docker compose stop
@@ -32,12 +32,12 @@ docker compose run --rm wealthview wv restore before-update-1.0.52-to-1.0.53-m01
 docker compose up -d
 ```
 
-What came in since the update is gone; the next sync reads it again from most sources. Bookings you entered by hand since then are not in it.
+Anything added since the update is gone. The next sync gets it back from most sources, but not the transactions you entered by hand since then.
 
-## An update that broke off
+## If an update was interrupted
 
-Run it again. Every step of the database is done completely or not at all, and the backup from before it is kept.
+Run it again. Each database step is either completed or not applied at all, and the backup from before the update is kept.
 
 ## Why there is no "Update now" button
 
-To replace its own container WealthView would need the right to control Docker, and that is the same as root on your machine. An app that is open to your network and holds the keys of your accounts should not have it. So it only tells you, and you decide. Who wants it to happen by itself can let a tool like Watchtower do it, with that risk.
+To replace its own container, WealthView would need control over Docker, which is the same as root access to your machine. An app that is reachable on your network and holds the keys to your accounts should not have that. So it only tells you, and you decide. If you want automatic updates, a tool like Watchtower can do it, with that risk.

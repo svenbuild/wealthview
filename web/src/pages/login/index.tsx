@@ -19,7 +19,7 @@ export function loginErrorMessage(error: unknown, wrong = 'Wrong password.'): st
     if (error.status === 429 || error.code === 'away' || error.code === 'needs_https' || error.code === 'disk_full') return error.message;
     return 'Login failed. Please try again.';
   }
-  return 'Cannot reach the server. Check your connection.';
+  return 'Can\'t reach the server. Check your connection.';
 }
 
 /** The server would refuse it, but the password would already have travelled. */
@@ -32,8 +32,8 @@ function PlainHttpNote() {
   return (
     <p className="login-http">
       {overInternetHttp()
-        ? 'This address is not encrypted, so the password could be read on the way. Open WealthView over https, or at its address in your home network.'
-        : 'This address is not encrypted: others in this network could read along. Fine at home, not in a public Wi-Fi.'}
+        ? 'This connection isn\'t encrypted, so your password could be intercepted. Open WealthView over HTTPS or at its address in your home network.'
+        : 'This connection isn\'t encrypted, so others on this network could read your data. That\'s fine at home, but not on public Wi-Fi.'}
     </p>
   );
 }

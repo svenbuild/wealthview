@@ -36,7 +36,7 @@ export const PLAN: PlanResponse = {
       { key: 'crypto', name: 'Crypto', amount: 250, entries: [{ entryId: 'coin-1', day: '2027-01-11', name: 'Muster Exchange', amount: -250 }] },
       { key: 'broker', name: 'Muster Broker', amount: 150, entries: [{ entryId: 'fund-1', day: '2027-01-04', name: 'Muster Broker', amount: -150 }] },
       { key: 'goals', name: 'Savings account', amount: 500, entries: [{ entryId: 'save-1', day: '2027-01-04', name: 'Muster Savings', amount: -500 }] },
-      { key: 'taxes', name: 'Taxes put aside', amount: 400, entries: [{ entryId: 'tax-1', day: '2027-01-04', name: 'Taxes', amount: -250 }, { entryId: 'tax-2', day: '2027-01-10', name: 'Taxes', amount: -150 }] },
+      { key: 'taxes', name: 'Taxes set aside', amount: 400, entries: [{ entryId: 'tax-1', day: '2027-01-04', name: 'Taxes', amount: -250 }, { entryId: 'tax-2', day: '2027-01-10', name: 'Taxes', amount: -150 }] },
     ],
     toCome: [
       { day: '2027-01-12', name: 'Crypto', costId: null, amount: -130, every: 'month', until: null, kind: 'daily', short: false },

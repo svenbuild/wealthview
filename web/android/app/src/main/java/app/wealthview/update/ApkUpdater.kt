@@ -92,7 +92,7 @@ class ApkUpdaterPlugin : Plugin() {
     private fun installPermissionResult(call: PluginCall?, result: ActivityResult) {
         if (call == null) return
         if (!context.packageManager.canRequestPackageInstalls()) {
-            return call.reject("Installing updates is not allowed for WealthView", "permission_denied")
+            return call.reject("WealthView isn't allowed to install updates", "permission_denied")
         }
         startInstaller(call)
     }

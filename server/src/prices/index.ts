@@ -281,7 +281,7 @@ export function createPriceService(deps: PriceServiceDeps): PriceService {
     run.unavailable.add(provider);
     run.skippedSilent.add(provider);
     // In each run it happens: a later outage is a new one.
-    log.warn(`Price provider ${provider.name} does not answer, skipped until the next refresh`, { error: String(error) });
+    log.warn(`Price provider ${provider.name} is not responding, skipped until the next refresh`, { error: String(error) });
   }
 
   /**
@@ -635,7 +635,7 @@ export function createPriceService(deps: PriceServiceDeps): PriceService {
           }),
         };
         const unaskable = found.ref === null && key === null && candidates.get(asset.id)!.length === 0 && Boolean(before?.ref?.coingeckoId);
-        const unaskableNote = `Only CoinGecko prices ${asset.symbol}, and no CoinGecko key is set. A free one is enough: Settings, Price sources.`;
+        const unaskableNote = `Only CoinGecko prices ${asset.symbol}, and no CoinGecko key is set. A free key is enough: Settings, Price sources.`;
         const auto = kept && (!found.settled || unaskable) ? { ...found, ref: kept, note: unaskable ? unaskableNote : before!.note } : found;
         // The stored latest quote stays only if the new source can still quote it: its CoinGecko id, the exchange of a
         // pair that trades, the USD peg. So a stopped pair's last trade is never a current price. A settled "none"

@@ -88,7 +88,7 @@ describe('hero figures', () => {
     for (const codes of [false, true]) {
       setCurrencyCodes(codes);
       const { container, unmount } = render(<NetInvestedNote value={-1234.5} currency="CHF" />);
-      expect(container.textContent).toContain("1'234.50 CHF more went out");
+      expect(container.textContent).toContain("1'234.50 CHF more was withdrawn");
       unmount();
     }
   });
@@ -309,7 +309,7 @@ describe('TimeChart (uPlot)', () => {
 
   it('shows an empty state without data', () => {
     const { container } = render(<TimeChart data={{ days: [], series: [] }} format="money" currency="CHF" />);
-    expect(screen.getByText('No data in this range')).toBeTruthy();
+    expect(screen.getByText('No data for this period')).toBeTruthy();
     expect(container.querySelector('canvas')).toBeNull();
   });
   it('draws a log scale without the values at or below zero, and stays linear when none is above zero', async () => {
@@ -569,13 +569,13 @@ describe('WarningStrip', () => {
         ]}
       />,
     );
-    const line = screen.getByRole('button', { name: /The price of DOT is old/ });
-    expect(line.textContent).toBe('The price of DOT is old+1');
+    const line = screen.getByRole('button', { name: /The price of DOT is outdated/ });
+    expect(line.textContent).toBe('The price of DOT is outdated+1');
     expect(screen.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([['View', '/investments']]);
     fireEvent.click(line);
     expect(line.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByRole('status').textContent).toContain('DOT: valued with the last known price.');
-    const history = screen.getByRole('link', { name: /The history of an account is incomplete/ });
+    const history = screen.getByRole('link', { name: /An account's history is incomplete/ });
     expect(history.getAttribute('href')).toBe('/sources');
     expect(history.textContent).toContain('Kraken history starts 2024-01-01.');
     fireEvent.click(line);
@@ -589,7 +589,7 @@ describe('WarningStrip', () => {
     const warnings = [{ kind: 'sync_failed' as const, message: 'Kraken: HTTP 503', ref: kraken.id }];
     const { rerender } = inRouter(<WarningStrip warnings={warnings} sources={[kraken]} onRetry={onRetry} />);
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    const again = await screen.findByRole('button', { name: 'No connection, retry' });
+    const again = await screen.findByRole('button', { name: 'Connection failed, retry' });
     expect(onRetry).not.toHaveBeenCalled();
     online = true;
     fireEvent.click(again);
@@ -613,7 +613,7 @@ describe('WarningStrip', () => {
     const line = screen.getByRole('button', { name: '4 assets have no price' });
     expect(screen.getByRole('link', { name: 'Set price' }).getAttribute('href')).toBe('/settings#prices');
     fireEvent.click(line);
-    expect(screen.getByRole('status').textContent).toContain('AAA, BBB, CCC, DDD: left out of the value until a price source is set.');
+    expect(screen.getByRole('status').textContent).toContain('AAA, BBB, CCC, DDD: not included in the total until you set a price source.');
   });
 
   it('shows a first import as running instead of an incomplete history', () => {
@@ -637,7 +637,7 @@ describe('WarningStrip', () => {
         sources={[kraken]}
       />,
     );
-    expect(screen.getByRole('button', { name: 'The history of an account is incomplete' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'An account\'s history is incomplete' })).toBeTruthy();
     expect(screen.queryByText(/First import/)).toBeNull();
   });
 });

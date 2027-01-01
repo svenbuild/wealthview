@@ -8,8 +8,8 @@ const AMOUNT = /^[-+]?\d[\d'’]*(\.\d+)?$/;
 /** Bookings per IBAN, oldest first. A booking's text can go on in lines without an IBAN. Throws when one is missing. */
 export function readCsv(data: Uint8Array): Map<string, Booking[]> {
   const [head = [], ...rows] = rowsOf(textOf(data));
-  if (HEADER.some((name, index) => head[index]?.trim() !== name)) throw new Error('This is no account file of Raiffeisen (E-Banking, account, export as CSV)');
-  if (rows.length === 0) throw new Error('This file holds no bookings. Pick a longer time in the E-Banking and export it again');
+  if (HEADER.some((name, index) => head[index]?.trim() !== name)) throw new Error('This is not a Raiffeisen account file (E-Banking, account, export as CSV)');
+  if (rows.length === 0) throw new Error('This file contains no transactions. Select a longer period in E-Banking and export it again');
   const accounts = new Map<string, Booking[]>();
   let last: Booking | undefined;
   for (const cells of rows) {
@@ -20,7 +20,7 @@ export function readCsv(data: Uint8Array): Map<string, Booking[]> {
       if (last) last.text += ` ${text}`;
       continue;
     }
-    if (cells.length < HEADER.length) throw new Error('This file is not complete: it ends in the middle of a line. Export it again');
+    if (cells.length < HEADER.length) throw new Error('This file is incomplete: it ends in the middle of a line. Export it again');
     const day = dayOfCell(cells[1]!);
     if (!day) throw new Error(`The day "${cells[1]}" in this file cannot be read. ${TAKE_ORIGINAL}`);
     const [amount, balance] = cells.slice(-3, -1).map((cell) => {
@@ -30,7 +30,7 @@ export function readCsv(data: Uint8Array): Map<string, Booking[]> {
     last = { day, text, amount, balance };
     const bookings = accounts.get(iban) ?? [];
     const before = bookings.at(-1);
-    if (before && !before.balance.plus(amount).eq(balance)) throw new Error(`The file is not complete: the balance of ${day} does not fit the booking before`);
+    if (before && !before.balance.plus(amount).eq(balance)) throw new Error(`The file is incomplete: the balance on ${day} doesn't match the previous transaction`);
     if (before) bookings.push(last);
     else accounts.set(iban, [last]);
   }
@@ -62,7 +62,7 @@ export function readMail(subject: string, text: string): MailBooking | null {
   const day = dayIn(line('Buchungsdatum'));
   // The text goes on until an empty line.
   const booked = /^\s*Buchung:\s*([\s\S]+?)(?:\r?\n\s*\r?\n|$(?![\s\S]))/m.exec(text)?.[1];
-  if (sign === null || !account || !balance || !amount || !day || !booked) throw new Error('A mail of the bank looks different than before');
+  if (sign === null || !account || !balance || !amount || !day || !booked) throw new Error('The format of the bank\'s emails has changed');
   return {
     account,
     booking: { day, text: booked, amount: amountOf(sign + amount), balance: amountOf(balance[1]!) },

@@ -86,7 +86,7 @@ describe('a mail of the bank', () => {
 
   it('is asked about again when the key of the bank cannot be read now', async () => {
     const down = { ...deployment(), resolveTxt: () => Promise.reject(Object.assign(new Error('x'), { code: 'ETIMEOUT' })) };
-    await expect(bankMail(Buffer.from(await bankLetter(PAID)), down)).rejects.toThrow('could not be checked now');
+    await expect(bankMail(Buffer.from(await bankLetter(PAID)), down)).rejects.toThrow('could not be checked right now');
   });
 });
 
@@ -98,7 +98,7 @@ describe('the mailbox', () => {
     expect(mailboxOf({ mailAddress: 'a@gmail.com', mailServer: 'evil.example.com', mailPort: 1 }, {})).toMatchObject({ host: 'imap.gmail.com', port: 993 });
     expect(mailboxOf({}, {})).toBeNull();
     for (const address of ['a@outlook.com', 'a@hotmail.ch', 'a@live.com']) expect(() => mailboxOf({ mailAddress: address }, {})).toThrow('Microsoft');
-    expect(() => mailboxOf({ mailAddress: 'anna' }, {})).toThrow('no mail address');
+    expect(() => mailboxOf({ mailAddress: 'anna' }, {})).toThrow('not a valid email address');
     expect(() => mailboxOf({ mailAddress: 'a@example.org' }, {})).toThrow('mail server');
     expect(() => mailboxOf({ mailAddress: 'a@example.org', mailServer: 'http://x/' }, {})).toThrow('mail server');
     expect(mailProviderOf('a@example.org')).toEqual({ known: null, refused: false });
@@ -110,7 +110,7 @@ describe('the mailbox', () => {
     const app = await wealthview();
     Object.assign(app.settings, { allowPrivateServers: false });
     const { id } = await app.create();
-    for (const mailServer of ['localhost', '127.0.0.1']) expect((await app.connect(id, { mailServer })).message).toContain('no server in the internet');
+    for (const mailServer of ['localhost', '127.0.0.1']) expect((await app.connect(id, { mailServer })).message).toContain('not on the internet');
     expect(server.state.commands).toEqual([]);
     await app.app.close();
   });
@@ -134,7 +134,7 @@ describe('the mailbox', () => {
     const app = await wealthview();
     const { id } = await app.create();
     const refused = await app.connect(id, {}, 'wrong-password-1');
-    expect(refused).toEqual({ status: 400, message: 'The new settings were not saved: The mailbox refused the address or the password' });
+    expect(refused).toEqual({ status: 400, message: 'The new settings were not saved: The mail server rejected the email address or password' });
     expect((await app.source()).config.mailAddress).toBeUndefined();
     expect((await app.connect(id)).status).toBe(200);
     // Later the provider ends it: the message says what to do, and what was known stays.
@@ -177,7 +177,7 @@ describe('from nothing to the first mail', () => {
     const app = await wealthview();
     const answer = await app.inject({ method: 'POST', url: '/api/sources', payload: { kind: 'raiffeisen', name: 'R', config: {}, secrets: {}, file: { name: 'x.csv', data: Buffer.from('a;b').toString('base64') } } });
     expect(answer.statusCode).toBe(400);
-    expect((answer.json() as { message: string }).message).toContain('no account file of Raiffeisen');
+    expect((answer.json() as { message: string }).message).toContain('not a Raiffeisen account file');
     expect(await app.source()).toBeUndefined();
     await app.app.close();
   });
@@ -288,7 +288,7 @@ describe('a bad mail server', () => {
     const app = await wealthview();
     const { id } = await app.create();
     server.state.bad = 'flood';
-    expect((await app.connect(id)).message).toContain('did not answer');
+    expect((await app.connect(id)).message).toContain('did not respond');
     await app.app.close();
   });
 
@@ -296,7 +296,7 @@ describe('a bad mail server', () => {
     const app = await wealthview();
     const { id } = await app.create();
     server.state.bad = 'hangUp';
-    expect((await app.connect(id)).message).toContain('did not answer');
+    expect((await app.connect(id)).message).toContain('did not respond');
     await app.app.close();
   });
 
@@ -304,7 +304,7 @@ describe('a bad mail server', () => {
     const app = await wealthview();
     const { id } = await app.create();
     server.state.bad = 'noSearch';
-    expect((await app.connect(id)).message).toContain('did not answer');
+    expect((await app.connect(id)).message).toContain('did not respond');
     await app.app.close();
   });
 
@@ -314,7 +314,7 @@ describe('a bad mail server', () => {
     server.state.password = 'another one now';
     const config = { ...(await app.source()).config, funds: [{ iban: IBANS.private, name: 'Muster Fonds', valor: '1234567', quantity: '10', cost: '1000' }] };
     expect((await app.inject({ method: 'PUT', url: `/api/sources/${id}`, payload: { config } })).statusCode).toBe(200);
-    expect((await app.connect(id)).message).toContain('refused the address or the password');
+    expect((await app.connect(id)).message).toContain('rejected the email address or password');
     await app.app.close();
   });
 
@@ -327,7 +327,7 @@ describe('a bad mail server', () => {
     for (const change of [{ mailPort: other.port }, { mailServer: '127.0.0.1', mailPort: other.port }, { mailAddress: 'other@example.org' }]) {
       const answer = await app.inject({ method: 'PUT', url: `/api/sources/${id}`, payload: { config: { ...config, ...change } } });
       expect(answer.statusCode).toBe(400);
-      expect((answer.json() as { message: string }).message).toContain('Enter the password of the mailbox again');
+      expect((answer.json() as { message: string }).message).toContain('Enter the mailbox password again');
     }
     expect(other.state.commands).toEqual([]);
     expect((await app.source()).config).toEqual(config);
@@ -380,7 +380,7 @@ describe('what goes wrong', () => {
     server.state.breakAfter = 1;
     const broken = await app.sync(id);
     if (broken.status !== 'error') throw new Error(JSON.stringify(broken));
-    expect(broken.lastError).toContain('did not answer');
+    expect(broken.lastError).toContain('did not respond');
     server.state.breakAfter = Infinity;
     expect((await app.sync(id)).status).toBe('ok');
     expect(await app.amounts()).toEqual(['-200', '50']);

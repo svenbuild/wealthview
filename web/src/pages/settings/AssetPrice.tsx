@@ -97,7 +97,7 @@ export function AssetPrice({ row, onSaved }: AssetPriceProps) {
       <button type="button" className="small" onClick={() => setEditing(false)}>
         Cancel
       </button>
-      {invalid ? <span className="field-error">Use the id from the CoinGecko address, e.g. usd-coin.</span> : null}
+      {invalid ? <span className="field-error">Use the ID from the CoinGecko page address, e.g. usd-coin.</span> : null}
       {action.error ? <span className="field-error">{action.error}</span> : null}
     </form>
   );

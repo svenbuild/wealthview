@@ -59,7 +59,7 @@ describe('the note of a booking', () => {
 
   it('is saved on leaving the field, stands in the list and the sheet stays open', async () => {
     const { field, sent, type, previous } = await openSheet();
-    expect(field.placeholder).toBe('What was it?');
+    expect(field.placeholder).toBe('Add a note');
     fireEvent.blur(field);
     expect(sent()).toEqual([]);
     type(' For  Anna ');

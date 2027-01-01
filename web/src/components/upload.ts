@@ -23,7 +23,7 @@ export async function withFile<T>(file: File, request: () => Promise<T>): Promis
   }
 }
 
-const addedText = (added: number) => (added === 0 ? 'Everything in it was known already.' : `${formatCount(added)} new ${added === 1 ? 'entry' : 'entries'} read.`);
+const addedText = (added: number) => (added === 0 ? 'Nothing new, all entries were already there.' : `${formatCount(added)} new ${added === 1 ? 'entry' : 'entries'} imported.`);
 
 /** Into this source; without one the server finds out whose each file is, and makes the sources it takes. */
 export async function importAny(files: File[], source: SourceDto | null): Promise<{ sources: SourceDto[]; text: string }> {

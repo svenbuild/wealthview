@@ -59,7 +59,7 @@ const textOf = (item: BankTransaction) => (item.remittance_information ?? []).jo
  */
 export function timeOf(item: BankTransaction): string {
   const day = item.booking_date ?? item.value_date ?? item.transaction_date;
-  if (!day) throw new Error('A Revolut booking has no day');
+  if (!day) throw new Error('A Revolut transaction has no date');
   const start = Date.parse(`${day}T00:00:00Z`);
   const inside = Number.parseInt(item.entry_reference.slice(0, 8), 16) * 1000;
   return new Date(Math.abs(inside - start) < 2 * 86_400_000 ? inside : start).toISOString();

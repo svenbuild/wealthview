@@ -153,7 +153,7 @@ describe('analytics screens', () => {
     phoneMenuWidth();
     const { container } = await renderApp('/');
     // At the top of every page: load everything again, hide the amounts.
-    expect(screen.getByRole('button', { name: 'Load everything again' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Reload everything' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Hide amounts' }).getAttribute('aria-pressed')).toBe('false');
     const tabBar = screen.getByRole('navigation', { name: 'Main' });
     expect(within(tabBar).getAllByRole('link').map((link) => link.textContent)).toEqual(['Overview', 'Investments', 'Money', 'Plan', 'Transactions']);

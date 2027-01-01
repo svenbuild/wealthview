@@ -1,18 +1,18 @@
 # Revolut X
 
-1. WealthView shows a public key. Copy it, open [Revolut X](https://exchange.revolut.com/), then **Profile**, **API keys**, and make a key with this public key. Let it only read.
+1. WealthView shows a public key. Copy it, open [Revolut X](https://exchange.revolut.com/), then **Profile**, **API keys**, and create a key with this public key. Give it read access only.
 2. Paste the API key you get into WealthView.
 
-The private half never leaves your server. The public key stays the same until a source uses it, so you can finish tomorrow.
+The private key never leaves your server. The public key stays the same until a source uses it, so you can finish later.
 
-**Reads:** balances, staked coins too, and all transactions since 2024. What you bought with money of your normal Revolut account shows as a deposit and a purchase.
+**Reads:** balances, including staked coins, and all transactions since 2024. Anything you bought with money from your regular Revolut account appears as a deposit and a purchase.
 
 | Message | What to do |
 | --- | --- |
-| Revolut X does not accept the key | The API key was not made with the public key from WealthView, was deleted or has expired. Make it again |
-| May not be used from the address of this server | The key has an IP list at Revolut X. Add your server or remove the list |
-| The key may not read this | Allow it to read balances and transactions |
+| Revolut X rejected the key | The API key was not created with the public key from WealthView, was deleted or has expired. Create it again |
+| The key isn't allowed from this server's IP address | The key has an IP allowlist at Revolut X. Add your server or remove the list |
+| The key doesn't have permission to read this | Allow it to read balances and transactions |
 
-**Check it yourself:** Revolut X does not tell what a key may do, so WealthView cannot warn you about one that may trade.
+**Check it yourself:** Revolut X does not reveal what a key may do, so WealthView cannot warn you about one that can trade.
 
-**Not tried with a real account:** receipts with a fee, Ethereum networks.
+**Not tested with a real account:** receipts with a fee, Ethereum networks.

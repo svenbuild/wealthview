@@ -150,14 +150,14 @@ export const planRoutes: FastifyPluginAsync<ApiDeps> = async (app, { db, config,
   defineRoute(app, 'addPlanTaxes', async (request) => {
     const amount = amountOf(request.body?.amount, 'The amount', 0.01);
     const day = request.body?.day === undefined ? today() : dayOf(request.body.day);
-    if (day > today()) return fail('Not a day in the future');
+    if (day > today()) return fail('The date can\'t be in the future');
     return change(() => repo.addTaxes(db, day, amount));
   });
   defineRoute(app, 'deletePlanTaxes', async (request) => change(() => void (repo.deleteTaxes(db, request.params.taxId) || fail('Unknown entry'))));
 
   defineRoute(app, 'planAnswer', async (request) => {
     const entry = getEntry(db, request.params.entryId);
-    if (!entry) throw new RequestError(404, 'Unknown booking');
+    if (!entry) throw new RequestError(404, 'Unknown transaction');
     const to = request.body?.to as PlanAnswer | null | undefined;
     const isKnown = to === null || to === 'taxes' || (to === 'free' && !entry.amount.startsWith('-')) || (typeof to === 'object' && !(to.other && !entry.amount.startsWith('-')) && repo.listGoals(db).some((goal) => goal.id === to.goalId));
     if (to === undefined || !isKnown) return fail('Unknown answer');
@@ -184,7 +184,7 @@ export const planRoutes: FastifyPluginAsync<ApiDeps> = async (app, { db, config,
     const entry = getEntry(db, request.params.entryId);
     const account = entry && (db.prepare('SELECT source_id AS sourceId FROM account WHERE id = ?').get(entry.accountId) as { sourceId: string } | undefined);
     const party = entry && account ? partyOf(getSource(db, account.sourceId)?.kind ?? null, entry.note) : null;
-    if (!entry || !party || !isShop(party, entry.note)) return fail('This booking is of no shop');
+    if (!entry || !party || !isShop(party, entry.note)) return fail('This transaction isn\'t from a shop');
     const { category, text } = request.body ?? {};
     if (category !== undefined) {
       const found = known(categoriesOf(db), category, 'category');

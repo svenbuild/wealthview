@@ -56,4 +56,4 @@ export function dayOfCell(text: string): string | null {
 }
 
 /** What to do with a file another program changed. */
-export const TAKE_ORIGINAL = 'Excel and similar programs change days and numbers when they save. Use the file as it was downloaded, without opening it first.';
+export const TAKE_ORIGINAL = 'Excel and similar programs change dates and numbers when saving. Use the file exactly as downloaded, without opening it first.';

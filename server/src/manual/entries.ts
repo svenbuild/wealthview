@@ -104,7 +104,7 @@ export function checkManualRequest(db: Db, body: unknown, now: Date): CheckedReq
   }
   const asset = checkAssetRef(body.asset, db);
   const assetId = 'id' in asset ? asset.id : asset.newSymbol;
-  if ((kind === 'buy' || kind === 'sell') && assetId === 'CHF') throw new RequestError(400, 'Buy and sell trade a coin against CHF: pick another asset');
+  if ((kind === 'buy' || kind === 'sell') && assetId === 'CHF') throw new RequestError(400, 'You can only buy or sell a coin for CHF. Pick another asset');
   const text = typeof body.quantity === 'string' ? body.quantity.trim().replace(/'/g, '') : '';
   if (!/^\d+(\.\d+)?$/.test(text) || text.length > 40) throw new RequestError(400, 'quantity: a positive number like 12.5');
   const quantity = new Big(text);

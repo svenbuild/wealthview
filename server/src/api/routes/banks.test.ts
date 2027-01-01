@@ -105,7 +105,7 @@ describe('files', () => {
     await server.upload('februar.csv', csvOf(IBANS.private, 500, parts[0]!));
     expect(await notes()).toEqual([]);
     await server.upload('maerz.csv', csvOf(IBANS.private, 2460, parts[2]!));
-    expect(await notes()).toEqual([`Bookings of ${NAMES.private} are missing between 25.02.2026 and 01.03.2026. Export these days as a CSV file and add it.`]);
+    expect(await notes()).toEqual([`Transactions in ${NAMES.private} are missing between 25.02.2026 and 01.03.2026. Export this period as a CSV file and add it.`]);
     await server.upload('rest.csv', csvOf(IBANS.private, 2500, parts[1]!));
     expect(await notes()).toEqual([]);
   });
@@ -130,7 +130,7 @@ describe('files', () => {
     const server = await bankServer();
     const answer = await server.upload('foto.csv', 'hello');
     expect(answer.statusCode).toBe(400);
-    expect((answer.json() as { message: string }).message).toMatch(/no account file/);
+    expect((answer.json() as { message: string }).message).toMatch(/not a Raiffeisen account file/);
     expect((await server.inject({ method: 'POST', url: '/api/sources/kraken/import', payload: { name: 'x', data: 'eA==' } })).statusCode).toBe(400);
     expect((await server.inject({ method: 'POST', url: '/api/sources/raiffeisen/import', payload: {} })).statusCode).toBe(400);
     expect((await server.app.inject({ method: 'POST', url: '/api/sources/raiffeisen/import', payload: { name: 'x', data: 'eA==' } })).statusCode).toBe(401);

@@ -37,7 +37,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
     if (!this.state.error) return this.props.children;
     return (
       <SystemScreen title="Something went wrong">
-        <p className="muted">WealthView hit an error it did not expect. Your data is safe on the server. Reload to continue.</p>
+        <p className="muted">WealthView ran into an unexpected error. Your data is safe on the server. Reload to continue.</p>
         <p className="mono panel-detail">{this.state.error.message}</p>
         <button type="button" className="primary panel-action" onClick={() => window.location.reload()}>
           Reload

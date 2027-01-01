@@ -30,7 +30,7 @@ const KINDS: Record<Kind, KindText> = {
     path: '/sources',
   },
   oversold: {
-    title: (count) => plural(count, 'An account gave away more than it held', `${count} accounts gave away more than they held`),
+    title: (count) => plural(count, 'An account sent more than it held', `${count} accounts sent more than they held`),
     action: 'Review',
     path: '/transactions',
   },
@@ -40,7 +40,7 @@ const KINDS: Record<Kind, KindText> = {
     path: '/transactions',
   },
   access_ends: {
-    title: (count, names) => (count === 1 ? `The access to ${names[0]} ends soon` : `The access to ${count} banks ends soon`),
+    title: (count, names) => (count === 1 ? `Access to ${names[0]} expires soon` : `Access to ${count} banks expires soon`),
     action: 'Renew',
     path: '/sources',
   },
@@ -50,7 +50,7 @@ const KINDS: Record<Kind, KindText> = {
     path: '/settings#prices',
   },
   stale_price: {
-    title: (count, names) => (count === 1 ? `The price of ${names[0]} is old` : `${count} prices are old`),
+    title: (count, names) => (count === 1 ? `The price of ${names[0]} is outdated` : `${count} prices are outdated`),
     action: 'View',
     path: '/investments',
   },
@@ -60,17 +60,17 @@ const KINDS: Record<Kind, KindText> = {
     path: '/reconciliation',
   },
   unbalanced_internal: {
-    title: (count) => plural(count, 'An internal move does not balance', `${count} internal moves do not balance`),
+    title: (count) => plural(count, 'An internal transfer doesn\'t balance', `${count} internal transfers don't balance`),
     action: 'Review',
     path: '/transactions?kind=adjustment',
   },
   master_key: {
-    title: () => 'The master key has no copy yet',
+    title: () => 'You haven\'t backed up the master key yet',
     action: 'Copy it',
     path: '/settings#master-key',
   },
   incomplete_history: {
-    title: (count) => plural(count, 'The history of an account is incomplete', `The history of ${count} accounts is incomplete`),
+    title: (count) => plural(count, 'An account\'s history is incomplete', `The history of ${count} accounts is incomplete`),
     action: 'Check',
     path: '/sources',
   },
@@ -90,7 +90,7 @@ function subject(warning: Warning): string {
 
 /** Kinds whose server messages carry quantities or balances: in privacy mode a plain line replaces them. */
 const PRIVATE_DETAIL: Partial<Record<Kind, string>> = {
-  oversold: 'Usually a transfer that is not matched yet, or missing history.',
+  oversold: 'Usually an unmatched transfer or missing history.',
   reconciliation: 'The balance from your entries differs from what the source reports.',
 };
 
@@ -99,10 +99,10 @@ function detail(kind: Kind, warnings: Warning[], hidden: boolean): string {
   const masked = hidden ? PRIVATE_DETAIL[kind] : undefined;
   if (masked) return masked;
   const names = [...new Set(warnings.map(subject))];
-  if (kind === 'unpriced') return `${names.join(', ')}: left out of the value until a price source is set.`;
-  if (kind === 'transfer_review') return 'Confirm which of your deposits a withdrawal went to.';
+  if (kind === 'unpriced') return `${names.join(', ')}: not included in the total until you set a price source.`;
+  if (kind === 'transfer_review') return 'Confirm which deposit a withdrawal went to.';
   if (kind === 'stale_price' || kind === 'unbalanced_internal') {
-    return kind === 'stale_price' ? `${names.join(', ')}: valued with the last known price.` : `${names.join(', ')}: the rest is booked as an adjustment.`;
+    return kind === 'stale_price' ? `${names.join(', ')}: valued with the last known price.` : `${names.join(', ')}: the difference is booked as an adjustment.`;
   }
   return warnings.map((warning) => warning.message).join(' ');
 }
@@ -184,7 +184,7 @@ export function WarningStrip({ warnings, sources = [], onRetry }: WarningStripPr
   const shown = warnings.filter((warning) => !(warning.kind === 'incomplete_history' && warning.ref !== null && busyAccounts.has(warning.ref)));
   const { newer } = useBoot();
   const alerts: Alert[] = [
-    ...(newer?.security ? [{ key: 'security', tone: 'severe' as const, title: 'A security hole is closed in a new version', detail: `Version ${newer.version}. How to get it is under Settings.`, action: 'Update', path: '/settings#updates' }] : []),
+    ...(newer?.security ? [{ key: 'security', tone: 'severe' as const, title: 'A new version fixes a security issue', detail: `Version ${newer.version}. See Settings for how to update.`, action: 'Update', path: '/settings#updates' }] : []),
     ...ORDER.flatMap((kind): Alert[] => {
       const items = shown.filter((warning) => warning.kind === kind);
       if (items.length === 0) return [];
@@ -197,7 +197,7 @@ export function WarningStrip({ warnings, sources = [], onRetry }: WarningStripPr
       }
       return [{ ...alert, tone: 'severe', ...(ids.length > 0 ? { retry: ids } : { action: 'Sources' }) }];
     }),
-    ...importing.map((source): Alert => ({ key: source.id, tone: 'busy', title: `First import of ${source.name} running`, detail: `${importProgress(source)}. The numbers fill in as it reads.`, action: 'Sources', path: '/sources' })),
+    ...importing.map((source): Alert => ({ key: source.id, tone: 'busy', title: `First import of ${source.name} running`, detail: `${importProgress(source)}. The numbers fill in as the import continues.`, action: 'Sources', path: '/sources' })),
   ];
   const [first, ...others] = alerts;
   // Without a connection none of them can be fixed: the line about old numbers stands alone.
@@ -258,7 +258,7 @@ function AlertAction({ alert, onRetry }: { alert: Alert; onRetry?(): void }) {
   };
   return (
     <button type="button" className="alert-action" disabled={state === 'busy'} onClick={() => void run()}>
-      {state === 'busy' ? 'Starting' : state === 'failed' ? 'No connection, retry' : alert.action}
+      {state === 'busy' ? 'Starting' : state === 'failed' ? 'Connection failed, retry' : alert.action}
     </button>
   );
 }

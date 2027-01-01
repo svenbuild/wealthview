@@ -368,7 +368,7 @@ export const authPlugin = fp<AuthOptions>(
       }
       const expired = () => {
         challenges.end(challenge);
-        return reply.code(401).send({ error: 'login_expired', message: 'The login expired. Enter the password again.' });
+        return reply.code(401).send({ error: 'login_expired', message: 'The login expired. Please enter your password again.' });
       };
       // An unknown challenge costs no attempt: it can only come from someone without the password.
       if (!challenges.find(challenge)) return expired();

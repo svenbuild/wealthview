@@ -72,7 +72,7 @@ export function NoteField({ entryId, note, onSaved }: NoteFieldProps) {
           maxLength={MAX_NOTE}
           autoComplete="off"
           enterKeyHint="done"
-          placeholder="What was it?"
+          placeholder="Add a note"
           onChange={(event) => {
             typed.current = event.target.value;
             setText(event.target.value);

@@ -56,9 +56,9 @@ export const raiffeisenConnector: Connector = {
       key: 'accounts',
       label: 'Accounts',
       type: 'list',
-      help: 'They come from the files by themselves. Where another service brings the mails of the bank, the name must be the one in the E-Banking.',
+      help: 'Created automatically from the files. If another service delivers the bank\'s emails, the name must match the one in E-Banking.',
       itemFields: [
-        { key: 'name', label: 'Name in the E-Banking', type: 'text', required: true },
+        { key: 'name', label: 'Name in E-Banking', type: 'text', required: true },
         { key: 'iban', label: 'IBAN', type: 'text', required: true, pattern: '^\\s*CH\\d{2}(\\s*[0-9A-Z]){17}\\s*$' },
         { key: 'currency', label: 'Currency', type: 'select', required: true, options: CURRENCIES.map((value) => ({ value, label: value })) },
       ],
@@ -67,9 +67,9 @@ export const raiffeisenConnector: Connector = {
       key: 'funds',
       label: 'Funds',
       type: 'list',
-      help: 'What was held before the first booking. Later purchases are read from the bookings of the account that pays for them.',
+      help: 'What you held before the first transaction. Later purchases are read from the account that pays for them.',
       itemFields: [
-        { key: 'iban', label: 'IBAN of the account that pays for them', type: 'text', required: true },
+        { key: 'iban', label: 'IBAN of the paying account', type: 'text', required: true },
         { key: 'name', label: 'Name', type: 'text', required: true },
         { key: 'valor', label: 'Security number (Valor)', type: 'text', required: true, pattern: '^\\d{5,9}$' },
         { key: 'quantity', label: 'Shares', type: 'text', required: true, pattern: "^[\\d']+(\\.\\d+)?$" },
@@ -84,13 +84,13 @@ export const raiffeisenConnector: Connector = {
 
   checkConfig(config) {
     const accounts = ownAccounts(config);
-    if (new Set(accounts.map((account) => account.iban)).size < accounts.length) throw new Error('An IBAN is there twice');
+    if (new Set(accounts.map((account) => account.iban)).size < accounts.length) throw new Error('An IBAN appears twice');
     const other = accounts.find((account) => !CURRENCIES.includes(account.currency));
     if (other) throw new Error(`${other.name}: pick one of the currencies ${CURRENCIES.join(', ')}`);
     mailboxOf(config, {});
     if (new Set(accounts.map((account) => account.name)).size < accounts.length) throw new Error('Two accounts have the same name');
     for (const fund of listOf<FundStart & { iban: string }>(config.funds)) {
-      if (!accounts.some((account) => account.iban === plain(fund.iban))) throw new Error(`${fund.name}: this IBAN is none of the accounts`);
+      if (!accounts.some((account) => account.iban === plain(fund.iban))) throw new Error(`${fund.name}: this IBAN doesn't belong to any of the accounts`);
       isinOf(fund.valor);
     }
   },
@@ -102,9 +102,9 @@ export const raiffeisenConnector: Connector = {
     if (!mailbox) return;
     // A fund or a name can be changed while the mailbox does not answer.
     if (stored && ['mailAddress', 'mailServer', 'mailPort'].every((key) => stored[key] === ctx.config[key])) return;
-    if (mailbox.password === '') throw new Error('Enter the password of the mailbox');
+    if (mailbox.password === '') throw new Error('Enter the mailbox password');
     // A stored one goes only where it was entered for: else an open session is enough to send it to a server of one's own.
-    if (stored) throw new Error('Enter the password of the mailbox again');
+    if (stored) throw new Error('Enter the mailbox password again');
     await countBankMails(mailbox, deploymentOf(ctx), ctx.signal);
   },
 
@@ -112,14 +112,14 @@ export const raiffeisenConnector: Connector = {
     const mailbox = mailboxOf(ctx.config, ctx.secrets);
     if (mailbox) {
       const count = await countBankMails(mailbox, deploymentOf(ctx), ctx.signal);
-      return { ok: true, message: count === 0 ? 'The mailbox can be read. No mail of the bank is in it yet.' : `The mailbox can be read. It holds ${count} ${count === 1 ? 'mail' : 'mails'} of the bank.` };
+      return { ok: true, message: count === 0 ? 'The mailbox works. There are no emails from the bank in it yet.' : `The mailbox works. It contains ${count} ${count === 1 ? 'email' : 'emails'} from the bank.` };
     }
     const folder = ctx.deployment.bankMailDir;
-    if (!folder) return { ok: true, message: 'Reads the files you pick. Connect a mailbox to get new bookings by themselves.' };
+    if (!folder) return { ok: true, message: 'Reads the files you add. Connect a mailbox to import new transactions automatically.' };
     try {
-      return { ok: true, message: `Reads the files you pick and the mails of the bank (${(await mailsIn(folder)).length} so far)` };
+      return { ok: true, message: `Reads the files you add and the bank's emails (${(await mailsIn(folder)).length} so far)` };
     } catch (error) {
-      return { ok: false, message: `The folder with the mails cannot be read: ${errorMessage(error)}` };
+      return { ok: false, message: `The email folder can't be read: ${errorMessage(error)}` };
     }
   },
 
@@ -134,7 +134,7 @@ export const raiffeisenConnector: Connector = {
     // Every mail each time, so one that could not be read is read again after an update; there are not many.
     const { mails: inFolder, problems } = folder ? await readMails(folder) : { mails: [], problems: [] };
     for (const name of new Set(inFolder.map((mail) => mail.account))) {
-      if (!accounts.some((account) => account.name === name)) problems.push(`A mail is about the account "${name}", which is not in this source`);
+      if (!accounts.some((account) => account.name === name)) problems.push(`An email refers to the account "${name}", which is not part of this source`);
     }
     const day = ctx.now().toISOString().slice(0, 10);
     const { state, config, error } = await readMailbox(ctx, accounts, mailStateOf(start.checkpoint), day);
@@ -171,7 +171,7 @@ export const raiffeisenConnector: Connector = {
     }
     yield { window: { from: day, to: day }, entries, assets, balances, cursor: null, windowDone: true, checkpoint: { day, ...(ctx.config.mailAddress ? { mail: withoutOld(state, assigned, day) } : {}) }, ...(config === ctx.config ? {} : { config }) };
     // The others are stored: only what is missing is said.
-    if (problems.length > 0) throw new Error(`${problems.length === 1 ? 'A booking is' : 'Bookings are'} missing. ${[...new Set(problems)].join('. ')}. The CSV file of the account brings them in too.`);
+    if (problems.length > 0) throw new Error(`${problems.length === 1 ? 'A transaction is' : 'Transactions are'} missing. ${[...new Set(problems)].join('. ')}. You can also add them with the account's CSV file.`);
     if (error) throw new Error(error);
   },
 
@@ -189,7 +189,7 @@ export const raiffeisenConnector: Connector = {
   notes(ctx) {
     if (ctx.config.mailAddress) return [];
     return ownAccounts(ctx.config).flatMap(({ iban, name }) =>
-      gapsIn(ctx.knownIds(iban, BOOKING_IDS)).map(({ from, to }) => `Bookings of ${name} are missing between ${swissDay(from)} and ${swissDay(to)}. Export these days as a CSV file and add it.`),
+      gapsIn(ctx.knownIds(iban, BOOKING_IDS)).map(({ from, to }) => `Transactions in ${name} are missing between ${swissDay(from)} and ${swissDay(to)}. Export this period as a CSV file and add it.`),
     );
   },
 

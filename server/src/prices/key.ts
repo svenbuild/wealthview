@@ -64,13 +64,13 @@ export async function setCoingeckoKey(deps: KeyDeps & { http: RateLimitedHttp },
   if (config.demo) throw new RequestError(400, 'Not in the demo');
   if (coingeckoSettings(deps).state === 'server') throw new RequestError(400, 'The key is set on this server');
   const key = typeof input === 'string' ? input.trim() : '';
-  if (!/^[\w-]{8,100}$/.test(key)) throw new RequestError(400, 'This is no key of CoinGecko');
+  if (!/^[\w-]{8,100}$/.test(key)) throw new RequestError(400, 'This is not a CoinGecko key');
   if (!masterKey) throw new RequestError(400, 'WV_MASTER_KEY_FILE is not set: keys cannot be stored');
   try {
     await http.json(`${COINGECKO_API}/simple/price?ids=bitcoin&vs_currencies=chf`, { headers: coingeckoKeyHeader(key), maxRetries: 0 });
   } catch (error) {
     const refused = error instanceof HttpError && error.status >= 400 && error.status < 500 && error.status !== 429;
-    throw new RequestError(400, refused ? 'CoinGecko does not accept this key. It has to be one of the free Demo plan' : 'CoinGecko does not answer. Try again later');
+    throw new RequestError(400, refused ? 'CoinGecko rejected this key. It must be a key from the free Demo plan' : 'CoinGecko is not responding. Try again later');
   }
   setSetting(db, SETTING, encryptSecret(masterKey, OWNER!, FIELD!, key).toString('base64'));
   return coingeckoSettings(deps);

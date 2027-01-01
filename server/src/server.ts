@@ -108,7 +108,7 @@ function warnAboutUnknownProxy(app: FastifyInstance, log: Logger | undefined): v
     if (said || proxy === undefined || !throughProxy || request.ip !== proxy) return;
     said = true;
     const address = proxy.replace(/^::ffff:/, '');
-    log!.warn(`Requests come through a proxy at ${address} that WealthView does not know. If it is your own reverse proxy, set WV_TRUST_PROXY=${address} (or its network) and let it send X-Forwarded-For, otherwise all visitors share one login limit (docs/HTTPS.md)`);
+    log!.warn(`Requests are coming through a proxy at ${address} that WealthView doesn't recognize. If it is your own reverse proxy, set WV_TRUST_PROXY=${address} (or its network) and let it send X-Forwarded-For, otherwise all visitors share one login limit (docs/HTTPS.md)`);
   });
 }
 

@@ -35,20 +35,20 @@ function refusal(errors: string[], method: string, now: number): Error {
   const own = ` (${errors.join(', ')})`;
   const has = (...starts: string[]) => errors.some((error) => starts.some((start) => error.replace(/\s/g, '').startsWith(start.replace(/\s/g, ''))));
   const later = (message: string, minutes: number) => new RetryLaterError(`${message}${own}.`, new Date(now + minutes * 60_000));
-  if (has('EGeneral:Temporary lockout')) return later('Kraken has locked every key used from this internet address for about 20 minutes, because one that does not exist was used too often', 20);
-  if (has('EAPI:Rate limit', 'EService:Throttled', 'EAuth:Rate limit', 'EAuth:Too many')) return later('Kraken was asked too often for now', 5);
+  if (has('EGeneral:Temporary lockout')) return later('Kraken has blocked all keys used from this IP address for about 20 minutes because an invalid key was used too often', 20);
+  if (has('EAPI:Rate limit', 'EService:Throttled', 'EAuth:Rate limit', 'EAuth:Too many')) return later('Too many requests to Kraken for now', 5);
   if (has('EService:', 'EGeneral:Internal error')) return later('Kraken is not available right now, usually for maintenance', 5);
   const text = has('EAPI:Invalid key')
-    ? 'Kraken does not know this API key. It was deleted, has expired, was not copied whole, or may not be used from the address of this server. Make a new one and enter it here'
+    ? 'Kraken doesn\'t recognize this API key. It was deleted, has expired, was copied incompletely, or isn\'t allowed from this server\'s IP address. Create a new one and enter it here'
     : has('EAPI:Invalid signature')
-      ? 'The private key does not belong to this API key. Copy both again from Kraken'
+      ? 'The private key doesn\'t match this API key. Copy both again from Kraken'
       : has('EAPI:Invalid nonce')
-        ? 'Kraken refused the number of the request. Another program uses the same key, or the clock of this server was ahead. Make a key only for WealthView'
+        ? 'Kraken rejected the request number. Another program is using the same key, or this server\'s clock was ahead. Create a key just for WealthView'
         : has('EGeneral:Permission denied', 'EAccount:Invalid permissions')
-          ? `The Kraken key lacks a right${RIGHTS[method] ? `: ${RIGHTS[method]}` : ''}, or may not be used from the address of this server. Change it at Kraken, Settings, API`
+          ? `The Kraken key is missing a permission${RIGHTS[method] ? `: ${RIGHTS[method]}` : ''}, or isn't allowed from this server's IP address. Change it in Kraken under Settings, API`
           : has('EAuth:Account')
-            ? 'Kraken has closed or not yet opened the account. Sign in at Kraken, it says why'
-            : 'Kraken refused the question';
+            ? 'The Kraken account is closed or not open yet. Sign in to Kraken to see why'
+            : 'Kraken rejected the request';
   return new KrakenApiError(`${text}${own}`);
 }
 

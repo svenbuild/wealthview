@@ -38,7 +38,7 @@ describe('manual entry form', () => {
     expect(formRequest({ ...form, account: '', quantity: '0', asset: '__new', newSymbol: 'x' })).toEqual({
       errors: { account: 'Pick an account.', quantity: 'A number above 0, e.g. 12.5', newSymbol: 'The ticker symbol, e.g. DOT (2 to 12 letters or digits).' },
     });
-    expect(formRequest({ ...form, kind: 'transfer', toAccount: kraken.id })).toEqual({ errors: { toAccount: 'Pick another account than the one it leaves.' } });
+    expect(formRequest({ ...form, kind: 'transfer', toAccount: kraken.id })).toEqual({ errors: { toAccount: 'Pick a different account than the one it came from.' } });
   });
 });
 
@@ -68,7 +68,7 @@ describe('manual entries on the Transactions page', () => {
       chfValue: 1000.5,
       note: null,
     } satisfies ManualEntryRequest);
-    expect(await screen.findByText('Entry added. The numbers are recomputed.')).toBeTruthy();
+    expect(await screen.findByText('Entry added. Numbers updated.')).toBeTruthy();
   });
 
   it('does not bring the user back when a delete finishes after leaving the page', async () => {
@@ -79,7 +79,7 @@ describe('manual entries on the Transactions page', () => {
     });
     await renderApp('/transactions?manual=M7');
     fireEvent.click(await screen.findByRole('button', { name: 'Delete entry' }));
-    fireEvent.click(await enabledButton('Delete for good'));
+    fireEvent.click(await enabledButton('Delete permanently'));
     await waitFor(() => expect(callsOf(calls, 'deleteManualEntry')).toHaveLength(1));
     fireEvent.click(screen.getByRole('link', { name: 'Settings' }));
     await screen.findByRole('heading', { name: 'Settings', level: 1 });

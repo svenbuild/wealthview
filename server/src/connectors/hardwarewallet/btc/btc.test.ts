@@ -31,8 +31,8 @@ describe('address derivation', () => {
     expect(address(XPUB_86, 'p2tr', 1, 0)).toBe('bc1p3qkhfews2uk44qtvauqyr2ttdsw7svhkl9nkm9s9c3x4ax5h60wqwruhk7');
   });
 
-  it('rejects private keys, unknown prefixes and a prefix that does not fit the address type', () => {
-    expect(() => parseExtendedKey(ZPUB, 'p2pkh')).toThrow('does not fit');
+  it('rejects private keys, unknown prefixes and a prefix that doesn\'t match the address type', () => {
+    expect(() => parseExtendedKey(ZPUB, 'p2pkh')).toThrow("doesn't match");
     expect(() => parseExtendedKey(`t${ZPUB.slice(1)}`, 'p2wpkh')).toThrow('Only xpub');
     expect(() => parseExtendedKey(`${ZPUB.slice(0, -1)}t`, 'p2wpkh')).toThrow('Invalid extended public key');
     expect(() => parseExtendedKey('xprv9s21ZrQH143K3QTDL4LXw2F7HEK3wJUD2nW2nRk4stbPy6cq3jPPqjiChkVvvNKmPGJxWUtg6LnF5kejMRNNU3TGtRBeJgk33yuGBxrMPHi', 'p2pkh')).toThrow('Only xpub');

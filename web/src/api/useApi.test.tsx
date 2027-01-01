@@ -160,7 +160,7 @@ describe('useApi', () => {
     const view = renderHook(() => useApi('settings'), { wrapper });
     await waitFor(() => expect(view.result.current.error?.message).toBe('WealthView is restarting, back in a moment'));
     await act(async () => vi.advanceTimersByTimeAsync(2.5 * 60_000));
-    expect(view.result.current.error?.message).toBe('WealthView cannot be reached. The page goes on trying by itself.');
+    expect(view.result.current.error?.message).toBe('WealthView can\'t be reached. This page keeps trying automatically.');
     away = false;
     await act(async () => vi.advanceTimersByTimeAsync(31_000));
     expect(view.result.current).toMatchObject({ data: { n: 1 }, error: null });

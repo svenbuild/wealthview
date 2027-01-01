@@ -7,9 +7,9 @@ import { Select } from '../../components/layout/Select';
 import { ActionNote, Field, StatusLabel, useAction } from '../../components/manage/manage';
 import { SettingRow, SettingsGroup } from './Groups';
 
-const NAMES: Record<AiProvider, string> = { openai: 'OpenAI', anthropic: 'Anthropic', own: 'Own address' };
+const NAMES: Record<AiProvider, string> = { openai: 'OpenAI', anthropic: 'Anthropic', own: 'Custom address' };
 const KEYS_AT: Partial<Record<AiProvider, string>> = { openai: LINKS.openaiKeys.url, anthropic: LINKS.anthropicKeys.url };
-const INFO = 'With it you can write what an unknown shop is, and it makes a category of your words. It gets the name of the shop, what you wrote and the names of your categories, never amounts, days or persons.';
+const INFO = 'Describe an unknown shop in your own words and the AI picks a category for it. It only gets the shop\'s name, your description and your category names, never amounts, dates or people.';
 
 export function AiSection({ stored, demo }: { stored: AiSettings; demo: boolean }) {
   const [ai, setAi] = useState(stored);
@@ -21,8 +21,8 @@ export function AiSection({ stored, demo }: { stored: AiSettings; demo: boolean 
   if (ai.state === 'server') {
     return (
       <SettingsGroup title="AI" info={INFO}>
-        <SettingRow label="Shops in your own words">
-          <span className="muted">Set up on this server</span>
+        <SettingRow label="Sort shops by description">
+          <span className="muted">Configured on the server</span>
         </SettingRow>
       </SettingsGroup>
     );
@@ -57,11 +57,11 @@ export function AiSection({ stored, demo }: { stored: AiSettings; demo: boolean 
       setAi(next);
       setUrl(next.url ?? '');
       setKey('');
-      return changed ? 'It answers, and is on.' : 'It answers.';
+      return changed ? 'It works and is turned on.' : 'It works.';
     });
   return (
     <SettingsGroup title="AI" info={INFO}>
-      <SettingRow label="Shops in your own words" sub={isStored ? ai.problem ? <StatusLabel tone="problem">{ai.problem}</StatusLabel> : <StatusLabel tone="ok">On</StatusLabel> : null}>
+      <SettingRow label="Sort shops by description" sub={isStored ? ai.problem ? <StatusLabel tone="problem">{ai.problem}</StatusLabel> : <StatusLabel tone="ok">On</StatusLabel> : null}>
         <Select inline aria-label="AI" value={provider ?? ''} disabled={action.busy || demo} onChange={(event) => pick((event.target.value || null) as AiProvider | null)}>
           <option value="">Off</option>
           {(Object.keys(NAMES) as AiProvider[]).map((item) => (
@@ -81,17 +81,17 @@ export function AiSection({ stored, demo }: { stored: AiSettings; demo: boolean 
           }}
         >
           {provider === 'own' ? (
-            <Field label="Address" htmlFor="ai-url" help="Of a server with the interface of OpenAI, for example Ollama or LM Studio.">
+            <Field label="Address" htmlFor="ai-url" help="A server with an OpenAI-compatible API, for example Ollama or LM Studio.">
               <input id="ai-url" type="url" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="https://ai.example.org/v1" value={url} onChange={(event) => setUrl(event.target.value)} />
             </Field>
           ) : null}
           <Field
-            label={provider === 'own' ? 'Key, if it needs one' : 'Key'}
+            label={provider === 'own' ? 'API key, if required' : 'Key'}
             htmlFor="ai-key"
             help={
               KEYS_AT[provider] ? (
                 <a href={KEYS_AT[provider]} target="_blank" rel="noreferrer">
-                  Make one at {NAMES[provider]}
+                  Create one at {NAMES[provider]}
                 </a>
               ) : null
             }
@@ -99,11 +99,11 @@ export function AiSection({ stored, demo }: { stored: AiSettings; demo: boolean 
             <input id="ai-key" type="password" autoComplete="new-password" placeholder={keyKept ? 'Stored' : ''} value={key} onChange={(event) => setKey(event.target.value)} />
           </Field>
           <Field label="Model" htmlFor="ai-model">
-            <input id="ai-model" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder={provider === 'own' ? 'Name of the model' : ''} value={model} onChange={(event) => setModel(event.target.value)} />
+            <input id="ai-model" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder={provider === 'own' ? 'Model name' : ''} value={model} onChange={(event) => setModel(event.target.value)} />
           </Field>
           <div className="form-actions">
             <button type="submit" className={changed ? 'primary' : undefined} disabled={action.busy || !isReady}>
-              {action.busy ? 'Testing' : changed ? 'Test and switch on' : 'Test'}
+              {action.busy ? 'Testing' : changed ? 'Test and turn on' : 'Test'}
             </button>
           </div>
         </form>

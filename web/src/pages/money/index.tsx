@@ -60,7 +60,7 @@ export default function MoneyPage() {
       <>
         <PageHeader title="Money" />
         <p className="empty">
-          No bank yet. <Link to="/sources">Add one</Link> to see what comes in and goes out.
+          No bank connected yet. <Link to="/sources">Add one</Link> to see what comes in and goes out.
         </p>
       </>
     );
@@ -70,7 +70,7 @@ export default function MoneyPage() {
       <Counted items={rows.flatMap((row) => (row.account ? [{ name: row.account.name, kind: row.account.sourceKind, accountId: row.account.id }] : []))} />
       <TabHero
         label="Left over"
-        info="What came in less what went out. Moves between your own accounts do not count, and what you invested is kept, not spent. Of a shared account only your half counts."
+        info="Income minus spending. Transfers between your own accounts don't count, and investments don't count as spending. For a shared account, only your half counts."
         ready={data !== null}
         waiting={waiting}
         value={data ? <BigValue value={left} currency={data.currency} signed /> : null}
@@ -78,11 +78,11 @@ export default function MoneyPage() {
           data && month ? (
             <>
               <div className="month-pick">
-                <button type="button" aria-label="Month before" disabled={index === 0} onClick={() => pick(index - 1)}>
+                <button type="button" aria-label="Previous month" disabled={index === 0} onClick={() => pick(index - 1)}>
                   <Icon name="Back" size={18} />
                 </button>
                 <b>{formatMonth(month.month)}</b>
-                <button type="button" aria-label="Month after" disabled={index === months.length - 1} onClick={() => pick(index + 1)}>
+                <button type="button" aria-label="Next month" disabled={index === months.length - 1} onClick={() => pick(index + 1)}>
                   <Icon name="Chevron" size={18} />
                 </button>
               </div>

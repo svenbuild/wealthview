@@ -24,7 +24,7 @@ export function parseExtendedKey(key: string, scriptType: ScriptType): HDKey {
   const prefix = key.slice(0, 4);
   const version = PUBLIC_VERSIONS[prefix];
   if (version === undefined) throw new Error('Only xpub, ypub or zpub keys are accepted');
-  if (!PREFIX_TYPES[prefix]!.includes(scriptType)) throw new Error(`A ${prefix} key does not fit the address type ${scriptType}`);
+  if (!PREFIX_TYPES[prefix]!.includes(scriptType)) throw new Error(`A ${prefix} key doesn't match the address type ${scriptType}`);
   let hdkey: HDKey;
   try {
     // The private version is never used; it only has to differ from the public one.

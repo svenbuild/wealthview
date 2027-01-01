@@ -50,8 +50,8 @@ it('one address of the own network among public ones is enough to refuse the nam
   const mail = await fakeMailServer();
   for (const own of ['127.0.0.1', '192.168.1.4', '::1', 'fd00::1', '::ffff:10.0.0.1', '64:ff9b::a00:1']) {
     names.answers = [[at('93.184.216.34'), at(own)]];
-    await expect(ask('https://ai.example/v1', false)).rejects.toThrow('no server in the internet');
-    await expect(count(mail.port, mail.ca, false)).rejects.toThrow('no server in the internet');
+    await expect(ask('https://ai.example/v1', false)).rejects.toThrow('not on the internet');
+    await expect(count(mail.port, mail.ca, false)).rejects.toThrow('not on the internet');
   }
   expect(mail.state.commands).toEqual([]);
   await mail.close();

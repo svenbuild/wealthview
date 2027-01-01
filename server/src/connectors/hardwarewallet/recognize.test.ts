@@ -39,7 +39,7 @@ describe('what was pasted from a wallet', () => {
       const { ctx, calls } = fakeContext([(url) => Response.json(stats(url.pathname.endsWith(`/${used}`) ? 1 : 0))], { btcWallets: [{ xpub: XPUB, scriptType }] }, { secrets: {} });
       return { saved: onekeyConnector.checkSettings!(ctx, stored), calls };
     };
-    await expect(save('p2tr', 'p2wpkh').saved).rejects.toThrow('was paid as Taproot (addresses start with bc1p), not as Native SegWit');
+    await expect(save('p2tr', 'p2wpkh').saved).rejects.toThrow('is used with Taproot (addresses start with bc1p), not Native SegWit');
     await expect(save('p2tr', 'p2tr').saved).resolves.toBeUndefined();
     // Nothing paid yet: nobody can say.
     await expect(save(null, 'p2wpkh').saved).resolves.toBeUndefined();
@@ -54,9 +54,9 @@ describe('what was pasted from a wallet', () => {
     expect(result).toMatchObject({ needs: ['etherscanApiKey'], config: { evmAddresses: [{ address: ME, chains: ['1', '42161', '137', '59144'] }] }, more: { needs: ['etherscanApiKey', 'blockscoutApiKey'] } });
   });
 
-  it('is refused with a reason: a secret, one single address, a key cut off', async () => {
+  it('is refused with a reason: a secret, a single address, a key cut off', async () => {
     await expect(found('abandon ability able about above absent absorb abstract absurd abuse access accident')).rejects.toThrow(/seed phrase/);
-    await expect(found('bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu')).rejects.toThrow(/one single address/);
+    await expect(found('bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu')).rejects.toThrow(/a single address/);
     await expect(found(XPUB.slice(0, -3))).rejects.toThrow();
     await expect(found('hello')).rejects.toThrow(/neither/);
   });

@@ -31,7 +31,7 @@ const BANK_AWAY = new Set(['ASPSP_ERROR', 'ASPSP_TIMEOUT']);
 /** The bank's access was not allowed yet, or its time is over. */
 export class ConsentNeededError extends Error {
   constructor() {
-    super('Revolut does not allow the access (any more). Allow it with the button of this source.');
+    super('Revolut no longer grants access. Renew it with this source\'s button.');
     this.name = 'ConsentNeededError';
   }
 }
@@ -54,15 +54,15 @@ export function createClient(ctx: SyncContext): BankClient {
   const refusal = (error: HttpError, path: string, body?: { redirect_url?: string }): Error => {
     const code = said(error.body, 'error').replaceAll('"', '');
     const own = code || `HTTP ${error.status}`;
-    if (error.status === 429 || code === 'ASPSP_RATE_LIMIT_EXCEEDED') return new RetryLaterError('Revolut was asked often enough for now.', new Date(ctx.now().getTime() + REST_MS));
+    if (error.status === 429 || code === 'ASPSP_RATE_LIMIT_EXCEEDED') return new RetryLaterError('Revolut\'s request limit is reached for now.', new Date(ctx.now().getTime() + REST_MS));
     if (CONSENT_OVER.has(code)) return new ConsentNeededError();
-    if (BANK_AWAY.has(code)) return new RetryLaterError(`Revolut does not answer Enable Banking right now (${own}).`, new Date(ctx.now().getTime() + REST_MS / 6));
-    if (code === 'WRONG_TRANSACTIONS_PERIOD') return new Error('Revolut gives bookings of more than 90 days ago only right after you allow the access. Allow it again with the button of this source');
-    if (code === 'REDIRECT_URI_NOT_ALLOWED') return new Error(`Enable Banking does not know the address of this WealthView. Add this one to the redirect URLs of the application: ${body?.redirect_url ?? ''}`);
-    if (code === 'NO_ACCOUNTS_ADDED') return new Error('The application at Enable Banking has no account linked yet. Link your Revolut account there (API applications, Activate by linking accounts)');
-    if (code === 'UNAUTHORIZED_IP') return new Error('The application at Enable Banking may not be used from the address of this server');
+    if (BANK_AWAY.has(code)) return new RetryLaterError(`Revolut is not responding to Enable Banking right now (${own}).`, new Date(ctx.now().getTime() + REST_MS / 6));
+    if (code === 'WRONG_TRANSACTIONS_PERIOD') return new Error('Revolut only provides transactions older than 90 days right after you grant access. Renew it with this source\'s button');
+    if (code === 'REDIRECT_URI_NOT_ALLOWED') return new Error(`Enable Banking doesn't know this WealthView's address. Add this to the application's redirect URLs: ${body?.redirect_url ?? ''}`);
+    if (code === 'NO_ACCOUNTS_ADDED') return new Error('The Enable Banking application has no linked account yet. Link your Revolut account there (API applications, Activate by linking accounts)');
+    if (code === 'UNAUTHORIZED_IP') return new Error('The Enable Banking application isn\'t allowed from this server\'s IP address');
     // Without a code it is the access, unless the application itself is asked about.
-    if (error.status === 401 || error.status === 403) return code === '' && path.startsWith('/accounts') ? new ConsentNeededError() : new Error(`Enable Banking does not accept the application (${own}). The application ID and the private key have to belong together, the application has to be active, and the clock of this server right`);
+    if (error.status === 401 || error.status === 403) return code === '' && path.startsWith('/accounts') ? new ConsentNeededError() : new Error(`Enable Banking rejected the application (${own}). The application ID and private key must match, the application must be active, and this server's clock must be correct`);
     return error;
   };
   const call = async <T>(path: string, body?: object): Promise<T> => {

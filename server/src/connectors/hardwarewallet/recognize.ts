@@ -70,7 +70,7 @@ export async function recognizeWallet(ctx: SyncContext, text: string): Promise<R
   const address = EVM.exec(text)?.[0];
   if (xpub === undefined) {
     if (address !== undefined) return [ethereum(address.toLowerCase())];
-    if (BITCOIN_ADDRESS.test(text.trim())) throw new Error('This is one single address. A Bitcoin wallet takes a new one for every payment, so WealthView needs its public key: it starts with xpub, ypub or zpub');
+    if (BITCOIN_ADDRESS.test(text.trim())) throw new Error('This is a single address. Bitcoin wallets use a new address for every payment, so WealthView needs the public key, which starts with xpub, ypub or zpub');
     throw new Error('This is neither a public key (xpub, ypub, zpub) nor an address that starts with 0x');
   }
   const type = PREFIXES[xpub.slice(0, 4)] ?? DESCRIPTORS.find(([pattern]) => pattern.test(text))?.[1];
@@ -86,5 +86,5 @@ export async function checkAddressType(ctx: SyncContext, xpub: string, chosen: S
   // The others name their type themselves.
   if (!xpub.startsWith('xpub')) return;
   const paid = await paidType(ctx, xpub, [chosen, ...ALL_TYPES.filter((type) => type !== chosen)]);
-  if (paid && paid !== chosen) throw new Error(`This Bitcoin key was paid as ${TYPES[paid]}, not as ${TYPES[chosen]}. Choose that address type`);
+  if (paid && paid !== chosen) throw new Error(`This Bitcoin key is used with ${TYPES[paid]}, not ${TYPES[chosen]}. Choose that address type`);
 }

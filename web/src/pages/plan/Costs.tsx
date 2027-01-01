@@ -45,7 +45,7 @@ export function Costs({ plan, show }: { plan: PlanResponse; show: Show }) {
       <ListRow
         title={cost.name}
         sub={<CostNote cost={cost} today={today} />}
-        end={cost.amount === null ? <span className="sub-warning">amount missing</span> : <Value value={cost.amount} format="money" />}
+        end={cost.amount === null ? <span className="sub-warning">no amount yet</span> : <Value value={cost.amount} format="money" />}
         endSub={cost.amount === null ? undefined : cost.every !== 'month' ? EVERY_WORDS[cost.every] : cost.kind === 'subscription' ? <PerYear value={cost.amount * 12} /> : undefined}
         onClick={() => setEditing(cost)}
       />
@@ -56,7 +56,7 @@ export function Costs({ plan, show }: { plan: PlanResponse; show: Show }) {
   return (
     <Section
       title="Fixed costs"
-      info="What is charged again and again. What does not come every month counts in the month it comes. Tap one to change or delete it."
+      info="Recurring charges. Anything that isn't monthly counts in the month it is due. Tap one to edit or delete it."
       aside={
         <button type="button" className="quiet" onClick={() => setEditing('new')}>
           + Add
@@ -71,12 +71,12 @@ export function Costs({ plan, show }: { plan: PlanResponse; show: Show }) {
       ) : null}
       {plan.again.map((item) => (
         <p key={item.id} className="sub-warning">
-          {item.name} was charged again on {dayText(item.day, today)}, although cancelled: <Value value={item.amount} format="money" />
+          {item.name} was charged again on {dayText(item.day, today)}even though it's canceled: <Value value={item.amount} format="money" />
         </p>
       ))}
       {undo ? (
         <p role="status">
-          {undo.name} is cancelled.{' '}
+          {undo.name} is canceled.{' '}
           <button type="button" className="small" disabled={undoing.busy} onClick={() => void undo.run(undoing.send).then((done) => done && setUndo(null))}>
             Undo
           </button>
@@ -91,7 +91,7 @@ export function Costs({ plan, show }: { plan: PlanResponse; show: Show }) {
             title="Subscriptions"
             sub={
               <>
-                {dearer > 0 ? <span className="sub-warning">{dearer} dearer · </span> : null}
+                {dearer > 0 ? <span className="sub-warning">{dearer} more expensive · </span> : null}
                 {names(subscriptions)}
               </>
             }
@@ -160,7 +160,7 @@ function CostNote({ cost, today }: { cost: PlanCost; today: string }) {
         cost.next && cost.until ? `last in ${monthText(cost.until, today)}` : null,
         cost.before === null ? null : (
           <span className="sub-warning">
-            dearer, was <Amount value={cost.before} />
+            went up, was <Amount value={cost.before} />
           </span>
         ),
       ]}
@@ -168,7 +168,7 @@ function CostNote({ cost, today }: { cost: PlanCost; today: string }) {
   );
 }
 
-const NOTES = { new: 'new, is this one?', unsure: 'not sure' };
+const NOTES = { new: 'new, is this a fixed cost?', unsure: 'not sure' };
 
 /** Found in the bookings: the sure ones are taken with one tap, the others one by one. */
 function Suggestions({ suggestions, today, show, onCancelled }: { suggestions: PlanSuggestion[]; today: string; show: Show; onCancelled(undo: Undo): void }) {
@@ -184,11 +184,11 @@ function Suggestions({ suggestions, today, show, onCancelled }: { suggestions: P
     <div className="plan-found">
       <div className="plan-found-head">
         <span>
-          <b>Found in your bookings</b> <small>not counted yet</small>
+          <b>Found in your transactions</b> <small>not included yet</small>
         </span>
         {sure.length > 0 ? (
           <button type="button" className="primary small" disabled={change.busy} onClick={() => add(sure)}>
-            {sure.length === suggestions.length ? 'Take all' : 'Take the sure ones'}
+            {sure.length === suggestions.length ? 'Add all' : 'Add the certain ones'}
           </button>
         ) : null}
       </div>
@@ -201,8 +201,8 @@ function Suggestions({ suggestions, today, show, onCancelled }: { suggestions: P
                 {dayText(item.next, today)}
                 {item.note ? ` · ${NOTES[item.note]}` : ''}
                 {' · '}
-                <button type="button" className="quiet" aria-label={`Cancelled: ${item.name}`} disabled={change.busy} onClick={() => void cancel(item)}>
-                  Cancelled?
+                <button type="button" className="quiet" aria-label={`Canceled: ${item.name}`} disabled={change.busy} onClick={() => void cancel(item)}>
+                  Canceled?
                 </button>
               </small>
             </span>
@@ -295,17 +295,17 @@ export function CostSheet({ cost, others, today, show, onCancelled, onClose }: C
         <Field label="Name" htmlFor="cost-name">
           <input id="cost-name" value={name} maxLength={60} autoComplete="off" onChange={(event) => setName(event.target.value)} />
         </Field>
-        <AmountField id="cost-amount" label={newEveryYear && cost?.asked ? `Amount in ${cost.asked.year}, CHF` : 'Amount in CHF'} value={amount} onChange={setAmount} error={value === undefined ? 'e.g. 12.50, or empty while it is not known' : null} />
+        <AmountField id="cost-amount" label={newEveryYear && cost?.asked ? `Amount in ${cost.asked.year}, CHF` : 'Amount in CHF'} value={amount} onChange={setAmount} error={value === undefined ? 'e.g. 12.50, or leave empty if you don\'t know yet' : null} />
         <label className="plan-switch">
-          Another amount every year
+          Amount changes every year
           <input type="checkbox" className="switch" checked={newEveryYear} onChange={(event) => setNewEveryYear(event.target.checked)} />
         </label>
         <Field label="Every">
           <Segmented<PlanEvery> label="Every" options={EVERY} value={every} onChange={setEvery} labels={{ month: 'Month', halfyear: '6 months', year: 'Year' }} />
         </Field>
         <div className="plan-pair">
-          <Field label="Next charged" htmlFor="cost-next">
-            <DayField id="cost-next" label="Next charged" value={next} min={today} max={addDays(today, 730)} onChange={setNext} />
+          <Field label="Next charge" htmlFor="cost-next">
+            <DayField id="cost-next" label="Next charge" value={next} min={today} max={addDays(today, 730)} onChange={setNext} />
           </Field>
           <Field label="Last month" htmlFor="cost-until">
             <Select id="cost-until" value={until} onChange={(event) => setUntil(event.target.value)}>
@@ -320,12 +320,12 @@ export function CostSheet({ cost, others, today, show, onCancelled, onClose }: C
         </div>
         {twin ? (
           <p className="sub-warning" role="status">
-            Already there: {twin.name}, <Amount value={twin.amount!} /> on {dayText(twin.next!, today)}
+            Already added: {twin.name}, <Amount value={twin.amount!} /> on {dayText(twin.next!, today)}
           </p>
         ) : null}
         {cost && HEALTH_INSURANCE.test(cost.name) ? (
           <p className="sub">
-            <Link to={`/tax?year=${billYear(cost, today)}`}>Upload the bill of {billYear(cost, today)}</Link>, it is then with your papers for the taxes.
+            <Link to={`/tax?year=${billYear(cost, today)}`}>Upload the bill for {billYear(cost, today)}</Link>to keep it with your tax documents.
           </p>
         ) : null}
         <ActionNote action={change} />
@@ -334,7 +334,7 @@ export function CostSheet({ cost, others, today, show, onCancelled, onClose }: C
             {cost ? 'Save' : 'Add'}
           </button>
           {cost ? (
-            <button type="button" className="quiet" disabled={change.busy || !next} title="You are told when it is charged again" onClick={cancel}>
+            <button type="button" className="quiet" disabled={change.busy || !next} title="You'll be notified if it is charged again" onClick={cancel}>
               Cancelled
             </button>
           ) : null}

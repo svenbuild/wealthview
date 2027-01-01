@@ -31,7 +31,7 @@ export function passwordProblem(password: string, options: { demo: boolean }): s
   if (password.length === 0) return 'The password must not be empty';
   // Counted like the login counts it (an emoji is 2), so a password that is accepted here can always log in.
   if (password.length > MAX_PASSWORD_LENGTH) return `The password is too long (at most ${MAX_PASSWORD_LENGTH} characters, an emoji counts as 2)`;
-  if (!options.demo && repeatsItself(password)) return 'The password only repeats a short piece, which is easy to guess';
+  if (!options.demo && repeatsItself(password)) return 'The password just repeats a short sequence, which is easy to guess';
   return null;
 }
 

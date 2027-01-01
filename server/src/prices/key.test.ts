@@ -39,11 +39,11 @@ describe('the key for CoinGecko', () => {
   });
 
   it.each([
-    [401, KEY, /does not accept this key/],
-    [503, KEY, /does not answer/],
-    [429, KEY, /does not answer/],
-    [200, 'two words here', /no key of CoinGecko/],
-    [200, 7, /no key of CoinGecko/],
+    [401, KEY, /rejected this key/],
+    [503, KEY, /is not responding/],
+    [429, KEY, /is not responding/],
+    [200, 'two words here', /not a CoinGecko key/],
+    [200, 7, /not a CoinGecko key/],
   ])('is not stored after a %s for %j', async (status, key, message) => {
     const server = await opened(status);
     const answer = await server.put(key);

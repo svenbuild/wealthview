@@ -77,7 +77,7 @@ export function loadOrCreateMasterKey(path: string, mayCreate: () => boolean): {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
   }
   if (!mayCreate()) {
-    throw new StartError(`The master key ${path} is missing, but the database holds things only it can open (API keys, papers for the taxes). Put your copy of the file back there. If it is lost for good, make a new one with: docker compose run --rm wealthview wv new-master-key. All bookings and numbers stay; the command says what is lost.`);
+    throw new StartError(`The master key ${path} is missing, but the database contains data only it can decrypt (API keys, tax documents). Put your copy of the file back there. If it is lost for good, create a new one with: docker compose run --rm wealthview wv new-master-key. All transactions and numbers are kept. The command tells you what is lost.`);
   }
   const key = generateMasterKey();
   const text = `${key.toString('hex')}

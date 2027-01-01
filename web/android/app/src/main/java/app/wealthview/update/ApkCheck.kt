@@ -15,11 +15,11 @@ class AppFile(val id: String, val versionCode: Long, val signers: Set<String>)
  * a file with another id would be installed as a new app beside this one.
  */
 fun problemOf(update: AppFile?, installed: AppFile, versionCode: Int): UpdateException? = when {
-    update == null -> UpdateException("broken", "The downloaded file is no Android app")
+    update == null -> UpdateException("broken", "The downloaded file is not an Android app")
     update.id != installed.id -> UpdateException("other_app", "The update on this server is for another app (${update.id})")
-    update.versionCode != versionCode.toLong() -> UpdateException("other_version", "The server sent another version than it announced")
+    update.versionCode != versionCode.toLong() -> UpdateException("other_version", "The server sent a different version than announced")
     update.signers.isNotEmpty() && !update.signers.containsAll(installed.signers) ->
-        UpdateException("other_key", "The update on this server is not from the maker of this app. Get the new version where you got this one")
+        UpdateException("other_key", "The update on this server isn't signed by this app's developer. Get the new version from wherever you installed this one")
     else -> null
 }
 

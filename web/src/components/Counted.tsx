@@ -24,7 +24,7 @@ export function Counted({ items }: { items: CountedItem[] }) {
   return (
     <p className="counted">
       <Info
-        label={`Counts ${names}`}
+        label={`Includes ${names}`}
         face={
           <>
             {logos.slice(0, MOST).map((item) => (
@@ -34,7 +34,7 @@ export function Counted({ items }: { items: CountedItem[] }) {
           </>
         }
       >
-        Counts {names}
+        Includes {names}
       </Info>
     </p>
   );

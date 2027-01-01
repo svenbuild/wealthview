@@ -45,7 +45,7 @@ describe('the file with the positions', () => {
     });
   });
 
-  it.each([['another file', 'a;b\n1;2', /no file with the positions/], ['an empty one', HEAD, /no positions/], ['a broken line', `${HEAD}\nx;y`, /not understood/]])('refuses %s', (_name, text, message) => {
+  it.each([['another file', 'a;b\n1;2', /not a positions file/], ['an empty one', HEAD, /no positions/], ['a broken line', `${HEAD}\nx;y`, /could not be read/]])('refuses %s', (_name, text, message) => {
     expect(() => readPositions(Buffer.from(text))).toThrow(message);
   });
 });
@@ -272,7 +272,7 @@ describe('the connector', () => {
   it('keeps a purchase when the price source leaves out its day later', async () => {
     const stored = { ...ctx(config), isKnown: (_account: string, id: string) => [`plan:${WORLD}:2026-07:units`, `plan:${WORLD}:2026-08:units`].includes(id), now: () => new Date('2026-08-07T12:00:00Z') };
     const read = (context: SyncContext) => finanzenInvestConnector.fetchEntries!(context, { checkpoint: null, window: null, cursor: null })[Symbol.asyncIterator]().next();
-    await expect(read(stored)).rejects.toThrow(/left out days/);
+    await expect(read(stored)).rejects.toThrow(/missing days/);
     // Not when the plan was ended since.
     const ended = [...config.plans, { ...config.plans[0], amount: '0', from: '2026-08-01' }];
     for (const plans of [[], ended]) await expect(read({ ...stored, config: { ...config, plans } })).resolves.toBeTruthy();
@@ -294,10 +294,10 @@ describe('the connector', () => {
     const check = (value: Record<string, unknown>) => () => finanzenInvestConnector.checkConfig!(value);
     expect(check(config)).not.toThrow();
     expect(check({})).not.toThrow();
-    expect(check({ cash: '5' })).toThrow(/which day/);
-    expect(check({ plans: [{ ...config.plans[0], from: '2026-99-99' }] })).toThrow(/no day/);
+    expect(check({ cash: '5' })).toThrow(/date of this cash balance/);
+    expect(check({ plans: [{ ...config.plans[0], from: '2026-99-99' }] })).toThrow(/not a valid date/);
     // A year with a digit missing would buy for two thousand years; without a month no page of the fund opened any more.
-    for (const from of ['0026-01-01', '2026']) expect(check({ plans: [{ ...config.plans[0], from }] }), from).toThrow(/no day/);
-    expect(check({ cash: '5', cashDay: '0026-01-01' })).toThrow(/which day/);
+    for (const from of ['0026-01-01', '2026']) expect(check({ plans: [{ ...config.plans[0], from }] }), from).toThrow(/not a valid date/);
+    expect(check({ cash: '5', cashDay: '0026-01-01' })).toThrow(/date of this cash balance/);
   });
 });

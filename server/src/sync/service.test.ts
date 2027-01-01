@@ -595,10 +595,10 @@ describe('checks before a source is saved', () => {
     const sameKey = { btcWallets: [{ label: 'Cold', xpub: XPUB, scriptType: 'p2wpkh' }] };
     await expect(context.sync.checkNewSource('onekey', sameKey, {})).rejects.toMatchObject({
       statusCode: 400,
-      message: 'The source was not saved: "Cold" is already read by the source "OneKey"; a second source would count its data twice',
+      message: 'The source was not saved: "Cold" is already connected through the source "OneKey". Adding it again would count its data twice',
     });
     await expect(context.sync.checkNewSource('onekey', { evmAddresses: [{ label: 'Hot', address: ADDRESS, chains: ['1'] }] }, {})).rejects.toMatchObject({
-      message: expect.stringContaining('"Hot Ethereum" is already read by the source "OneKey"'),
+      message: expect.stringContaining('"Hot Ethereum" is already connected through the source "OneKey"'),
     });
     // Another address type of the same key and the address on another chain are other accounts.
     const other = { btcWallets: [{ label: 'Taproot', xpub: XPUB, scriptType: 'p2tr' }], evmAddresses: [{ label: 'Arb', address: ADDRESS, chains: ['42161'] }] };
@@ -616,7 +616,7 @@ describe('checks before a source is saved', () => {
     const config = { btcWallets: [{ label: 'Cold', xpub: XPUB, scriptType: 'p2wpkh' }] };
     insertSource(context.db, { id, kind: 'onekey', name: 'Second', config, secretEnc: null, enabled: true, syncIntervalMin: 360, createdAt: '2026-01-01T00:00:00.000Z' });
     await syncAndWait(context, id);
-    expect(getSyncState(context.db, id)!.lastError).toMatch(/"Cold" is already read by the source "OneKey"/);
+    expect(getSyncState(context.db, id)!.lastError).toMatch(/"Cold" is already connected through the source "OneKey"/);
     expect(listAccounts(context.db, id)).toEqual([]);
   });
 
@@ -626,7 +626,7 @@ describe('checks before a source is saved', () => {
     const sync = createSyncService({ ...context, http: kraken.http, log: silentLog });
     await expect(sync.checkNewSource('kraken', {}, TEST_SECRETS)).rejects.toMatchObject({
       statusCode: 400,
-      message: expect.stringContaining('it may do more than read'),
+      message: expect.stringContaining('it is not read-only'),
     });
   });
 
@@ -688,7 +688,7 @@ describe('checks before a source is saved', () => {
     expect(listEntries(context.db).rows.map((entry) => entry.accountId)).toEqual([original.id]);
     expect(reconcile(context.db).map((row) => row.accountId)).not.toContain(repeated.id);
     expect(duplicateNotes(context.db, secondId)).toEqual([
-      '"Cold" is also read by the source "OneKey", added earlier, so its data is left out here and nothing counts twice. Remove it from this source, or remove one of the two sources.',
+      '"Cold" is also connected through the source "OneKey", which was added earlier. Its data is ignored here so nothing counts twice. Remove it from this source, or remove one of the two sources.',
     ]);
     expect(duplicateNotes(context.db, id)).toEqual([]);
     // Nothing is deleted: without the older source the other one counts again.
@@ -706,7 +706,7 @@ describe('checks before a source is saved', () => {
     const second = addSource(context, 'kraken', 'src-z-second');
     await syncAndWait(context, second);
     expect(listEntries(context.db).total).toBe(counted);
-    expect(duplicateNotes(context.db, second)).toEqual([expect.stringContaining('"Spot" is also read by the source "Kraken"')]);
+    expect(duplicateNotes(context.db, second)).toEqual([expect.stringContaining('"Spot" is also connected through the source "Kraken"')]);
     // The old one goes (its key has expired): the new one counts.
     await context.sync.removeSource(first);
     expect(listEntries(context.db).total).toBe(counted);

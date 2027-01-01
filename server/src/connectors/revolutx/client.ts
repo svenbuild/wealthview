@@ -26,10 +26,10 @@ export interface RevolutXClient {
 /** What a refusal of Revolut X means and what to do (its spec, 2026-12-31). Its own words stand in brackets. */
 function refusal(error: HttpError): Error {
   const own = said(error.body, 'message') || `HTTP ${error.status}`;
-  if (/timestamp/i.test(own)) return new Error(`The clock of this server is wrong, so Revolut X refuses every question (${own}). Set its date and time`);
-  if (error.status === 401 && /whitelist|\bIP\b/i.test(own)) return new Error(`This Revolut X key may not be used from the address of this server (${own}). Add the address to the key at Revolut X`);
-  if (error.status === 401) return new Error(`Revolut X does not accept the key (${own}). It was deleted or has expired, or the private key does not belong to the public key you entered at Revolut X`);
-  if (error.status === 403) return new Error(`The Revolut X key may not read this (${own}). Make one that may read balances and transactions, and nothing else`);
+  if (/timestamp/i.test(own)) return new Error(`This server's clock is wrong, so Revolut X rejects every request (${own}). Correct its date and time`);
+  if (error.status === 401 && /whitelist|\bIP\b/i.test(own)) return new Error(`This Revolut X key isn't allowed from this server's IP address (${own}). Add the address to the key in Revolut X`);
+  if (error.status === 401) return new Error(`Revolut X rejected the key (${own}). It was deleted or has expired, or the private key doesn't match the public key you entered in Revolut X`);
+  if (error.status === 403) return new Error(`The Revolut X key doesn't have permission to read this (${own}). Create one that can read balances and transactions, and nothing else`);
   return error;
 }
 

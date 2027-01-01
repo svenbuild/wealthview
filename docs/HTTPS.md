@@ -1,24 +1,24 @@
-# https and reverse proxy
+# HTTPS and reverse proxy
 
-At home `http://<address>:8080` works, with a note on the login page. Without https others in the same network can read along, also the password. The login cookie then also goes to other services on the same machine (another port), because browsers do not separate that. From outside WealthView only lets you in over https.
+At home, `http://<address>:8080` works, with a note on the login page. Without https, others on the same network can read everything you send, including the password. Your browser also sends the login cookie to other services on the same machine, because browsers do not keep ports apart. From outside, WealthView only lets you in over https.
 
-## Only for yourself: Tailscale (the easiest way)
+## Just for you: Tailscale (the easiest way)
 
-No name, no open port, no certificate: install [Tailscale](https://tailscale.com/download) on the machine and on your phone or laptop, sign in on both with the same account, then open `http://<name of the machine>:8080` from anywhere. Tailscale encrypts the way, so http is fine. `tailscale serve --bg 8080` gives an https address on top.
+No domain, no open port, no certificate: install [Tailscale](https://tailscale.com/download) on the server and on your phone or laptop, sign in to both with the same account, then open `http://<server's name>:8080` from anywhere. Tailscale encrypts the connection, so http is fine. If you also want an https address, run `tailscale serve --bg 8080`.
 
-## With a name of your own
+## With your own domain
 
-You need a name of your own, for example `wealth.example.com`, that points to the address of your internet connection, and a program in front of WealthView that does the https (a reverse proxy). In your router ports 80 and 443 have to lead to the machine ("port forwarding"). WealthView wants the whole name: a path like `example.com/wealth` does not work.
+You need a domain name, for example `wealth.example.com`, that points to the address of your internet connection, and a program in front of WealthView that handles https (a reverse proxy). Your router has to send ports 80 and 443 to the server ("port forwarding"). WealthView needs its own hostname: a path like `example.com/wealth` does not work.
 
-In every case below:
+For every option below:
 
-- Change the port in `compose.yml` to `"127.0.0.1:8080:8080"`, so nobody goes around the proxy: there the limit of 5 wrong passwords would not hold.
-- Set `WV_TRUST_PROXY` to the address the proxy has for WealthView. Without it all visitors look like one, and the wrong passwords of a stranger lock you out too. WealthView writes the right address into its log when it is missing. `uniquelocal` means every private address and is right while only the proxy can reach WealthView.
-- The proxy has to **overwrite** `X-Forwarded-For` with the address of the visitor and to pass uploads up to 150 MB.
+- Change the port in `compose.yml` to `"127.0.0.1:8080:8080"`, so nobody can bypass the proxy. Otherwise the limit of 5 wrong passwords would not hold.
+- Set `WV_TRUST_PROXY` to the proxy's address as WealthView sees it. Without it, all visitors look like one, and a stranger's wrong passwords lock you out too. If it is missing, WealthView writes the right address to its log. `uniquelocal` means any private address, and is fine as long as only the proxy can reach WealthView.
+- The proxy must **overwrite** `X-Forwarded-For` with the visitor's address and allow uploads of up to 150 MB.
 
-### Caddy in the same file (the shortest way)
+### Caddy alongside WealthView (the quickest way)
 
-Caddy gets and renews the certificate by itself; ports 80 and 443 have to be reachable. Save this as `compose.override.yml` beside `compose.yml`, with your name in it, then run `docker compose up -d`. Docker uses both files, and `compose.yml` stays as it came:
+Caddy gets and renews the certificate automatically. Ports 80 and 443 must be reachable. Save this as `compose.override.yml` next to `compose.yml`, with your own domain in it, then run `docker compose up -d`. Docker uses both files, and `compose.yml` stays unchanged:
 
 ```yaml
 services:
@@ -39,12 +39,12 @@ services:
 volumes:
   caddy:
 networks:
-  # Without it all visitors over IPv6 look like one and share one login limit.
+  # Without this, all IPv6 visitors look like one and share one login limit.
   default:
     enable_ipv6: true
 ```
 
-### Caddy that runs already
+### Caddy you already run
 
 ```
 wealth.example.com {
@@ -77,13 +77,13 @@ server {
 }
 ```
 
-In Nginx Proxy Manager: Proxy Host, scheme `http`, port `8080`, on the tab SSL a certificate with "Force SSL", and under Advanced `client_max_body_size 150m;`.
+In Nginx Proxy Manager: add a Proxy Host with scheme `http` and port `8080`, choose a certificate with "Force SSL" on the SSL tab, and enter `client_max_body_size 150m;` under Advanced.
 
-A proxy on the same machine outside Docker reaches WealthView through the gateway of its Docker network, for example `172.18.0.1`. The log names it.
+A proxy on the same machine but outside Docker reaches WealthView through the gateway of its Docker network, for example `172.18.0.1`. The log shows the address.
 
 ### Traefik
 
-WealthView and Traefik have to share a Docker network. On the service `wealthview`:
+WealthView and Traefik must share a Docker network. Add this to the `wealthview` service:
 
 ```yaml
     labels:
@@ -94,12 +94,12 @@ WealthView and Traefik have to share a Docker network. On the service `wealthvie
       traefik.http.services.wealthview.loadbalancer.server.port: "8080"
 ```
 
-with the names of your entry point and certificate resolver.
+Use the names of your own entry point and certificate resolver.
 
 ### Cloudflare Tunnel
 
-No open port. Networking, Tunnels, Create a tunnel, then on the tab Routes: Add route, Published application, service URL `http://wealthview:8080`. Run the connector it shows as a container in the same compose file and set `WV_TRUST_PROXY: uniquelocal`. Cloudflare decrypts the traffic on its servers, so it could read everything, and its free plan takes uploads up to 100 MB. ([its documentation](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/get-started/create-remote-tunnel/), read on 2026-12-31, not tried here)
+This needs no open port. Go to Networking, Tunnels, Create a tunnel, then on the Routes tab: Add route, Published application, service URL `http://wealthview:8080`. Run the connector it shows as a container in the same compose file and set `WV_TRUST_PROXY: uniquelocal`. Cloudflare decrypts the traffic on its servers, so it could read everything. Its free plan allows uploads of up to 100 MB. (Based on [Cloudflare's documentation](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/get-started/create-remote-tunnel/) as of 2026-12-31, not tested.)
 
-## Check
+## Check that it works
 
-Log in from outside, then `docker logs wealthview 2>&1 | grep remoteAddress | tail -1`: it has to show your own address, not that of the proxy.
+Log in from outside, then `docker logs wealthview 2>&1 | grep remoteAddress | tail -1`: it should show your own address, not the proxy's.

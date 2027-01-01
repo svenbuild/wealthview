@@ -22,15 +22,15 @@ it('is optional while every coin has a price', async () => {
 it('names the coins it can bring a price for, and is stored only when it works', async () => {
   let works = false;
   const calls = await opened('off', ['LEO', 'GT', 'KCS', 'QRL'].map(unpriced), (call) =>
-    call.name === 'removeCoingecko' ? { state: 'off' } : call.name !== 'updateCoingecko' ? undefined : works ? { state: 'on' } : Response.json({ error: 'bad_request', message: 'CoinGecko does not accept this key' }, { status: 400 }),
+    call.name === 'removeCoingecko' ? { state: 'off' } : call.name !== 'updateCoingecko' ? undefined : works ? { state: 'on' } : Response.json({ error: 'bad_request', message: 'CoinGecko rejected this key' }, { status: 400 }),
   );
   expect(group().getByText('May have a price for LEO, GT, KCS and 1 more')).toBeTruthy();
   fireEvent.click(group().getByRole('button', { name: 'Add key' }));
-  expect(group().getByRole('link', { name: 'Make a free one at CoinGecko' })).toBeTruthy();
+  expect(group().getByRole('link', { name: 'Create a free key at CoinGecko' })).toBeTruthy();
   fireEvent.change(group().getByLabelText('Key'), { target: { value: ' CG-invented ' } });
   const save = () => fireEvent.click(group().getByRole('button', { name: 'Test and save' }));
   save();
-  expect(await group().findByText('CoinGecko does not accept this key')).toBeTruthy();
+  expect(await group().findByText('CoinGecko rejected this key')).toBeTruthy();
   works = true;
   save();
   expect(await group().findByText('On, powered by CoinGecko')).toBeTruthy();
@@ -42,6 +42,6 @@ it('names the coins it can bring a price for, and is stored only when it works',
 
 it('has nothing to fill in when the server has one', async () => {
   await opened('server', []);
-  expect(group().getByText('Set up on this server')).toBeTruthy();
+  expect(group().getByText('Configured on the server')).toBeTruthy();
   expect(group().queryByRole('button', { name: 'Add key' })).toBeNull();
 });

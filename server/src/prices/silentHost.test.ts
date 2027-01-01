@@ -92,7 +92,7 @@ function world(assets = ASSETS) {
     settings: db.prepare("SELECT * FROM setting WHERE key LIKE 'price%' ORDER BY key").all(),
   });
   const callsTo = (host: Host) => calls.filter((call) => call.url.host === host).length;
-  const outageLogs = () => warnings.filter((message) => message.includes('does not answer'));
+  const outageLogs = () => warnings.filter((message) => message.includes('is not responding'));
   return { db, service, state, calls, stored, callsTo, outageLogs };
 }
 
@@ -140,7 +140,7 @@ describe('a price host that does not answer', () => {
     const { service, state, outageLogs } = world();
     state.down = 'api.kraken.com';
     await service.refresh('all');
-    expect(outageLogs()).toEqual(['Price provider kraken-usd does not answer, skipped until the next refresh']);
+    expect(outageLogs()).toEqual(['Price provider kraken-usd is not responding, skipped until the next refresh']);
     state.down = null;
     await service.refresh('all');
     expect(outageLogs()).toHaveLength(1);

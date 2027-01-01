@@ -1,9 +1,9 @@
-# By hand
+# Manual entry
 
-For what no source reads: cash, another bank, a coin on an exchange WealthView does not know.
+For anything no source covers: cash, another bank, a coin on an exchange WealthView does not support.
 
-**Add source**, **By hand**: what (the code of a currency or a coin, like `CHF`, `EUR`, `BTC`), how much, and since when. What you paid and where it is can be added.
+**Add source**, **Manual entry**: enter what it is (a currency or coin code, like `CHF`, `EUR`, `BTC`), how much, and since when. You can also add what you paid and where it is kept.
 
-Every other kind of entry (sale, income, fee, transfer between two accounts) is under **Transactions**, **Add entry**.
+All other types of entries (sale, income, fee, transfer between two accounts) are under **Transactions**, **Add entry**.
 
-**Good to know:** prices are found by themselves. Times are Swiss time, from 2009 on, never in the future. Funds and shares cannot be entered by hand.
+**Good to know:** WealthView looks up prices automatically. Times are Swiss time, from 2009 on, never in the future. You cannot enter funds and shares by hand.

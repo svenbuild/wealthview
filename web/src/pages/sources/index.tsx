@@ -63,7 +63,7 @@ async function syncSource(source: SourceDto): Promise<string> {
 
 /** Status in a dot and one plain line. */
 function statusOf(source: SourceDto): { tone: StatusTone; label: string } {
-  if (source.consent && !source.consent.validUntil) return { tone: 'off', label: 'Waits for your permission at the bank' };
+  if (source.consent && !source.consent.validUntil) return { tone: 'off', label: 'Waiting for your permission at the bank' };
   if (firstImport(source)) return { tone: 'busy', label: 'First import running' };
   switch (source.status) {
     case 'syncing':
@@ -90,7 +90,7 @@ function sourceInfo(source: SourceDto, kindName: string): string {
 
 /** "695 entries, 3 accounts", plus incomplete histories, but only once a sync has finished (a running import is not "incomplete"). */
 function countsText(source: SourceDto): string {
-  if (firstImport(source)) return `${accountCount(source.accounts.length)}, entries are counted when the import ends`;
+  if (firstImport(source)) return `${accountCount(source.accounts.length)}, entries are counted once the import finishes`;
   const open = historySettled(source) ? source.accounts.filter((account) => !account.backfillComplete).length : 0;
   const entries = `${formatCount(source.entriesCount)} ${source.entriesCount === 1 ? 'entry' : 'entries'}`;
   return `${entries}, ${accountCount(source.accounts.length)}${open > 0 ? `, ${open} with incomplete history` : ''}`;
@@ -101,7 +101,7 @@ function mailQuestion({ mailbox, accounts }: SourceDto): string | null {
   if (!mailbox?.address) return null;
   if (mailbox.waiting[0]) return `Which account is ${mailbox.waiting[0].name}?`;
   const gap = accounts.find((account) => mailbox.gaps.some((item) => item.iban === account.externalId));
-  return gap ? `Bookings of ${accountName(gap)} are missing` : mailbox.unread > 0 ? 'Mails of the bank could not be read' : null;
+  return gap ? `Transactions in ${accountName(gap)} are missing` : mailbox.unread > 0 ? 'Some bank emails could not be read' : null;
 }
 
 interface SourceCardProps {
@@ -137,7 +137,7 @@ function Access({ source, onError }: { source: SourceDto; onError(message: strin
   };
   return (
     <span className="source-access">
-      <span className="sub">{!validUntil ? '' : daysLeft < 0 ? 'The access has ended' : `Access until ${formatLongDay(validUntil)}`}</span>
+      <span className="sub">{!validUntil ? '' : daysLeft < 0 ? 'Access has expired' : `Access until ${formatLongDay(validUntil)}`}</span>
       <button type="button" className={daysLeft < RENEW_DAYS ? 'small primary' : 'quiet'} disabled={busy} onClick={() => void allow()}>
         {validUntil ? 'Renew' : 'Allow access'}
       </button>
@@ -170,7 +170,7 @@ function SourceCard({ source, kindName, readsFiles, busy, onSync, onEdit, onFile
         <StatusLabel tone={status.tone}>{status.label}</StatusLabel>
         {running ? (
           <>
-            <span className="sub">{firstImport(source) ? `${importProgress(source)}. The numbers fill in as it reads.` : importProgress(source)}</span>
+            <span className="sub">{firstImport(source) ? `${importProgress(source)}. The numbers fill in as the import continues.` : importProgress(source)}</span>
             <span className={share === null ? 'progress waiting' : 'progress'} role="progressbar" aria-label={`Sync of ${source.name}`} aria-valuenow={share === null ? undefined : Math.round(share * 100)}>
               <span style={share === null ? undefined : { width: `${share * 100}%` }} />
             </span>
@@ -179,14 +179,14 @@ function SourceCard({ source, kindName, readsFiles, busy, onSync, onEdit, onFile
         {source.status === 'error' && source.lastError ? (
           <span className="sub">
             {source.lastError}
-            {source.lastOkAt ? `. Last good sync ${formatTime(source.lastOkAt)}.` : ''}
+            {source.lastOkAt ? `. Last successful sync ${formatTime(source.lastOkAt)}.` : ''}
           </span>
         ) : null}
         {source.status === 'waiting' && source.lastError ? (
           <span className="sub">
             {source.lastError}
             {source.nextTryAt ? ` WealthView will try again at ${formatTime(source.nextTryAt)}.` : ''}
-            {source.lastOkAt ? ` Last good sync ${formatTime(source.lastOkAt)}.` : ''}
+            {source.lastOkAt ? ` Last successful sync ${formatTime(source.lastOkAt)}.` : ''}
           </span>
         ) : null}
         {source.notes.map((note) => (
@@ -306,20 +306,20 @@ export default function SourcesPage() {
     closeSheet(sheetKey(params));
   };
   const picker = (kind: SetupKind) => (waiting ? null : <KindPicker connectors={available} kind={kind} onKind={(next) => open({ add: next })} />);
-  const nameOf = (kind: SetupKind) => available.find((item) => item.kind === kind)?.displayName ?? 'By hand';
+  const nameOf = (kind: SetupKind) => available.find((item) => item.kind === kind)?.displayName ?? 'Manual entry';
   const flow = waiting ? (
     <div className="setup-flow">
       {/* No message over the next setup: on a phone it would cover it. */}
-      <span className="muted">{[added, waiting.length === 0 ? 'The last one.' : `Then ${waiting.map(nameOf).join(', ')}.`].filter(Boolean).join(' ')}</span>
+      <span className="muted">{[added, waiting.length === 0 ? 'This is the last one.' : `Then ${waiting.map(nameOf).join(', ')}.`].filter(Boolean).join(' ')}</span>
       <button type="button" className={editing ? 'primary' : ''} onClick={() => done(null)}>
-        {editing ? (waiting.length === 0 ? 'Done, to the overview' : 'Next') : 'Skip'}
+        {editing ? (waiting.length === 0 ? 'Done, go to Overview' : 'Next') : 'Skip'}
       </button>
     </div>
   ) : null;
 
   return (
     <ManagePage>
-      <PageHeader title="Sources" info="The banks, brokers, exchanges and wallets WealthView reads from. Sync intervals are set in Settings. API keys are stored encrypted and never shown again.">
+      <PageHeader title="Sources" info="The banks, brokers, exchanges and wallets connected to WealthView. You can change sync intervals in Settings. API keys are stored encrypted and never shown again.">
         {list.length === 0 ? null : (
           <button type="button" className="primary icon-button" disabled={available.length === 0} onClick={add}>
             <Icon name="Plus" size={18} />
@@ -327,11 +327,11 @@ export default function SourcesPage() {
           </button>
         )}
       </PageHeader>
-      <Notice text={notice ?? sync.message ?? (params.get('bank') ? 'Access allowed. The bookings arrive with the sync that runs now.' : null)} />
+      <Notice text={notice ?? sync.message ?? (params.get('bank') ? 'Access granted. Your transactions are being imported now.' : null)} />
       {sync.error ? <ActionNote action={sync} /> : null}
       {params.get('bankError') ? (
         <p className="note note-problem" role="alert">
-          {askedBank ? params.get('bankError') : 'The bank did not allow the access. Start it again here.'}
+          {askedBank ? params.get('bankError') : 'The bank didn\'t grant access. Try again here.'}
         </p>
       ) : null}
       <PageState loading={sources.loading} error={sources.error ?? connectors.error} />
@@ -387,7 +387,7 @@ export default function SourcesPage() {
         />
       ) : null}
       {addKind === 'manual' ? (
-        <Sheet title="Add by hand" onClose={() => open({})}>
+        <Sheet title="Add manually" onClose={() => open({})}>
           {picker('manual')}
           <ManualSetup
             onDone={done}

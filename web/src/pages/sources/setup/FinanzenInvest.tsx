@@ -19,20 +19,20 @@ export function FinanzenInvestSetup({ source, onCreated, onChanged }: SetupProps
     });
   return (
     <Steps>
-      <Step number={1} title="Drop the file with your positions" done={hasFile}>
+      <Step number={1} title="Import your positions file" done={hasFile}>
         {hasFile ? null : (
           <>
             <OpenPage link="finanzenInvest">Open Finanzen Invest</OpenPage>
             <p>
-              Open <b>Positionen</b> and press the arrow down at the top right.
+              Open <b>Positionen</b> and click the download arrow at the top right.
             </p>
           </>
         )}
-        <DropFiles label="File with your positions" text={hasFile ? 'Add a newer file' : 'Drop the file here, or pick it'} busy={action.busy} accept=".csv" onFiles={read} />
+        <DropFiles label="Positions file" text={hasFile ? 'Add a newer file' : 'Drop the file here or choose it'} busy={action.busy} accept=".csv" onFiles={read} />
         <ActionNote action={action} />
       </Step>
       <Step number={2} title="Savings plans" optional={open.length > 0} waits={!hasFile} done={hasFile && open.length === 0}>
-        {!hasFile || !source ? null : open.length === 0 ? <p>Every fund is known from your bank or from a plan.</p> : <Plans source={source} funds={open} onChanged={onChanged} />}
+        {!hasFile || !source ? null : open.length === 0 ? <p>All funds are already covered by your bank or a savings plan.</p> : <Plans source={source} funds={open} onChanged={onChanged} />}
       </Step>
     </Steps>
   );
@@ -67,16 +67,16 @@ function Plans({ source, funds, onChanged }: { source: SourceDto; funds: FundWit
     >
       <p className="lead">
         Which of these do you buy every month?
-        <Info>WealthView then adds the purchases by itself at the price of the day. The next file with your positions makes them exact.</Info>
+        <Info>WealthView then adds the purchases automatically at that day's price. Your next positions file corrects them to the exact amounts.</Info>
       </p>
       <div className="plan-rows">
         <span />
-        <small>EUR a month</small>
+        <small>EUR per month</small>
         <small>On day</small>
         {funds.map(({ isin, name }) => (
           <div key={isin} className="plan-row">
             <span>{name}</span>
-            <input inputMode="decimal" aria-label={`EUR a month for ${name}`} value={of(isin).amount} onChange={(event) => setPlans({ ...plans, [isin]: { ...of(isin), amount: event.target.value } })} />
+            <input inputMode="decimal" aria-label={`EUR per month for ${name}`} value={of(isin).amount} onChange={(event) => setPlans({ ...plans, [isin]: { ...of(isin), amount: event.target.value } })} />
             <input inputMode="numeric" aria-label={`Day of the month for ${name}`} value={of(isin).day} onChange={(event) => setPlans({ ...plans, [isin]: { ...of(isin), day: event.target.value } })} />
           </div>
         ))}

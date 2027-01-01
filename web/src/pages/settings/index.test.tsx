@@ -25,7 +25,7 @@ describe('settings page', () => {
     const input = screen.getByLabelText('CoinGecko id of MOON');
     fireEvent.change(input, { target: { value: 'Moon Token' } });
     fireEvent.click(within(assetRow('MOON')).getByRole('button', { name: 'Save' }));
-    expect(screen.getByText(/Use the id from the CoinGecko address/)).toBeTruthy();
+    expect(screen.getByText(/Use the ID from the CoinGecko page address/)).toBeTruthy();
     expect(callsOf(calls, 'updateAssetSettings')).toHaveLength(0);
 
     fireEvent.change(input, { target: { value: ' Moon-Token ' } });
@@ -176,10 +176,10 @@ describe('settings page', () => {
   it('asks for a copy of the master key until told there is one, and shows the key nowhere', async () => {
     const calls = stubApi((call) => (call.name === 'settings' ? { ...settings, masterKey: { copied: false } } : undefined));
     await renderApp('/settings');
-    expect(screen.getByText('No copy yet')).toBeTruthy();
+    expect(screen.getByText('Not backed up yet')).toBeTruthy();
     expect(screen.getByText('docker exec wealthview cat /data/master.key')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'I have a copy' }));
-    expect(await screen.findByText('You have a copy')).toBeTruthy();
+    expect(await screen.findByText('Backed up')).toBeTruthy();
     expect(callsOf(calls, 'setMasterKeyCopied')).toHaveLength(1);
     expect(screen.queryByText('docker exec wealthview cat /data/master.key')).toBeNull();
   });

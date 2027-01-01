@@ -45,7 +45,7 @@ describe('a file', () => {
   it('of nobody known is refused and leaves nothing behind', async () => {
     const app = await server();
     const answer = await app.drop('photo.jpg', 'hello');
-    expect([answer.status, String(answer.body.message)]).toEqual([400, expect.stringContaining('does not know this file')]);
+    expect([answer.status, String(answer.body.message)]).toEqual([400, expect.stringContaining('doesn\'t recognize this file')]);
     expect(await app.sources()).toEqual([]);
   });
 
@@ -82,7 +82,7 @@ describe('a key made here', () => {
     const app = await server(() => jsonResponse({}, 401));
     const { publicKey } = await app.keyOf('revolutx');
     const answer = await app.send('POST', '/api/sources', { kind: 'revolutx', name: 'Revolut X', config: {}, secrets: { apiKey: 'a'.repeat(64) }, ownKey: true });
-    expect([answer.status, String(answer.body.message)]).toEqual([400, expect.stringContaining('does not accept the key')]);
+    expect([answer.status, String(answer.body.message)]).toEqual([400, expect.stringContaining('rejected the key')]);
     expect((await app.keyOf('revolutx')).publicKey).toBe(publicKey);
     expect(await app.sources()).toEqual([]);
   });
@@ -115,7 +115,7 @@ describe('Revolut without a public https address', () => {
     const { state, redirect_url } = JSON.parse(app.calls.find((call) => call.url.pathname === '/auth')!.body!) as { state: string; redirect_url: string };
     expect(redirect_url).toBe(RETURN);
     expect((await app.send('POST', '/api/bank/return', { address: 'nonsense' })).status).toBe(400);
-    expect((await app.send('POST', '/api/bank/return', { address: `${RETURN}?error=access_denied&state=${state}` })).body.message).toBe('The access was not allowed');
+    expect((await app.send('POST', '/api/bank/return', { address: `${RETURN}?error=access_denied&state=${state}` })).body.message).toBe('Access was not granted');
     expect((await app.send('POST', '/api/bank/return', { address: ` ${RETURN}?state=${state}&code=good ` })).status).toBe(200);
     await app.sync.idle();
     expect((await app.sources())[0]!.consent).toEqual({ validUntil: '2026-09-01T00:00:00Z' });
@@ -123,9 +123,9 @@ describe('Revolut without a public https address', () => {
 
   it('says at once what is wrong with the application', async () => {
     const message = async (application: object) => String((await create(await server(bank(application)))).body.message);
-    expect(await message({ environment: 'SANDBOX' })).toContain('Register one with Production');
-    expect(await message({ redirect_urls: ['https://other.example/'] })).toContain(`Enter there: ${RETURN}`);
-    expect(String((await create(await server(() => jsonResponse({}, 401)))).body.message)).toContain('does not accept the application');
+    expect(await message({ environment: 'SANDBOX' })).toContain('Register one for Production');
+    expect(await message({ redirect_urls: ['https://other.example/'] })).toContain(`Enter this one there: ${RETURN}`);
+    expect(String((await create(await server(() => jsonResponse({}, 401)))).body.message)).toContain('rejected the application');
   });
 
   it('says that the account has to be linked there first when none comes', async () => {

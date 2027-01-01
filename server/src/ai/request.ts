@@ -33,14 +33,14 @@ export async function askJson(address: string, { headers, body, allowPrivate, ti
   const url = new URL(address);
   const host = url.hostname.replace(/^\[|\]$/g, '');
   // Without TLS the key and the words could be read on the way.
-  if (url.protocol !== 'https:' && !allowPrivate) throw new AiError('The address must start with https. An AI on the own network has to be allowed on the server first (WV_ALLOW_PRIVATE_SERVERS)', true);
+  if (url.protocol !== 'https:' && !allowPrivate) throw new AiError('The address must start with https. To use an AI on your own network, allow it on the server first (WV_ALLOW_PRIVATE_SERVERS)', true);
   const found = await lookup(host, { all: true }).catch(() => {
     throw new AiError(`${host} was not found`, true);
   });
-  if (!allowPrivate && found.some((item) => !isPublicAddress(item.address))) throw new AiError(`${host} is no server in the internet. An AI on the own network has to be allowed on the server first (WV_ALLOW_PRIVATE_SERVERS)`, true);
-  if (url.protocol !== 'https:' && found.some((item) => isPublicAddress(item.address))) throw new AiError('An AI in the internet needs an address with https', true);
+  if (!allowPrivate && found.some((item) => !isPublicAddress(item.address))) throw new AiError(`${host} is not on the internet. To use an AI on your own network, allow it on the server first (WV_ALLOW_PRIVATE_SERVERS)`, true);
+  if (url.protocol !== 'https:' && found.some((item) => isPublicAddress(item.address))) throw new AiError('An AI on the internet needs an https address', true);
   const text = JSON.stringify(body);
-  const silent = () => new AiError(`${host} does not answer`);
+  const silent = () => new AiError(`${host} is not responding`);
   return new Promise((resolve, reject) => {
     const request = (url.protocol === 'https:' ? tlsRequest : plainRequest)(
       {

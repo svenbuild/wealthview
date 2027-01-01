@@ -83,7 +83,7 @@ export function FeeSwitch() {
         {mode === 'after' ? 'After fees' : 'Before fees'}
       </button>
       <Info>
-        {mode === 'after' ? 'Every fee is taken off the gain of what it was paid for.' : 'The gains as if no fee had been paid.'} Tap the text for the other way. What a fund takes for itself is in its price already and cannot be left out.
+        {mode === 'after' ? 'Each fee is subtracted from the gain of the asset it was paid for.' : 'Gains as if you had paid no fees.'} Tap the text to switch. A fund's own costs are already part of its price and can't be excluded.
       </Info>
     </span>
   );
@@ -164,8 +164,7 @@ export function NetInvestedNote({ value, currency }: { value: number; currency: 
   return (
     <>
       Net invested is below zero: <Value value={-value} format="money" currency={currency} />
-      {currencyCodesShown() ? '' : ` ${currency}`} more went out than came in. Coins sent to a wallet that is not
-      connected count as withdrawn until you add it as a source.
+      {currencyCodesShown() ? '' : ` ${currency}`} more was withdrawn than paid in. Coins sent to a wallet that isn't connected count as withdrawn until you add it as a source.
     </>
   );
 }

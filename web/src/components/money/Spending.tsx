@@ -29,7 +29,7 @@ export function Spending({ data, month, shops, onShops, onChanged }: { shops: nu
     <Section
       title="Where it went"
       className="side"
-      info="The app sorts by the name of the shop. Wrong? Open the booking and pick another category: it then counts for every booking of that shop."
+      info="Transactions are sorted by shop name. Is one wrong? Open the transaction and pick another category. It then applies to every transaction with that shop."
       aside={
         <button type="button" className="quiet" onClick={() => setEditing(true)}>
           Categories
@@ -42,11 +42,11 @@ export function Spending({ data, month, shops, onShops, onChanged }: { shops: nu
         currency={currency}
         icon={(row) => <WayIcon name={ICONS[row.key] ?? 'More'} size={24} />}
         linkTo={(row) => `/transactions?${new URLSearchParams({ category: row.key, ...span(month.month) })}`}
-        empty="Nothing spent this month"
+        empty="No spending this month"
       />
-      {shops > 0 ? <ListRow className="rest" icon={<WayIcon name="More" />} title={shops === 1 ? '1 shop to sort' : `${shops} shops to sort`} sub="Say once what it is" onClick={onShops} /> : null}
+      {shops > 0 ? <ListRow className="rest" icon={<WayIcon name="More" />} title={shops === 1 ? '1 shop to sort' : `${shops} shops to sort`} sub="Tell WealthView once what it is" onClick={onShops} /> : null}
       {Math.abs(month.invested) >= 0.005 ? (
-        <ListRow className="rest" icon={<WayIcon name="Investments" />} title={month.invested > 0 ? 'Put into investments' : 'Taken out of investments'} sub="Kept, not spent" end={<Value value={Math.abs(month.invested)} format="money" currency={currency} />} />
+        <ListRow className="rest" icon={<WayIcon name="Investments" />} title={month.invested > 0 ? 'Invested' : 'Withdrawn from investments'} sub="Not counted as spending" end={<Value value={Math.abs(month.invested)} format="money" currency={currency} />} />
       ) : null}
       {editing ? <CategoriesSheet categories={categories} onClose={() => setEditing(false)} onChanged={onChanged} /> : null}
     </Section>

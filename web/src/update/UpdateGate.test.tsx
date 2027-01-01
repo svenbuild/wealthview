@@ -142,14 +142,14 @@ describe('in the Android app', () => {
     renderAt('/');
     await screen.findByRole('status');
     fireEvent.click(screen.getByRole('button', { name: 'Update' }));
-    await screen.findByText(/Your login has ended/);
+    await screen.findByText(/You've been logged out/);
     // The login page shows no banner; after the login the banner starts fresh and the update works.
     fireEvent.click(screen.getByRole('link', { name: 'Log in' }));
     await screen.findByRole('heading', { name: 'Login page' });
     expect(screen.queryByRole('status')).toBeNull();
     fireEvent.click(screen.getByRole('link', { name: 'Signed in' }));
     await screen.findByRole('status');
-    expect(screen.queryByText(/Your login has ended/)).toBeNull();
+    expect(screen.queryByText(/You've been logged out/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Update' }));
     await screen.findByText('Confirm the installation in the Android dialog.');
   });
@@ -192,7 +192,7 @@ describe('update required', () => {
     androidShell(MIN_SHELL_VERSION_CODE - 2);
     serve({ published: { ...manifest, versionName: versionNameOf(MIN_SHELL_VERSION_CODE - 1), versionCode: MIN_SHELL_VERSION_CODE - 1 } });
     renderAt('/');
-    await screen.findByText('The server has no update for this app. Get the new version where you got this one.');
+    await screen.findByText('The server has no update for this app. Get the new version from wherever you installed this one.');
     expect((screen.getByRole('button', { name: 'Update' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -221,7 +221,7 @@ describe('update required', () => {
     shell.shellInfo.mockResolvedValue({ versionCode: MIN_SHELL_VERSION_CODE - 1, versionName: 'old', appId: 'org.example.app' });
     serve({ published: { ...manifest, appId: 'org.example.other' } });
     const { unmount } = renderAt('/');
-    await screen.findByText('The server has no update for this app. Get the new version where you got this one.');
+    await screen.findByText('The server has no update for this app. Get the new version from wherever you installed this one.');
     expect((screen.getByRole('button', { name: 'Update' }) as HTMLButtonElement).disabled).toBe(true);
     unmount();
     serve({ published: { ...manifest, appId: 'org.example.app' } });
@@ -233,6 +233,6 @@ describe('update required', () => {
     androidShell(MIN_SHELL_VERSION_CODE - 1);
     serve({ manifestStatus: 404 });
     renderAt('/');
-    await screen.findByText('The server has no update for this app. Get the new version where you got this one.');
+    await screen.findByText('The server has no update for this app. Get the new version from wherever you installed this one.');
   });
 });

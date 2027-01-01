@@ -29,7 +29,7 @@ class ServerPlugin : Plugin() {
     /** change(): asks the user for another address. */
     @PluginMethod
     fun change(call: PluginCall) {
-        if (ServerAddress.fixed(context) != null) return call.reject("This app is made for one server")
+        if (ServerAddress.fixed(context) != null) return call.reject("This app is built for one specific server")
         activity.startActivity(Intent(context, SetupActivity::class.java))
         call.resolve()
     }

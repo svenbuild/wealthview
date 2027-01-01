@@ -66,7 +66,7 @@ export default function InvestmentsPage() {
           data && data.chart.days.length > 1 ? (
             <TimeChart data={data.chart} format="money" currency={data.currency} dashed={DASHED} height={height} />
           ) : (
-            <ChartPlaceholder height={height}>The chart starts once there are two days of history.</ChartPlaceholder>
+            <ChartPlaceholder height={height}>The chart appears once there are two days of history.</ChartPlaceholder>
           )
         }
       />
@@ -86,10 +86,10 @@ function sumLines({ sum, range }: InvestmentsResponse): SumLine[] {
   return [
     { label: whole || range.key !== 'custom' ? 'Value today' : 'Value at the end', value: sum.value },
     ...(whole || sum.before === 0 ? [] : [{ label: 'Value at the start', value: sum.before, minus: true }]),
-    ...(sum.dividends ? [{ label: 'Dividends', value: sum.dividends, info: 'Paid out to your bank. What staking earned is in the value already.' }] : []),
-    ...(sum.fees ? [{ label: 'Fees, not counted', value: sum.fees }] : []),
+    ...(sum.dividends ? [{ label: 'Dividends', value: sum.dividends, info: 'Paid out to your bank. Staking rewards are already included in the value.' }] : []),
+    ...(sum.fees ? [{ label: 'Fees, not included', value: sum.fees }] : []),
     // More taken out than paid in: it adds to the sum.
-    sum.paidIn < 0 ? { label: 'Taken out', value: -sum.paidIn } : { label: 'Paid in', value: sum.paidIn, minus: true, info: 'Less what you took out again.' },
+    sum.paidIn < 0 ? { label: 'Withdrawn', value: -sum.paidIn } : { label: 'Paid in', value: sum.paidIn, minus: true, info: 'Minus what you withdrew.' },
   ];
 }
 
@@ -106,11 +106,11 @@ function List({ data }: { data: InvestmentsResponse }) {
   const table = useMedia(COLUMNS_QUERY);
   const { currency } = data;
   const groups = groupsOf(data.rows);
-  if (groups.length === 0) return <p className="empty">Nothing held yet</p>;
+  if (groups.length === 0) return <p className="empty">No investments yet</p>;
   return (
     <Section
-      title="What you hold"
-      info="Each with its gain since you bought it, whatever range is picked."
+      title="Your holdings"
+      info="Each with its gain since you bought it, regardless of the selected period."
       aside={
         <Select inline aria-label="Sort by" value={order} onChange={(event) => setOrder(event.target.value as Order)}>
           {Object.entries(ORDERS).map(([key, { label }]) => (
@@ -224,7 +224,7 @@ function HeldName({ row }: { row: InvestmentRow }) {
     <>
       {row.account ? row.account.name : row.symbol}
       {row.unpriced ? <Marker label="unpriced" /> : null}
-      {row.priceStale ? <Marker label="stale" title={row.priceOff ? 'The last price: Yahoo Finance is off in Settings' : 'The last price is more than 3 days old'} /> : null}
+      {row.priceStale ? <Marker label="stale" title={row.priceOff ? 'Last known price. Yahoo Finance is turned off in Settings' : 'The last price is more than 3 days old'} /> : null}
       {row.incomplete ? <Marker label="incomplete" title={INCOMPLETE} /> : null}
     </>
   );

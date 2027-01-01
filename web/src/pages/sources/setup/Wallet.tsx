@@ -78,7 +78,7 @@ export function WalletSetup({ source, onDone }: SetupProps) {
         const stored = (await apiRequest('sources')).sources.find((item) => item.id === source.id) ?? source;
         await apiRequest('updateSource', { params: { sourceId: source.id }, body: { config: joined(stored.config, wallet!.config), ...(missing.length > 0 ? { secrets } : {}) } });
         syncSoon(source.id);
-        onDone('Wallet added. Its history is read now, a few minutes.');
+        onDone('Wallet added. Importing its history takes a few minutes.');
       } else {
         await apiRequest('createSource', { body: { kind: 'onekey', name: 'Hardware wallet', config: wallet!.config, secrets } });
         onDone(addedText('Wallet', 'onekey'));
@@ -87,10 +87,10 @@ export function WalletSetup({ source, onDone }: SetupProps) {
     });
   return (
     <Steps>
-      <Step number={1} title={source ? 'Paste another public key or address' : 'Paste the public key or the address'} done={chosen !== null}>
+      <Step number={1} title={source ? 'Paste another public key or address' : 'Paste the public key or address'} done={chosen !== null}>
         <p className="lead">
-          Bitcoin: the public key of the account. Ethereum and the like: the address.
-          <Info>A public key only shows what an account holds and did. Nobody can move anything with it. The recovery phrase belongs nowhere but on paper: WealthView refuses it.</Info>
+          Bitcoin: the account's public key. Ethereum and other EVM chains: the address.
+          <Info>A public key only reveals an account's balance and history. Nobody can move funds with it. Keep your recovery phrase on paper only. WealthView rejects it.</Info>
         </p>
         <Field label="Public key or address" htmlFor="wallet-text" error={danger}>
           <textarea id="wallet-text" rows={3} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="xpub..., ypub..., zpub... or 0x..." value={text} onChange={(event) => change(event.target.value)} />
@@ -98,7 +98,7 @@ export function WalletSetup({ source, onDone }: SetupProps) {
         <ScanButton onText={change} />
         {look.busy ? (
           <p role="status">
-            <StatusLabel tone="busy">Looking what it is</StatusLabel>
+            <StatusLabel tone="busy">Identifying</StatusLabel>
           </p>
         ) : null}
         <ActionNote action={look} />
@@ -109,7 +109,7 @@ export function WalletSetup({ source, onDone }: SetupProps) {
         ) : null}
         {found.length > 1 ? (
           <fieldset className="wallet-types">
-            <legend>{chosen ? 'Another kind of account?' : 'Nothing was paid to it yet. How do its addresses start?'}</legend>
+            <legend>{chosen ? 'Different account type?' : 'This account hasn\'t received anything yet. What do its addresses start with?'}</legend>
             {found.map((item) => (
               <button key={item.label} type="button" className="small" aria-pressed={item === chosen} onClick={() => setChosen(item)}>
                 {item.label.replace('Bitcoin, ', '')}
@@ -133,7 +133,7 @@ export function WalletSetup({ source, onDone }: SetupProps) {
         ) : null}
       </Step>
       {wallet && (missing.length > 0 || chosen?.more) ? (
-        <Step number={2} title="Free key of the data service" done={missing.length === 0}>
+        <Step number={2} title="Free API key for the data service" done={missing.length === 0}>
           {chosen?.more ? (
             <label className="check">
               <input type="checkbox" className="switch" checked={more} onChange={(event) => setMore(event.target.checked)} />
@@ -143,7 +143,7 @@ export function WalletSetup({ source, onDone }: SetupProps) {
           {missing.map((key) => (
             <div key={key} className="service-key">
               <OpenPage link={KEYS[key].link}>Open {KEYS[key].name}</OpenPage>
-              <Field label={`API key of ${KEYS[key].name}`} htmlFor={`wallet-${key}`} help={key === 'etherscanApiKey' ? 'Sign up, press Add, copy the key.' : 'Sign up, open API keys, press Create API key.'}>
+              <Field label={`${KEYS[key].name} API key`} htmlFor={`wallet-${key}`} help={key === 'etherscanApiKey' ? 'Sign up, press Add, copy the key.' : 'Sign up, open API keys, press Create API key.'}>
                 <input id={`wallet-${key}`} type="password" autoComplete="new-password" value={keys[key] ?? ''} onChange={(event) => setKeys({ ...keys, [key]: event.target.value })} />
               </Field>
             </div>

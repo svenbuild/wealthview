@@ -1,38 +1,38 @@
 # Revolut (bank account)
 
-There are two ways. Start with the first, it takes a minute.
+There are two ways. Start with the first one, which takes a minute.
 
 ## Statements
 
-1. In the Revolut app or at [app.revolut.com](https://app.revolut.com/): your account, **More**, **Statement**, the longest time, **Excel**. One file for each currency.
+1. In the Revolut app or at [app.revolut.com](https://app.revolut.com/): your account, **More**, **Statement**, the longest period, **Excel**. You need one file per currency.
 2. Drop the files into WealthView.
 
-Files may overlap or come twice. Savings and pockets are accounts of their own.
+Files may overlap or be added twice. Savings and pockets become separate accounts.
 
-## By themselves, through Enable Banking
+## Automatic, through Enable Banking
 
-Enable Banking is a licensed service that may read bank accounts in Europe. For your own accounts it is free. It takes about five minutes.
+Enable Banking is a licensed service that may read bank accounts in Europe. It is free for your own accounts. Setup takes about five minutes.
 
-1. [Sign in](https://enablebanking.com/sign-in/) with your mail address, open [API applications](https://enablebanking.com/cp/applications) and fill in **Add a new application**. WealthView shows every value with a copy button:
+1. [Sign in](https://enablebanking.com/sign-in/) with your email address, open [API applications](https://enablebanking.com/cp/applications) and fill in **Add a new application**. WealthView shows every value with a copy button:
    - Environment: **Production**
-   - Private key: do not let it make one, give it the public key from WealthView
+   - Private key: do not let Enable Banking generate one. Enter the public key from WealthView instead
    - Allowed redirect URLs: the address WealthView shows
-   - Privacy policy and terms: any address of yours, nobody looks at it while only your own accounts are linked
-2. Press **Link accounts** at the new application and pick Revolut. Only accounts linked there can be read.
-3. Paste the application ID into WealthView and press **Check**, then **Allow access**.
+   - Privacy policy and terms: any address of yours. Nobody checks it as long as only your own accounts are linked
+2. Click **Link accounts** in the new application and pick Revolut. Only accounts linked there can be read.
+3. Paste the application ID into WealthView and click **Check**, then **Allow access**.
 
-**No https address?** It works all the same. After the bank a page opens that cannot be shown. Copy its whole address from the address bar into WealthView.
+**No https address?** It still works. After the bank step, a page opens that cannot be displayed. Copy its full address from the address bar into WealthView.
 
-From then on these bookings take the place of those from the files. What is older than the bank gives stays from the files.
+From then on, these transactions replace the ones from the files. Anything older than what the bank provides is kept from the files.
 
-**Reads:** balances and booked payments in every currency, four times a day at most. A joint account counts half.
+**Reads:** balances and booked payments in every currency, at most four times a day. A joint account counts as half.
 
 | Message | What to do |
 | --- | --- |
-| Does not accept the application | Copy the application ID again, and see that the application has the public key from WealthView |
-| The application has another redirect URL | Enter the one from the message at the application |
-| One of the Sandbox | It has only test banks. Register one with Production |
-| Gave no account | Press **Link accounts** at the application first, then allow the access again |
-| The access has ended | Revolut asks again every 180 days: **Renew** |
+| Enable Banking rejected the application | Copy the application ID again, and check that the application has the public key from WealthView |
+| The application has a different redirect URL | In the application, enter the URL from the message |
+| This is a Sandbox application | It only has test banks. Register a new one with Production |
+| Enable Banking returned no account | Click **Link accounts** in the application first, then allow access again |
+| Access has expired | Revolut asks you to confirm every 180 days: **Renew** |
 
-**Not tried with a real account:** the statements (read after the format Revolut uses in its English files), the way with the pasted address, companies of Revolut outside the EU and Switzerland (country under **Name and settings by hand**).
+**Not tested with a real account:** statements (built from the format Revolut uses in its English files), pasting the address, Revolut companies outside the EU and Switzerland (set the country under **Name and manual settings**).

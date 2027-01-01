@@ -19,7 +19,7 @@ const data: InvestmentsResponse = {
 const views = { groups: ['crypto', 'bank', 'funds'], priceSources: {}, saved: [] };
 const answer = (changes: Partial<InvestmentsResponse> = {}) => stubApi((call) => (call.name === 'views' ? views : call.name === 'boot' ? { demo: true, displayMode: 'CHF', logos: {}, views } : call.name === 'investments' ? { ...data, ...changes } : undefined));
 const sum = (container: HTMLElement) => [...container.querySelectorAll('.sum > div')].map((line) => line.textContent!.replace(/^-less /, '- ').replace('i', ''));
-const names = () => [...screen.getByRole('heading', { name: 'What you hold' }).closest('section')!.querySelectorAll('.list b')].map((name) => name.textContent);
+const names = () => [...screen.getByRole('heading', { name: 'Your holdings' }).closest('section')!.querySelectorAll('.list b')].map((name) => name.textContent);
 
 describe('investments page', () => {
   it('shows the gain, the sum that leads to it, and what counts', async () => {
@@ -28,14 +28,14 @@ describe('investments page', () => {
     expect(container.querySelector('.hero-value')!.textContent).toBe('-100.00CHF');
     expect([...container.querySelectorAll('.sum dd')].map((value) => value.textContent)).toEqual(["1'860.00", '40.00', "2'000.00"]);
     expect(sum(container)).toHaveLength(3);
-    fireEvent.click(screen.getByRole('button', { name: 'Counts Kraken, Raiffeisen' }));
-    expect(screen.getByRole('tooltip').textContent).toBe('Counts Kraken, Raiffeisen');
+    fireEvent.click(screen.getByRole('button', { name: 'Includes Kraken, Raiffeisen' }));
+    expect(screen.getByRole('tooltip').textContent).toBe('Includes Kraken, Raiffeisen');
   });
 
   it('says what it was worth at the start of a range, and that more was taken out than paid in', async () => {
     answer({ range: { ...mock.range, key: '1Y' }, sum: { value: 900, before: 1000, dividends: 0, fees: 5, paidIn: -200 } });
     const { container } = await renderApp('/investments?range=1Y');
-    expect([...container.querySelectorAll('.sum dt')].map((label) => label.textContent!.replace(/i$/, ''))).toEqual(['Value today', '-less Value at the start', '+Fees, not counted', '+Taken out']);
+    expect([...container.querySelectorAll('.sum dt')].map((label) => label.textContent!.replace(/i$/, ''))).toEqual(['Value today', '-less Value at the start', '+Fees, not included', '+Withdrawn']);
   });
 
   it('lists every investment in its group with what was paid in, sorted as asked', async () => {

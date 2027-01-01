@@ -10,12 +10,12 @@ const isOnlyHere = (hostname: string) => /^(localhost|127\.|\[::1\])/.test(hostn
 export function PhoneSection({ address = window.location }: { address?: Pick<Location, 'origin' | 'hostname'> }) {
   if (isAndroidShell()) return null;
   return (
-    <SettingsGroup title="On your phone" info="The Android app asks for this address at its first start. The camera of any phone opens it in the browser.">
+    <SettingsGroup title="On your phone" info="The Android app asks for this address when you first open it. You can also scan it with your phone's camera to open it in the browser.">
       {isOnlyHere(address.hostname) ? (
-        <p className="empty">This page is open at an address only this computer knows. Open WealthView at its address in your network, and its QR code stands here.</p>
+        <p className="empty">You opened WealthView at an address that only works on this computer. Open it at its network address to see a QR code here.</p>
       ) : (
         <div className="phone-address">
-          <QrCode text={address.origin} label="QR code with the address of this WealthView" />
+          <QrCode text={address.origin} label="QR code with this server's address" />
           <span className="mono">{address.origin}</span>
         </div>
       )}

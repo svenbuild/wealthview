@@ -27,7 +27,7 @@ function refuse(reply: FastifyReply, status: number, error: string, message: str
 }
 
 export const twoFactorRoutes: FastifyPluginAsync<TwoFactorRouteOptions> = async (app, { db, config, masterKey, checks }) => {
-  const demoRefusal = (reply: FastifyReply) => refuse(reply, 403, 'demo', 'The demo does not switch two-factor login on or off.');
+  const demoRefusal = (reply: FastifyReply) => refuse(reply, 403, 'demo', 'Two-factor login can\'t be changed in the demo.');
   const loggedOut = (reply: FastifyReply) => refuse(reply, 401, 'unauthorized', 'Login required');
   const ownSession = (request: FastifyRequest) => {
     const cookie = findSessionCookie(db, request);
@@ -58,7 +58,7 @@ export const twoFactorRoutes: FastifyPluginAsync<TwoFactorRouteOptions> = async 
       })
       .immediate();
     if (outcome === 'logged_out') return loggedOut(reply);
-    if (outcome === 'already_on') return refuse(reply, 409, 'already_on', 'Two-factor login is already on. Switch it off first.');
+    if (outcome === 'already_on') return refuse(reply, 409, 'already_on', 'Two-factor login is already on. Turn it off first.');
     return outcome;
   });
 
@@ -80,7 +80,7 @@ export const twoFactorRoutes: FastifyPluginAsync<TwoFactorRouteOptions> = async 
     if (outcome === 'logged_out') return loggedOut(reply);
     if (outcome === 'replaced') return refuse(reply, 409, 'setup_replaced', 'This key is no longer waiting: setup was started again elsewhere. Cancel and set up again.');
     if (outcome === 'wrong_code') return refuse(reply, 400, 'invalid_code', 'Wrong code. Check the time on the phone and try the next code.');
-    request.log.info('two-factor login switched on');
+    request.log.info('two-factor login turned on');
     return { recoveryCodes: outcome };
   });
 
@@ -118,7 +118,7 @@ export const twoFactorRoutes: FastifyPluginAsync<TwoFactorRouteOptions> = async 
       checks.codeFailed(request, checked.stored);
       return refuse(reply, 400, 'invalid_code', 'Wrong code');
     }
-    request.log.info('two-factor login switched off');
+    request.log.info('two-factor login turned off');
     return { ok: true };
   });
 };

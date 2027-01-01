@@ -455,7 +455,7 @@ describe('EVM accounts', () => {
       explorerUsageToday.set('api.etherscan.io', { day: '2026-11-21', used: 40_000 });
       const stopped = await collect(connector, ctx).catch((error: unknown) => error);
       expect(stopped).toBeInstanceOf(RetryLaterError);
-      expect(stopped).toMatchObject({ message: "Today's share of the free Etherscan quota is used up; the sync goes on tomorrow.", retryAt: new Date('2026-11-22T00:00:00.000Z') });
+      expect(stopped).toMatchObject({ message: "Today's free Etherscan quota is used up. The sync continues tomorrow.", retryAt: new Date('2026-11-22T00:00:00.000Z') });
       // A new day has a new budget.
       explorerUsageToday.set('api.etherscan.io', { day: '2026-11-20', used: 40_000 });
       expect(entriesOf(await collect(connector, ctx))).toHaveLength(13);

@@ -194,7 +194,7 @@ describe('money at a bank', () => {
     expect(result.meta.oversold).toEqual([]);
   });
 
-  it('still reports an exchange that gave away more than it had', () => {
+  it('still reports an exchange that sent more than it had', () => {
     const { result } = match([move('out', 'K', '2026-05-02T10:00:00Z', '-100')]);
     expect(result.meta.oversold).toMatchObject([{ accountId: 'K', quantity: '100' }]);
   });

@@ -40,7 +40,7 @@ export function KeyForm({ inputs, kind, name, source, ownKey, config, onSaved }:
       if (source) {
         const answer = await apiRequest('updateSource', { params: { sourceId: source.id }, body: { secrets, ...more } });
         syncSoon(source.id);
-        onSaved(answer.source, `${source.name} has the new key.`);
+        onSaved(answer.source, `New key saved for ${source.name}.`);
       } else {
         const answer = await apiRequest('createSource', { body: { kind, name, config: config ?? {}, secrets, ...more } });
         onSaved(answer.source, addedText(name, kind));

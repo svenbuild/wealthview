@@ -109,7 +109,7 @@ export function priceSourceKey(asset: Asset): string {
 /** The note for a user mapping to a CoinGecko id while no key is set: CoinGecko is not asked, so it has no price. */
 export function mappingWithoutKeyNote(asset: Asset, coingeckoUsable: boolean): string | null {
   const id = asset.kind === 'fiat' ? undefined : asset.priceRef?.coingeckoId;
-  return id && !coingeckoUsable ? `It is mapped to CoinGecko ${id}, but no CoinGecko key is set, so nothing prices it. Enter a free key in Settings, or remove the mapping.` : null;
+  return id && !coingeckoUsable ? `It is mapped to CoinGecko ${id}, but no CoinGecko key is set, so it has no price. Enter a free key in Settings or remove the mapping.` : null;
 }
 
 /** The exchange pair of a crypto asset on one venue, if its price reference has one. */

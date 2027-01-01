@@ -123,7 +123,7 @@ function checkInterval(connector: Connector, value: unknown): number {
 
 function fileOf(body: { name?: unknown; data?: unknown } | undefined) {
   const { name, data } = body ?? {};
-  if (typeof name !== 'string' || typeof data !== 'string' || data === '') throw new RequestError(400, 'Pick a file');
+  if (typeof name !== 'string' || typeof data !== 'string' || data === '') throw new RequestError(400, 'Choose a file');
   return { name, data: Buffer.from(data, 'base64') };
 }
 
@@ -156,14 +156,14 @@ export const sourcesRoutes: FastifyPluginAsync<ApiDeps> = async (app, deps) => {
   async function ownKey(kind: SourceKind, wanted: unknown): Promise<Record<string, string>> {
     const { keyPair } = deps.connectors[kind];
     if (wanted !== true) return {};
-    if (!keyPair) throw new RequestError(400, 'WealthView makes no key for this source');
+    if (!keyPair) throw new RequestError(400, 'WealthView can\'t create a key for this source');
     if (!deps.masterKey) throw new RequestError(400, 'WV_MASTER_KEY_FILE is not set: API keys cannot be stored');
     return { [keyPair.field]: (await pendingKey(db, deps.masterKey, kind, deps.connectors[kind])).privateKey };
   }
 
   defineRoute(app, 'publicKey', async (request) => {
     const kind = kindOr404(request.params.kind);
-    if (!deps.connectors[kind].keyPair) throw new RequestError(400, 'WealthView makes no key for this source');
+    if (!deps.connectors[kind].keyPair) throw new RequestError(400, 'WealthView can\'t create a key for this source');
     if (!deps.masterKey) throw new RequestError(400, 'WV_MASTER_KEY_FILE is not set: API keys cannot be stored');
     return { publicKey: (await pendingKey(db, deps.masterKey, kind, deps.connectors[kind])).publicKey };
   });
@@ -221,7 +221,7 @@ export const sourcesRoutes: FastifyPluginAsync<ApiDeps> = async (app, deps) => {
       const accounts = deps.connectors[kind].fileAccounts?.(file.data);
       return accounts ? [{ kind, accounts }] : [];
     });
-    if (!found) throw new RequestError(400, 'WealthView does not know this file. It reads account files of Raiffeisen (CSV), statements of Revolut (Excel) and the positions of Finanzen Invest, as they were downloaded');
+    if (!found) throw new RequestError(400, 'WealthView doesn\'t recognize this file. It supports Raiffeisen account files (CSV), Revolut statements (Excel) and Finanzen Invest positions files, exactly as downloaded');
     const sources = listSources(db).filter((source) => source.kind === found.kind);
     const owner = sources.find((source) => listAccounts(db, source.id).some((account) => found.accounts.includes(account.externalId))) ?? sources[0];
     if (!owner) {
@@ -302,17 +302,17 @@ export const sourcesRoutes: FastifyPluginAsync<ApiDeps> = async (app, deps) => {
     try {
       query = new URL(String(address).trim()).searchParams;
     } catch {
-      throw new RequestError(400, 'Copy the whole address from the address bar, from https:// on');
+      throw new RequestError(400, 'Copy the full address from the address bar, starting with https://');
     }
     const [state, code] = [query.get('state'), query.get('code')];
-    if (!state || !code) throw new RequestError(400, query.has('error') ? 'The access was not allowed' : 'This address holds no permission. Copy the one the browser shows after the bank');
+    if (!state || !code) throw new RequestError(400, query.has('error') ? 'Access was not granted' : 'This address contains no permission. Copy the one your browser shows after you leave the bank\'s page');
     await sync.finishConsent(state, code);
     return { ok: true as const };
   });
 
   const bankCallback: Parameters<typeof defineRoute<'bankCallback'>>[2] = async (request, reply) => {
     const { state, code } = request.query;
-    let problem: string | null = 'The access was not allowed';
+    let problem: string | null = 'Access was not granted';
     if (state && code) problem = await sync.finishConsent(state, code).then(() => null, errorMessage);
     // Back to the app; the page there says what came out of it.
     return reply.header('cache-control', 'no-store').redirect(`/sources?${new URLSearchParams(problem ? { bankError: problem } : { bank: 'allowed' }).toString()}`) as never;

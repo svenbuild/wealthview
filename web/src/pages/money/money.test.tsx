@@ -23,7 +23,7 @@ describe('money page', () => {
     expect(left(container)).toBe('+495.00');
     expect(lines(container)).toEqual([['In', "2'000.00"], ['Out', "1'500.00"], ['Bank fees', '5.00']]);
     // What was invested stands apart from what was spent.
-    expect(screen.getByText('Put into investments').closest('.list-row')!.textContent).toContain('300.00');
+    expect(screen.getByText('Invested').closest('.list-row')!.textContent).toContain('300.00');
   });
 
   it('shows another month after a tap on its bar, with the arrows too, a year at a time', async () => {
@@ -35,8 +35,8 @@ describe('money page', () => {
     await waitFor(() => expect(left(container)).toBe('-197.00'));
     expect(lines(container)).toEqual([['In', "1'000.00"], ['Interest', '3.00'], ['Out', "1'200.00"]]);
     expect(bars().at(-2)!.getAttribute('aria-pressed')).toBe('true');
-    for (let step = 0; step < 12; step++) fireEvent.click(screen.getByRole('button', { name: 'Month before' }));
-    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Month before' }).disabled).toBe(true));
+    for (let step = 0; step < 12; step++) fireEvent.click(screen.getByRole('button', { name: 'Previous month' }));
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Previous month' }).disabled).toBe(true));
     expect(bars().some((bar) => bar.getAttribute('aria-pressed') === 'true')).toBe(true);
   });
 
@@ -88,24 +88,24 @@ describe('money page', () => {
     const shops = [{ entryId: 'a', name: 'Praxis Neu', day: '2026-03-02', amount: 85, text: null }, { entryId: 'b', name: 'Laden Xy', day: '2026-03-01', amount: 40, text: 'Geschenk' }];
     const calls = stubApi((call) => (call.name === 'money' ? data : call.name === 'unknownShops' ? { shops, categories: data.categories, words: true } : call.name === 'answerShop' ? { name: 'Praxis Neu', category: { id: 'own1', name: 'Health', own: true } } : undefined));
     await renderApp('/money?shop=b');
-    const sheet = within(await screen.findByRole('dialog', { name: 'What are these?' }));
+    const sheet = within(await screen.findByRole('dialog', { name: 'What kind of shops are these?' }));
     expect(sheet.getAllByRole('listitem').map((item) => item.querySelector('b')!.textContent)).toEqual(['Laden Xy', 'Praxis Neu']);
-    fireEvent.change(sheet.getByRole('textbox', { name: 'What Praxis Neu is' }), { target: { value: 'Zahnarzt' } });
-    fireEvent.submit(sheet.getByRole('textbox', { name: 'What Praxis Neu is' }).closest('form')!);
+    fireEvent.change(sheet.getByRole('textbox', { name: 'Description of Praxis Neu' }), { target: { value: 'Zahnarzt' } });
+    fireEvent.submit(sheet.getByRole('textbox', { name: 'Description of Praxis Neu' }).closest('form')!);
     expect((await sheet.findByRole('status')).textContent).toBe('Praxis Neu: Health');
     fireEvent.change(sheet.getByRole('combobox', { name: 'Category of Laden Xy' }), { target: { value: 'shopping' } });
     await waitFor(() => expect(callsOf(calls, 'answerShop').map((call) => call.body)).toEqual([{ text: 'Zahnarzt' }, { category: 'shopping' }]));
     fireEvent.click(sheet.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     fireEvent.click(screen.getByText('2 shops to sort'));
-    expect(await screen.findByRole('dialog', { name: 'What are these?' })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: 'What kind of shops are these?' })).toBeTruthy();
   });
 
   it('has no place for words without an AI', async () => {
     const shops = [{ entryId: 'a', name: 'Praxis Neu', day: '2026-03-02', amount: 85, text: null }];
     stubApi((call) => (call.name === 'money' ? data : call.name === 'unknownShops' ? { shops, categories: data.categories, words: false } : undefined));
     await renderApp('/money?shop=a');
-    const sheet = within(await screen.findByRole('dialog', { name: 'What are these?' }));
+    const sheet = within(await screen.findByRole('dialog', { name: 'What kind of shops are these?' }));
     expect(sheet.getByRole('combobox', { name: 'Category of Praxis Neu' })).toBeTruthy();
     expect(sheet.queryByRole('textbox')).toBeNull();
   });

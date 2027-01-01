@@ -13,17 +13,17 @@ import { failCommand } from './startError';
 const HELP = `Usage: docker exec wealthview wv <command>   (in the console of the container: wv <command>)
 
   setup-code            Show the code for the first start in the browser.
-  set-password          Set a new login password (at least 16 characters), e.g. after forgetting the old one.
+  set-password          Set a new login password (at least 16 characters), e.g. if you forgot the old one.
                         Deletes all sessions. Reads it from the terminal (hidden) or from stdin.
-  disable-2fa           Switch two-factor login off (phone lost, no recovery code left). Deletes all sessions;
+  disable-2fa           Turn off two-factor login (phone lost, no recovery codes left). Deletes all sessions;
                         the next login needs the password only.
-  backup                Write a backup now, also while the server runs.
-  check-backup <file>   Prove on a copy that a backup works. "-" reads it from stdin.
-  restore <file>        Put a backup back; stop the server first. "-" reads it from stdin.
-  new-master-key        The master key is lost for good: make a new one and say what has to be entered again.
+  backup                Create a backup now, even while the server is running.
+  check-backup <file>   Test a backup on a copy. "-" reads it from stdin.
+  restore <file>        Restore a backup. Stop the server first. "-" reads it from stdin.
+  new-master-key        Use this if the master key is lost for good. Creates a new one and lists what you need to enter again.
 
   generate-master-key   Print a random master key (hex) for the file named by WV_MASTER_KEY_FILE.
-  migrate               Apply pending database migrations (a normal start does it too).
+  migrate               Apply pending database migrations (also happens on a normal start).
 `;
 
 /** Reads one line; hides the typing when stdin is a terminal. */
@@ -71,7 +71,7 @@ async function main(command: string | undefined, argument: string | undefined): 
       const db = openDatabaseForCli();
       const password = await readSecretLine('New password (at least 16 characters, not shown): ');
       // Typed blind: a slip would lock its owner out again.
-      if (process.stdin.isTTY && (await readSecretLine('The same again: ')) !== password) throw new Error('The two passwords are not the same. Nothing was changed.');
+      if (process.stdin.isTTY && (await readSecretLine('Repeat password: ')) !== password) throw new Error('The passwords don\'t match. Nothing was changed.');
       await setPassword(db, password, { demo: false });
       db.close();
       console.log('Password set. All sessions were logged out.');

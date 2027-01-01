@@ -278,7 +278,7 @@ export function createKrakenConnector(options: ClientOptions = {}): Connector {
         type: 'text',
         secret: true,
         removableAs: 'Futures key',
-        help: 'Shows what an open position has made or lost. Kraken Pro, Settings, API, at the bottom "Futures trading API", Create API key: General API "Read only", Withdrawal API "No access".',
+        help: 'Shows the gain or loss of an open position. Kraken Pro, Settings, API, at the bottom "Futures trading API", Create API key: General API "Read only", Withdrawal API "No access".',
       },
       { key: 'futuresSecret', label: 'Futures: private key', type: 'text', secret: true, removableAs: 'Futures key' },
     ],

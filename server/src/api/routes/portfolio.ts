@@ -819,7 +819,7 @@ export function warnings(db: Db, p: Portfolio, coingeckoUsable: boolean, rows: A
   for (const source of p.sources) {
     const error = source.enabled ? getSyncState(db, source.id)?.lastError : null;
     const end = source.enabled && !error ? accessEnds(source) : null;
-    if (end && Date.parse(end) < Date.parse(p.now) + ACCESS_WARNING_DAYS * DAY_MS) result.push({ kind: 'access_ends', message: `${source.name}: WealthView may read until ${end.slice(0, 10)}. Allow it again in Sources.`, ref: source.id });
+    if (end && Date.parse(end) < Date.parse(p.now) + ACCESS_WARNING_DAYS * DAY_MS) result.push({ kind: 'access_ends', message: `${source.name}: access expires on ${end.slice(0, 10)}. Renew access in Sources.`, ref: source.id });
     if (error) result.push({ kind: 'sync_failed', message: `${source.name}: ${error}`, ref: source.id });
   }
   for (const account of p.accounts.values()) {
@@ -830,7 +830,7 @@ export function warnings(db: Db, p: Portfolio, coingeckoUsable: boolean, rows: A
   for (const item of p.meta.oversold) {
     result.push({
       kind: 'oversold',
-      message: `${p.accounts.get(item.accountId)?.name ?? item.accountId} disposed ${item.quantity} ${symbolOf(p, item.assetId)} more than it held.`,
+      message: `${p.accounts.get(item.accountId)?.name ?? item.accountId} sent ${item.quantity} ${symbolOf(p, item.assetId)} more than it held.`,
       ref: item.firstEntryId,
     });
   }

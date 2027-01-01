@@ -74,7 +74,7 @@ function InstallStatus({ install }: { install: ReturnType<typeof useInstall> }) 
   if (install.signedOut) {
     return (
       <span className="negative">
-        Your login has ended. <Link to="/login">Log in</Link> again, then tap Update.
+        You've been logged out. <Link to="/login">Log in</Link> again, then tap Update.
       </span>
     );
   }
@@ -124,7 +124,7 @@ function UpdateRequired({ shell, manifest, problem }: { shell: ShellInfo; manife
   const install = useInstall(usable ? manifest : null);
   return (
     <SystemScreen title="Update required" className="update-panel">
-        <p className="muted">This version of the app is too old for the server. Install the update to continue. Your data and your login stay.</p>
+        <p className="muted">This app version is too old for the server. Install the update to continue. Your data and login are kept.</p>
         <dl className="facts update-versions">
           <dt>Installed</dt>
           <dd className="num negative">
@@ -143,8 +143,8 @@ function UpdateRequired({ shell, manifest, problem }: { shell: ShellInfo; manife
             <Link to="/login">Log in</Link> to load the update.
           </p>
         ) : null}
-        {problem === 'none-published' || (manifest && !usable) ? <p className="negative">The server has no update for this app. Get the new version where you got this one.</p> : null}
-        {problem === 'failed' ? <p className="negative">The update could not be loaded. Close and reopen the app to try again.</p> : null}
+        {problem === 'none-published' || (manifest && !usable) ? <p className="negative">The server has no update for this app. Get the new version from wherever you installed this one.</p> : null}
+        {problem === 'failed' ? <p className="negative">The update couldn't be downloaded. Close and reopen the app to try again.</p> : null}
         <button type="button" className="primary update-wide" onClick={() => void install.start()} disabled={!usable || install.busy}>
           Update
         </button>

@@ -90,9 +90,9 @@ describe('statements', () => {
   });
 
   it('say what to do when Excel changed them or they are something else', async () => {
-    await expect(read(file(CHF[0]!.replace('2026-05-01 10:00:00', '01.05.2026 10:00')))).rejects.toThrow(/as it was downloaded/);
-    await expect(read(file())).rejects.toThrow(/no bookings/);
-    await expect(read(Buffer.from('IBAN;Booked At;Text\n'))).rejects.toThrow(/no Revolut file/);
+    await expect(read(file(CHF[0]!.replace('2026-05-01 10:00:00', '01.05.2026 10:00')))).rejects.toThrow(/exactly as downloaded/);
+    await expect(read(file())).rejects.toThrow(/no transactions/);
+    await expect(read(Buffer.from('IBAN;Booked At;Text\n'))).rejects.toThrow(/not a Revolut file/);
     expect(isStatementFile(Buffer.from('a,b\n1,2'))).toBe(false);
   });
 });

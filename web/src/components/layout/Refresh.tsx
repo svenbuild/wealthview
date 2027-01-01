@@ -9,7 +9,7 @@ import { Icon } from './icons';
 export function RefreshButton() {
   const { busy } = useRefreshState();
   return (
-    <button type="button" className={busy ? 'top-button spinning' : 'top-button'} aria-label={busy ? 'Loading everything again' : 'Load everything again'} title="Load everything again" aria-busy={busy} onClick={() => void refreshAll()}>
+    <button type="button" className={busy ? 'top-button spinning' : 'top-button'} aria-label={busy ? 'Reloading' : 'Reload everything'} title="Reload everything" aria-busy={busy} onClick={() => void refreshAll()}>
       <Icon name="Sync" size={20} />
     </button>
   );
@@ -29,7 +29,7 @@ export function OldNumbers() {
       <div className="alert">
         <span className="alert-main">
           <i className="warning-dot" aria-hidden="true" />
-          <span className="alert-title">{isRestarting() ? `${RESTARTING}. Last known numbers` : 'No connection, last known numbers'}</span>
+          <span className="alert-title">{isRestarting() ? `${RESTARTING}. Last known numbers` : 'No connection, showing last known numbers'}</span>
         </span>
         <button type="button" className="alert-action" disabled={busy} onClick={() => void refreshAll()}>
           Retry

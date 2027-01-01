@@ -38,7 +38,7 @@ export const evmModule: ChainModule<EvmAccount> = {
         type: 'text' as const,
         secret: true,
         noPrivateKey: true,
-        help: `Free key, needed for the chains served by ${label}: ${names(false)}.${names(true) ? ` ${names(true)} needs a key of a paid ${label} plan.` : ''}`,
+        help: `Free key, needed for the chains served by ${label}: ${names(false)}.${names(true) ? ` ${names(true)} needs a key from a paid ${label} plan.` : ''}`,
       };
     });
   },

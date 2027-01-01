@@ -118,7 +118,7 @@
         <!-- mark --><svg class="mark" viewBox="0 0 595 271" aria-hidden="true"><path fill="#8fd3c7" d="M0.6 6.0A4 4 0 0 1 4.1 0.0L93.8 0.0A4 4 0 0 1 97.3 2.0L166.9 126.0L246.9 8.4A4 4 0 0 1 253.6 8.5L416.3 263.5A4 4 0 0 1 412.9 269.7L328.6 269.7A4 4 0 0 1 325.2 267.8L249.3 145.2L161.5 269.5A6 6 0 0 1 151.4 269.0Z M266.5 6.2A4 4 0 0 1 269.9 0.0L355.2 0.0A4 4 0 0 1 358.6 1.9L435.5 130.4L508.0 2.0A4 4 0 0 1 511.4 0.0L590.6 0.0A4 4 0 0 1 594.1 6.0L442.3 265.2A6 6 0 0 1 432.1 265.4Z"/></svg><!-- /mark -->
         <div id="down">
           <h1>No connection</h1>
-          <p id="why">WealthView cannot reach its server. It opens by itself once there is a connection.</p>
+          <p id="why">WealthView can't reach its server. It will open automatically once you're connected.</p>
           <button type="button" id="again">Try again</button>
           <button type="button" id="change" class="second" hidden>Change server</button>
         </div>
@@ -127,12 +127,12 @@
           <input id="address" type="url" inputmode="url" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="wealth.example.org" aria-describedby="problem" />
           <p id="problem" class="problem" role="alert" hidden></p>
           <button id="connect">Connect</button>
-          <button type="button" id="scan" class="second" hidden>Scan the code from Settings</button>
+          <button type="button" id="scan" class="second" hidden>Scan the QR code in Settings</button>
         </form>
         <div id="open" hidden>
           <h1>No encryption</h1>
-          <p><b id="open-address"></b> has no https. Everyone in the same network can read your password and your numbers.</p>
-          <p>Use it only in your own home network, never in a hotel, a café or a guest network.</p>
+          <p><b id="open-address"></b> doesn't use https. Anyone on the same network can read your password and your data.</p>
+          <p>Only use it on your own home network, never in a hotel, a café or on a guest network.</p>
           <button type="button" id="open-yes">Use it at home</button>
           <button type="button" id="open-no" class="second">Back</button>
         </div>
@@ -143,19 +143,19 @@
 
       /** What the app found out about an address (server/ServerCheck.kt), in words. */
       const PROBLEMS = {
-        address: () => 'That is not an address. It looks like wealth.example.org or 192.168.1.10:8080.',
-        offline: () => 'This phone has no network.',
-        unknown_name: (host) => `${host} was not found. Check the spelling. A name that exists only at home needs the Wi-Fi at home.`,
-        unreachable: (host) => `${host} does not answer. Is WealthView running, and is this phone in the same network?`,
-        no_https: (host) => `${host} does not answer with https.`,
-        certificate: (host) => `This phone does not trust the certificate of ${host}. If it comes from an authority of your own, install that first: search for "CA certificate" in the settings of the phone. If not, the server does not send the whole chain.`,
-        certificate_name: (host) => `The certificate there is made for another name than ${host}.`,
-        certificate_date: (host) => `The certificate of ${host} is out of date, or the date of this phone is wrong.`,
-        public: (host) => `${host} has no https. Without it the app connects only inside a home network, to an address like http://192.168.1.10:8080.`,
-        moved: (host) => `${host} sends on to another address. It is filled in above: connect again to use it.`,
-        login: (host) => `Another login stands in front of ${host}. The app needs a way to WealthView without it.`,
-        down: (host) => `${host} answers, but WealthView behind it is not running.`,
-        other: (host) => `Something answers at ${host}, but it is not WealthView. ${/:\d+$/.test(host) ? 'Is the port right?' : 'Does the address need its port, like :8080?'}`,
+        address: () => 'That is not a valid address. It should look like wealth.example.org or 192.168.1.10:8080.',
+        offline: () => 'This phone is offline.',
+        unknown_name: (host) => `${host} was not found. Check the spelling. If the name only works at home, connect to your home Wi-Fi.`,
+        unreachable: (host) => `${host} is not responding. Is WealthView running, and is this phone on the same network?`,
+        no_https: (host) => `${host} does not respond over https.`,
+        certificate: (host) => `This phone does not trust the certificate of ${host}. If it comes from your own certificate authority, install that first: search for "CA certificate" in your phone's settings. Otherwise, the server isn't sending the full certificate chain.`,
+        certificate_name: (host) => `The certificate was issued for a different name than ${host}.`,
+        certificate_date: (host) => `The certificate of ${host} is out of date, or this phone's date is wrong.`,
+        public: (host) => `${host} doesn't use https. Without it, the app only connects within a home network, to an address like http://192.168.1.10:8080.`,
+        moved: (host) => `${host} redirects to another address, which is now filled in above. Connect again to use it.`,
+        login: (host) => `There is another login in front of ${host}. The app needs to reach WealthView without it.`,
+        down: (host) => `${host} is responding, but WealthView behind it is not running.`,
+        other: (host) => `${host} is responding, but it is not WealthView. ${/:\d+$/.test(host) ? 'Is the port right?' : 'Does the address need a port, like :8080?'}`,
         server_old: () => 'This server is too old for this app. Update WealthView on the server first.',
       };
       const hostOf = (address) => new URL(address).host;
@@ -211,7 +211,7 @@
           const told = found.find((one) => !dull.includes(one.problem)) ?? found.find((one) => one.problem === 'public' && /^\s*http:/i.test(typed)) ?? found[0];
           if (told?.to) at('address').value = told.to;
           say(PROBLEMS[told?.problem ?? 'address'](told && hostOf(told.address)));
-          if (told?.problem === 'unreachable' && !new URL(told.address).port) at('problem').append(' Some addresses need their port, like :8080.');
+          if (told?.problem === 'unreachable' && !new URL(told.address).port) at('problem').append(' Some addresses need a port, like :8080.');
         }
 
         const run = async (work) => {
@@ -229,7 +229,7 @@
             const { text } = await ask('scan');
             // Undefined: went back without a photo. Empty: no code in it.
             if (text === undefined) return;
-            if (!text) return say('No code found in the photo. Go closer, so that the code fills it.');
+            if (!text) return say('No code found in the photo. Move closer so the code fills the frame.');
             at('address').value = text;
             await connect();
           }),

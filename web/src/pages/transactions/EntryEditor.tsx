@@ -114,7 +114,7 @@ export function EntryEditor({ row, parts, group, currency, findRow, onClose, onS
           params: { entryId: row.entryId },
           body: { kindOverride: kind || null, chfValueOverride, ignored },
         }),
-      'Override saved. The numbers are recomputed.',
+      'Override saved. Numbers updated.',
     );
   };
 
@@ -180,8 +180,8 @@ export function EntryEditor({ row, parts, group, currency, findRow, onClose, onS
 
       {row.origin === 'manual' ? (
         <div className="sheet-part">
-          <h3>Added by hand</h3>
-          <p className="lead">Change or delete it in its form (all its parts at once).</p>
+          <h3>Added manually</h3>
+          <p className="lead">To edit or delete it, open the form. This changes all its parts at once.</p>
           <div className="buttons">
             <button type="button" className="primary" onClick={() => onEditManual(row.groupId.replace(/^manual:/, ''))}>
               Change or delete entry
@@ -241,7 +241,7 @@ export function EntryEditor({ row, parts, group, currency, findRow, onClose, onS
         ) : null}
         <label className="check">
           <input type="checkbox" checked={ignored} onChange={(event) => setIgnored(event.target.checked)} />
-          Ignore this entry (left out of every number)
+          Ignore this entry (excluded from all numbers)
         </label>
         <ActionNote action={action} />
         <div className="form-actions">
@@ -268,7 +268,7 @@ export function EntryEditor({ row, parts, group, currency, findRow, onClose, onS
         <div className="sheet-part">
           <h3>Transfer</h3>
           <p className="lead">
-            {paired.transfer.state === 'confirmed' ? 'Confirmed by you as a transfer between own accounts.' : 'Matched automatically as a transfer between own accounts.'}
+            {paired.transfer.state === 'confirmed' ? 'You confirmed this as a transfer between your own accounts.' : 'Automatically matched as a transfer between your own accounts.'}
           </p>
           <ul className="review-options">
             {paired.transfer.otherEntryIds.map((otherId) => {
@@ -287,7 +287,7 @@ export function EntryEditor({ row, parts, group, currency, findRow, onClose, onS
                         type="button"
                         className="small"
                         disabled={action.busy}
-                        onClick={() => store(() => apiRequest('setTransferLink', { body: { ...pair, state: 'rejected' } }), 'Pair rejected. It will never be matched automatically again.')}
+                        onClick={() => store(() => apiRequest('setTransferLink', { body: { ...pair, state: 'rejected' } }), 'Pair rejected. It won\'t be matched automatically again.')}
                       >
                         Not a transfer
                       </button>
@@ -320,7 +320,7 @@ function CategoryPick({ row, onDone }: { row: TransactionRow; onDone(message: st
   const pick = (category: string | null) =>
     action.run(async () => {
       await apiRequest('setCategory', { params: { entryId: row.entryId }, body: { category } });
-      onDone(`Every booking of ${row.party!.name} is sorted anew.`);
+      onDone(`All transactions with ${row.party!.name} were re-sorted.`);
       return null;
     });
   const write = () =>
@@ -332,20 +332,20 @@ function CategoryPick({ row, onDone }: { row: TransactionRow; onDone(message: st
     action.run(async () => {
       const { id } = await apiRequest('addCategory', { body: { name: name ?? '' } });
       await apiRequest('setCategory', { params: { entryId: row.entryId }, body: { category: id } });
-      onDone(`Every booking of ${row.party!.name} is sorted anew.`);
+      onDone(`All transactions with ${row.party!.name} were re-sorted.`);
       return null;
     });
   return (
     <div className="sheet-part form">
-      <Field label="Category" htmlFor="entry-category" help={`For every booking of ${row.party!.name}`}>
+      <Field label="Category" htmlFor="entry-category" help={`Applies to all transactions with ${row.party!.name}`}>
         <Select id="entry-category" value={name === null ? (row.category ?? NO_SPENDING) : NEW_CATEGORY} disabled={action.busy || !data} onChange={(event) => (event.target.value === NEW_CATEGORY ? setName('') : void pick(event.target.value === AUTOMATIC ? null : event.target.value))}>
           {data?.categories.map((category) => (
             <option key={category.id} value={category.id}>
               {category.name}
             </option>
           ))}
-          <option value={AUTOMATIC}>Automatic, by the name</option>
-          <option value={NO_SPENDING}>No spending, an own transfer</option>
+          <option value={AUTOMATIC}>Automatic, by name</option>
+          <option value={NO_SPENDING}>Not spending, own transfer</option>
           <option value={NEW_CATEGORY}>New category</option>
         </Select>
       </Field>
@@ -357,7 +357,7 @@ function CategoryPick({ row, onDone }: { row: TransactionRow; onDone(message: st
             write();
           }}
         >
-          <input value={words} maxLength={200} placeholder="or write what it is" aria-label="What it is" onChange={(event) => setWords(event.target.value)} />
+          <input value={words} maxLength={200} placeholder="or describe it" aria-label="Description" onChange={(event) => setWords(event.target.value)} />
           <button type="submit" disabled={action.busy || words.trim() === ''}>
             Send
           </button>
@@ -365,7 +365,7 @@ function CategoryPick({ row, onDone }: { row: TransactionRow; onDone(message: st
       ) : null}
       {name === null ? null : (
         <div className="form-actions">
-          <input value={name} maxLength={40} aria-label="Name of the new category" autoFocus onChange={(event) => setName(event.target.value)} />
+          <input value={name} maxLength={40} aria-label="New category name" autoFocus onChange={(event) => setName(event.target.value)} />
           <button type="button" className="primary" disabled={action.busy || name.trim() === ''} onClick={add}>
             Add
           </button>
@@ -444,15 +444,15 @@ function ManualPair({ row, currency, busy, onPair }: ManualPairProps) {
       <h3>Pair as transfer</h3>
       <p className="lead">
         {row.transfer
-          ? 'If this withdrawal also paid another of your deposits, pick it.'
+          ? 'If this withdrawal also funded another of your deposits, select it.'
           : outgoing
-            ? 'If this withdrawal went to one of your own accounts, pick the matching deposit.'
-            : 'If this deposit came from one of your own accounts, pick the matching withdrawal. If several withdrawals of one account paid it together, pick all of them.'}{' '}
-        Both then count as a transfer (no flow, no gain).
+            ? 'If this withdrawal went to one of your own accounts, select the matching deposit.'
+            : 'If this deposit came from one of your own accounts, select the matching withdrawal. If it was funded by several withdrawals from one account, select all of them.'}{' '}
+        They then count as a transfer, not as money in or out.
       </p>
-      {loading ? <p className="muted">Looking for matching entries</p> : null}
+      {loading ? <p className="muted">Searching for matching entries</p> : null}
       {error ? <p className="error">{error.message}</p> : null}
-      {cut ? <p className="muted">Only the first 200 entries in this time were searched. Pair from the other side if the match is missing.</p> : null}
+      {cut ? <p className="muted">Only the first 200 entries in this period were searched. If the match is missing, pair from the other entry.</p> : null}
       {done && options.length === 0 ? (
         <p className="muted">
           No {otherKind} of {row.symbol} in another account within {PAIR_WINDOW_DAYS} days to pair with.
@@ -476,8 +476,7 @@ function ManualPair({ row, currency, busy, onPair }: ManualPairProps) {
           </ul>
           {short ? (
             <p className="sub sub-warning">
-              {outgoing ? 'This deposit is larger than the withdrawal.' : paying.length === 1 ? 'This withdrawal is less than the deposit.' : 'Together these withdrawals are less than the deposit.'} The rest counts as a deposit from
-              outside.
+              {outgoing ? 'This deposit is larger than the withdrawal.' : paying.length === 1 ? 'This withdrawal is less than the deposit.' : 'Together these withdrawals are less than the deposit.'} The rest counts as an external deposit.
             </p>
           ) : null}
           <div className="form-actions">

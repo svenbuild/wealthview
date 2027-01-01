@@ -58,7 +58,7 @@ describe('OneKey config', () => {
   });
 
   it('rejects invalid wallets, unknown chains and duplicates', () => {
-    expect(() => parseConfig({ btcWallets: [{ ...btcWallet, scriptType: 'p2pkh' }] })).toThrow('Bitcoin wallet 1: A zpub key does not fit');
+    expect(() => parseConfig({ btcWallets: [{ ...btcWallet, scriptType: 'p2pkh' }] })).toThrow('Bitcoin wallet 1: A zpub key doesn\'t match');
     expect(() => parseConfig({ btcWallets: [{ ...btcWallet, scriptType: 'p2wsh' }] })).toThrow('unknown address type');
     expect(() => parseConfig({ btcWallets: [{ ...btcWallet, xpub: `${ZPUB.slice(0, -1)}t` }] })).toThrow('Invalid extended public key');
     expect(() => parseConfig({ evmAddresses: [{ ...evmAddress, address: '0x1234' }] })).toThrow('not a valid address');
@@ -90,7 +90,7 @@ describe('OneKey config', () => {
     expect(chains.options!.map((option) => option.value)).toEqual(['1', '42161', '137', '59144', '10', '8453', '100']);
     // Only Base is not in the free plan of its explorer.
     expect(chains.options!.filter((option) => option.label.includes('paid')).map((option) => option.label)).toEqual(['Base (paid key)']);
-    expect(fields.at(-1)!.help).toBe('Free key, needed for the chains served by Blockscout: OP, Gnosis. Base needs a key of a paid Blockscout plan.');
+    expect(fields.at(-1)!.help).toBe('Free key, needed for the chains served by Blockscout: OP, Gnosis. Base needs a key from a paid Blockscout plan.');
     const xpub = new RegExp(fields[0]!.itemFields!.find((field) => field.key === 'xpub')!.pattern!);
     expect(xpub.test(ZPUB)).toBe(true);
     expect(xpub.test(SEED)).toBe(false);
@@ -169,7 +169,7 @@ describe('OneKey connector', () => {
     };
     const failed = (result: string) => ({ status: '0', message: 'NOTOK', result });
     expect(await check({})).toBe('Ethereum needs the Etherscan API key: free, at https://etherscan.io/apidashboard');
-    expect(await check({ etherscanApiKey: 'INVENTED' }, failed('Invalid API Key (#err2)'))).toMatch(/^Etherscan does not know this API key/);
+    expect(await check({ etherscanApiKey: 'INVENTED' }, failed('Invalid API Key (#err2)'))).toMatch(/^Etherscan doesn't recognize this API key/);
     expect(await check({ etherscanApiKey: 'INVENTED' })).toBe('saved');
     expect(await check({ etherscanApiKey: 'INVENTED' }, failed('Unexpected err, timeout occurred or server too busy. Please try again later'))).toBe('saved');
     // Of a service no chosen chain asks.

@@ -1,21 +1,21 @@
 # Raiffeisen (Switzerland)
 
-1. Open the [E-Banking](https://ebanking.raiffeisen.ch/), export each account as a **CSV** file and drop the files into WealthView. The accounts come from the files.
-2. If you want new bookings by themselves: enter the address of a mailbox and its password. Best a free mailbox only for this. Most providers want a password made just for WealthView; the app has the link for yours.
-3. In the E-Banking: **Profil**, **Benachrichtigungen**, **Neue Benachrichtigung**, every movement of the account, as a mail to that mailbox, kind **Mit Details**. The same for each account.
+1. Open [E-Banking](https://ebanking.raiffeisen.ch/), export each account as a **CSV** file and drop the files into WealthView. It creates the accounts from the files.
+2. If you want new transactions to arrive automatically, enter a mailbox address and its password. A free mailbox used only for this is best. Most providers require a separate password just for WealthView. The app has the link for yours.
+3. In E-Banking: **Profil**, **Benachrichtigungen**, **Neue Benachrichtigung**. Choose every movement on the account, by email to that mailbox, type **Mit Details**. Do the same for each account.
 
-**Reads:** bookings, balances, purchases and dividends of funds, transfers between your own accounts. Files may overlap or come twice, and missing days are named.
+**Reads:** transactions, balances, fund purchases and dividends, transfers between your own accounts. Files may overlap or be added twice, and WealthView tells you which days are missing.
 
-**Of the mailbox** WealthView reads only the mails of the bank. It changes nothing there.
+**In the mailbox**, WealthView only reads the emails from the bank. It changes nothing there.
 
 | Message | What to do |
 | --- | --- |
-| Bookings are missing between ... | Export these days as a CSV file and add it |
-| Which account is ...? | Pick the account once, then it is known |
-| No longer accepts the password | Make a new one at your mail provider |
-| No valid signature | The mail was forwarded. Let the bank write to the mailbox itself |
-| Could not be read, only German ones | Set the language of the E-Banking to German |
+| Transactions are missing between ... | Export these days as a CSV file and add it |
+| Which account is ...? | Pick the account once, and WealthView remembers it |
+| No longer accepts the password | Create a new one with your email provider |
+| Had no valid signature | The email was forwarded. Have the bank write to the mailbox directly |
+| Could not be read. Only German emails are supported | Set the E-Banking language to German |
 
-**Good to know:** the file does not say its currency. For an account in EUR, USD or GBP set it under **Name and settings by hand**. Mails work only for accounts in francs. Outlook.com and Hotmail do not let other apps in.
+**Good to know:** the file does not include its currency. For an account in EUR, USD or GBP, set it under **Name and manual settings**. Emails only work for accounts in Swiss francs. Outlook.com and Hotmail do not let other apps in.
 
-**Not tried with a real account:** other currencies, French and Italian, mail providers other than Gmail.
+**Not tested with a real account:** other currencies, French and Italian, email providers other than Gmail.

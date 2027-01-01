@@ -92,7 +92,7 @@ export default function ReconciliationPage() {
 
   return (
     <ManagePage>
-      <PageHeader title="Reconciliation" description="Your entries against the balances each source reports" />
+      <PageHeader title="Reconciliation" description="Compares your entries with the balances each source reports" />
       <PageState loading={loading} error={error} />
       {data ? (
         <>
@@ -102,7 +102,7 @@ export default function ReconciliationPage() {
                 <StatusLabel tone={verdict.tone}>{verdict.text}</StatusLabel>
               </h2>
               <Info>
-                A difference above 0.1% is off: usually a missing or wrongly classified entry. {lastSnapshot ? `Last balance check ${formatTime(lastSnapshot)}.` : ''}
+                Differences above 0.1% are flagged. The usual cause is a missing or misclassified entry. {lastSnapshot ? `Last balance check ${formatTime(lastSnapshot)}.` : ''}
               </Info>
             </div>
           </section>
@@ -121,7 +121,7 @@ export default function ReconciliationPage() {
                       title={`${accountTitle(row)}, ${row.symbol}`}
                       detail={
                         <>
-                          Entries give <Value value={row.computed} format="number" />, {row.sourceName} reports <Value value={row.reported} format="number" />
+                          Entries add up to <Value value={row.computed} format="number" />, {row.sourceName} reports <Value value={row.reported} format="number" />
                           {driftShare(row) !== null ? ` (${formatPercent(Math.abs(driftShare(row)!))} off)` : ''}.
                         </>
                       }

@@ -97,8 +97,8 @@ describe('a picture the user picks', () => {
       ['says it is huge', bomb],
       ['a HEIC with nothing in it', Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypheic'), Buffer.alloc(200)])],
     ];
-    for (const [name, data] of cases) expect(await pick('asset:SOL', data), name).toMatchObject({ status: 400, message: 'This picture cannot be read. Take a PNG, JPG, WebP or HEIC' });
-    expect((await pick('asset:SOL', Buffer.alloc(LOGO_MAX_BYTES + 1, 1))).message).toBe('The picture is larger than 5 MB');
+    for (const [name, data] of cases) expect(await pick('asset:SOL', data), name).toMatchObject({ status: 400, message: 'This image can\'t be read. Use a PNG, JPG, WebP or HEIC file' });
+    expect((await pick('asset:SOL', Buffer.alloc(LOGO_MAX_BYTES + 1, 1))).message).toBe('The image is larger than 5 MB');
     for (const target of ['asset:NOTHING', 'setting:x', '', 'asset']) expect((await pick(target, png)).status, target).toBe(404);
     const { logos } = (await server.inject({ url: '/api/logos' })).json() as LogosResponse;
     expect(logos['PICKED:SOL']).toBeUndefined();

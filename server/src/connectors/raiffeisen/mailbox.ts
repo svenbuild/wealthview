@@ -46,11 +46,11 @@ export function mailboxOf(config: Record<string, unknown>, secrets: Record<strin
   const address = String(config.mailAddress ?? '').trim();
   if (address === '') return null;
   const provider = mailProviderOf(address);
-  if (!provider) throw new Error('This is no mail address');
+  if (!provider) throw new Error('This is not a valid email address');
   if (provider.refused) throw new Error(NO_PASSWORD_TEXT);
   const host = provider.known?.host ?? String(config.mailServer ?? '').trim().toLowerCase();
   const port = provider.known ? IMAPS_PORT : Number(config.mailPort ?? IMAPS_PORT);
-  if (!/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(host) && !isIP(host)) throw new Error('Enter the mail server (IMAP) of your provider');
+  if (!/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(host) && !isIP(host)) throw new Error('Enter your provider\'s mail server (IMAP)');
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('The port must be a number, usually 993');
   // Google shows it in four groups.
   const password = provider.known?.name === 'Gmail' ? (secrets.mailPassword ?? '').replace(/\s/g, '') : (secrets.mailPassword ?? '');
@@ -64,7 +64,7 @@ async function addressesOf(host: string, allowPrivate: boolean): Promise<LookupA
   } catch {
     throw new MailboxError('server', `The mail server ${host} was not found`);
   }
-  if (!allowPrivate && found.some(({ address }) => !isPublicAddress(address))) throw new MailboxError('server', `${host} is no server in the internet. One on the own network has to be allowed on the server first (WV_ALLOW_PRIVATE_SERVERS)`);
+  if (!allowPrivate && found.some(({ address }) => !isPublicAddress(address))) throw new MailboxError('server', `${host} is not on the internet. To use a mail server on your own network, allow it on the server first (WV_ALLOW_PRIVATE_SERVERS)`);
   return found;
 }
 
@@ -89,10 +89,10 @@ export interface MailCursor {
 function problemOf(error: unknown, host: string): MailboxError {
   if (error instanceof MailboxError) return error;
   const { authenticationFailed, code } = error as { authenticationFailed?: boolean; code?: string };
-  if (authenticationFailed) return new MailboxError('password', 'The mailbox refused the address or the password');
+  if (authenticationFailed) return new MailboxError('password', 'The mail server rejected the email address or password');
   // A server that hangs up is ClosedAfterConnectTLS.
   if (/CERT|_TLS|SSL|SELF_SIGNED|ALTNAME|UNABLE_TO/i.test(code ?? '')) return new MailboxError('server', `The connection to ${host} is not secure (its certificate is not valid)`);
-  return new MailboxError('server', `The mail server ${host} did not answer`);
+  return new MailboxError('server', `The mail server ${host} did not respond`);
 }
 
 /** A server that never comes to an end holds nothing up; the next sync goes on where this one got to. */
@@ -136,7 +136,7 @@ async function openFolder(client: ImapFlow): Promise<MailCursor> {
 /** The numbers of the bank's mails. A refused search is no empty mailbox. */
 async function search(client: ImapFlow, host: string, more: { since?: Date; uid?: string }): Promise<number[]> {
   const found = await client.search({ from: BANK_DOMAIN, ...more }, { uid: true });
-  if (!found) throw new MailboxError('server', `The mail server ${host} did not answer`);
+  if (!found) throw new MailboxError('server', `The mail server ${host} did not respond`);
   return found;
 }
 
@@ -171,7 +171,7 @@ export async function readBankMails(
         const mail = await client.fetchOne(String(uid), { size: true, uid: true }, { uid: true });
         if (mail && (mail.size ?? 0) <= MAX_MAIL_BYTES) {
           const full = await client.fetchOne(String(uid), { source: true }, { uid: true });
-          if (!full || !full.source) throw new MailboxError('server', `The mail server ${settings.host} did not answer`);
+          if (!full || !full.source) throw new MailboxError('server', `The mail server ${settings.host} did not respond`);
           await take(full.source);
         }
         at = { ...at, lastUid: uid };
@@ -207,7 +207,7 @@ export async function bankMail(raw: Buffer, { resolveTxt }: MailboxDeployment): 
     return status.result === 'pass' && !status.testing && !canonBodyLengthLimited && ['from', 'to', 'subject'].every((name) => covered.includes(name));
   });
   if (!signed) {
-    if (own.some((result) => result.status.result === 'temperror')) throw new MailboxError('server', 'The signature of the bank could not be checked now (no answer to a DNS question)');
+    if (own.some((result) => result.status.result === 'temperror')) throw new MailboxError('server', 'The bank\'s signature could not be checked right now (no DNS response)');
     return null;
   }
   const mail = await PostalMime.parse(raw);

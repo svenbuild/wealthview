@@ -39,19 +39,19 @@ async function depotOf(ctx: SyncContext, snapshots: Snapshot[]): Promise<Pick<En
   for (const isin of isins) {
     const days = await yahoo.prices(isin, 'EUR', from, until);
     // Without prices nothing can be said about it: better the depot of the last sync than half of one.
-    if (days.length === 0) throw new Error(`No prices were found for ${isin}`);
+    if (days.length === 0) throw new Error(`No prices found for ${isin}`);
     prices.set(isin, days);
     const name = (await yahoo.find(isin))!.name;
     assets.push({ id: `ISIN:${isin}`, symbol: shortName(name), name, kind: positions.find((position) => position.isin === isin)?.kind ?? 'fund', decimals: 3 });
   }
   const eurInChf = await yahoo.rates('EUR', 'CHF', from, until);
-  if (eurInChf.length === 0) throw new Error('No exchange rate was found for the euro');
+  if (eurInChf.length === 0) throw new Error('No exchange rate found for the euro');
   const splits = new Map(isins.map((isin) => [isin, yahoo.splits(isin)]));
   const entries = depotEntries({ bookings, plans, snapshots, cash, prices, splits, eurInChf, until });
   // A purchase that was stored and is still planned, but not among them: an answer with days missing.
   const planned = plannedBuys(plans, bookings, ctx.now().toISOString().slice(0, 10));
   const ids = new Set(entries.map((entry) => entry.externalId));
-  if (planned.some(({ id }) => !ids.has(`${id}:units`) && ctx.isKnown(DEPOT, `${id}:units`))) throw new Error('The price source left out days it had before');
+  if (planned.some(({ id }) => !ids.has(`${id}:units`) && ctx.isKnown(DEPOT, `${id}:units`))) throw new Error('The price source is missing days it had before');
   // A file may be from before a purchase of its day (booked at 16:00), which may have no price yet.
   const balance = (asset: string, amount: string, day: string): RawBalance => {
     const end = `${day}T23:59:59.000Z`;
@@ -76,30 +76,30 @@ export const finanzenInvestConnector: Connector = {
       key: 'plans',
       label: 'Savings plans',
       type: 'list',
-      help: 'Bought by themselves at the price of the day. The positions of the broker (Add files) make the shares exact. For another amount add the plan again with the day it starts, with 0 to end it.',
+      help: 'Purchases are added automatically at that day\'s price. A positions file from the broker (Add files) corrects the share counts. To change the amount, add the plan again with its new start date. Enter 0 to end it.',
       itemFields: [
         { key: 'isin', label: 'ISIN', type: 'text', required: true, pattern: '^\\s*[A-Za-z]{2}[A-Za-z0-9]{10}\\s*$' },
-        { key: 'amount', label: 'EUR a month', type: 'text', required: true, pattern: AMOUNT },
+        { key: 'amount', label: 'EUR per month', type: 'text', required: true, pattern: AMOUNT },
         { key: 'day', label: 'Day of the month', type: 'text', required: true, pattern: '^([1-9]|[12]\\d|3[01])$' },
         { key: 'from', label: 'Paid from the clearing account since (YYYY-MM-DD)', type: 'text', required: true, pattern: DAY },
       ],
     },
-    { key: 'cash', label: 'Money on the clearing account in EUR', type: 'text', pattern: AMOUNT, help: 'As the broker shows it. Later transfers and purchases are counted from there.' },
+    { key: 'cash', label: 'Cash in the clearing account in EUR', type: 'text', pattern: AMOUNT, help: 'As shown by the broker. Later transfers and purchases are added from there.' },
     { key: 'cashDay', label: 'at the end of this day (YYYY-MM-DD)', type: 'text', pattern: DAY },
   ],
 
   checkConfig(config) {
     for (const plan of plansOf(config)) {
       // Also a year with a digit missing: it would buy every month since then.
-      if (!isRecentDay(plan.from)) throw new Error(`${plan.from} is no day`);
+      if (!isRecentDay(plan.from)) throw new Error(`${plan.from} is not a valid date`);
     }
     const cash = cashOf(config);
-    if (cash && !isRecentDay(cash.day)) throw new Error('Say on which day the money was there');
+    if (cash && !isRecentDay(cash.day)) throw new Error('Enter the date of this cash balance');
   },
 
   async test(ctx) {
     const snapshots = snapshotsOf(ctx.secrets);
-    return { ok: true, message: `${ctx.bookingsWith('finanzeninvest').length} bookings of your bank, ${snapshots.length > 0 ? `positions of ${snapshots.at(-1)!.day}` : 'no file with positions yet'}` };
+    return { ok: true, message: `${ctx.bookingsWith('finanzeninvest').length} transactions from your bank, ${snapshots.length > 0 ? `positions from ${snapshots.at(-1)!.day}` : 'no positions file yet'}` };
   },
 
   async listAccounts() {

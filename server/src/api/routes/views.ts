@@ -48,7 +48,7 @@ export const viewsRoutes: FastifyPluginAsync<ApiDeps> = async (app, { db }) => {
   const nameOf = (value: unknown, others: SavedView[]) => {
     const name = typeof value === 'string' ? value.trim() : '';
     if (name === '' || name.length > MAX_VIEW_NAME) throw new RequestError(400, `A view needs a name of at most ${MAX_VIEW_NAME} characters`);
-    if (['all', 'invest', ...VIEW_GROUPS, ...others.map((view) => view.name.toLowerCase())].includes(name.toLowerCase())) throw new RequestError(400, 'There is a view with this name already');
+    if (['all', 'invest', ...VIEW_GROUPS, ...others.map((view) => view.name.toLowerCase())].includes(name.toLowerCase())) throw new RequestError(400, 'A view with this name already exists');
     return name;
   };
   const known = (id: string) => {
@@ -60,12 +60,12 @@ export const viewsRoutes: FastifyPluginAsync<ApiDeps> = async (app, { db }) => {
   defineRoute(app, 'views', async () => viewsAnswer(db));
   defineRoute(app, 'saveView', async (request) => {
     const views = savedViews(db);
-    if (views.length >= MAX_SAVED_VIEWS) throw new RequestError(400, `There are ${MAX_SAVED_VIEWS} views already. Delete one first.`);
+    if (views.length >= MAX_SAVED_VIEWS) throw new RequestError(400, `You already have ${MAX_SAVED_VIEWS} views. Delete one first.`);
     const { name, group, without } = request.body ?? {};
     const filter = filterOf(group ?? null, without);
     if (!filter) throw new RequestError(400, 'This view shows everything');
     const same = views.find((view) => sameView(view, filter));
-    if (same) throw new RequestError(400, `This view is saved already as ${same.name}`);
+    if (same) throw new RequestError(400, `This view is already saved as ${same.name}`);
     return store([...views, { id: newId(), name: nameOf(name, views), ...filter }]);
   });
   defineRoute(app, 'renameView', async (request) => {

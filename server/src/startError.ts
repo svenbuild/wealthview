@@ -39,7 +39,7 @@ export function assertDataWritable(dataDir: string, dbPath: string): void {
 export const isDiskFull = (error: unknown): boolean => /^(SQLITE_FULL|ENOSPC|EDQUOT)$/.test(String((error as { code?: unknown } | null)?.code));
 
 const REASONS: [code: RegExp, text: string][] = [
-  [/^(SQLITE_FULL|ENOSPC|EDQUOT|SQLITE_IOERR)/, 'The disk is full or cannot be written. Make room and start again.'],
+  [/^(SQLITE_FULL|ENOSPC|EDQUOT|SQLITE_IOERR)/, 'The disk is full or not writable. Free up some space and start again.'],
   [/^SQLITE_(CORRUPT|NOTADB)/, 'The database is damaged. Put a backup back, see docs/BACKUP.md.'],
   [/^SQLITE_BUSY/, 'Another program uses the database. Stop it first.'],
 ];

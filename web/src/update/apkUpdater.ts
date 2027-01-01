@@ -61,7 +61,7 @@ export async function shellInfo(): Promise<ShellInfo | null> {
 
 /** Downloads and verifies the APK of `manifest`, then hands it to the Android installer. */
 export async function installUpdate(manifest: AndroidManifestResponse, onProgress: (progress: DownloadProgress) => void): Promise<void> {
-  if (!isAndroidShell()) throw new Error('Updates install only inside the Android app.');
+  if (!isAndroidShell()) throw new Error('Updates can only be installed in the Android app.');
   const { plugin } = await apkUpdater();
   const listener = await plugin.addListener('downloadProgress', onProgress);
   try {

@@ -27,7 +27,7 @@ export interface Screen {
 // Order matters: the first screen of a destination is where its navigation link leads, and tabs follow this order.
 export const SCREENS: Screen[] = [
   { id: 'login', path: '/login', title: 'Login', owner: 'wp1', group: null, tab: null, auth: false },
-  { id: 'setup', path: '/setup', title: 'First start', owner: 'wp1', group: null, tab: null, auth: false },
+  { id: 'setup', path: '/setup', title: 'Set up WealthView', owner: 'wp1', group: null, tab: null, auth: false },
   { id: 'overview', path: '/', title: 'Overview', owner: 'wp8', group: 'Overview', tab: null, auth: true },
   { id: 'investments', path: '/investments', title: 'Investments', owner: 'wp8', group: 'Investments', tab: null, auth: true },
   { id: 'asset-detail', path: '/assets/:assetId', title: 'Asset detail', owner: 'wp8', group: 'Investments', tab: null, auth: true },
@@ -134,8 +134,8 @@ export const SHOTS: Shot[] = [
   { id: 'update-required', url: '/?shell=required', owner: 'wp11', auth: true, expectText: 'Update required' },
   // Sheets and dialogs, opened by URL or by a click. The ids are fixed in the demo data (server/src/demo/story.ts).
   { id: 'sources-edit', url: '/sources?edit=01HFRE9B00TR6SE2241WQWH1R6', owner: 'wp9', auth: true, expectText: 'Edit OneKey' },
-  ...(['kraken', 'revolutx', 'onekey', 'revolut', 'raiffeisen', 'finanzeninvest', 'manual'] as const).map((kind): Shot => ({ id: `sources-add-${kind}`, url: `/sources?add=${kind}`, owner: 'wp9', auth: true, expectText: 'By hand' })),
-  { id: 'sources-delete', url: '/sources?edit=01HFRE9B00TR6SE2241WQWH1R6', owner: 'wp9', auth: true, expectText: 'Delete for good', click: '.sheet button.danger' },
+  ...(['kraken', 'revolutx', 'onekey', 'revolut', 'raiffeisen', 'finanzeninvest', 'manual'] as const).map((kind): Shot => ({ id: `sources-add-${kind}`, url: `/sources?add=${kind}`, owner: 'wp9', auth: true, expectText: 'manual' })),
+  { id: 'sources-delete', url: '/sources?edit=01HFRE9B00TR6SE2241WQWH1R6', owner: 'wp9', auth: true, expectText: 'Delete permanently', click: '.sheet button.danger' },
   { id: 'transactions-entry', url: '/transactions?entry=01M72Q8Q90MWBKTRXG8ZK9P0T1', owner: 'wp9', auth: true, expectText: 'Parts' },
   { id: 'transactions-filters', url: '/transactions', owner: 'wp9', auth: true, expectText: 'Account', click: 'button[aria-haspopup="dialog"]', only: 'phone' },
   { id: 'transactions-add', url: '/transactions?add=entry', owner: 'wp9', auth: true, expectText: 'Date and time (Swiss time)' },
@@ -185,7 +185,7 @@ export const SHOTS: Shot[] = [
   { id: 'login-code', url: '/login?twofactor=code', owner: 'wp1', auth: false, expectText: 'Code from the authenticator app' },
   { id: 'settings-2fa-setup', url: '/settings?twofactor=setup', owner: 'wp1', auth: true, expectText: 'Add WealthView to the authenticator app' },
   { id: 'settings-2fa-codes', url: '/settings?twofactor=codes', owner: 'wp1', auth: true, expectText: 'Save these recovery codes now' },
-  { id: 'settings-2fa-disable', url: '/settings?twofactor=disable', owner: 'wp1', auth: true, expectText: 'Switching off needs the password' },
+  { id: 'settings-2fa-disable', url: '/settings?twofactor=disable', owner: 'wp1', auth: true, expectText: 'Turning it off requires your password' },
 ];
 
 export const VIEWPORTS = {

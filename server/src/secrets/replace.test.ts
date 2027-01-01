@@ -37,8 +37,8 @@ describe('a lost master key', () => {
     fill(generateMasterKey());
     const said = replaceMasterKey(db, loadConfig({ WV_DATA_DIR: folder }));
     expect(said).toContain('"My Kraken"');
-    expect(said).toContain('papers for the taxes');
-    expect(said).toContain('Two-factor login was switched off');
+    expect(said).toContain('tax documents');
+    expect(said).toContain('Two-factor login was turned off');
     expect(isTwoFactorOn(db)).toBe(false);
     expect(loadMasterKey(generatedMasterKeyPath(folder))).toHaveLength(32);
   });
@@ -48,7 +48,7 @@ describe('a lost master key', () => {
     fill(key);
     const path = generatedMasterKeyPath(folder);
     writeFileSync(path, key.toString('hex'));
-    expect(() => replaceMasterKey(db, loadConfig({ WV_DATA_DIR: folder }))).toThrow(/opens everything/);
+    expect(() => replaceMasterKey(db, loadConfig({ WV_DATA_DIR: folder }))).toThrow(/decrypts everything/);
     expect(isTwoFactorOn(db)).toBe(true);
     writeFileSync(path, generateMasterKey().toString('hex'));
     replaceMasterKey(db, loadConfig({ WV_DATA_DIR: folder }));

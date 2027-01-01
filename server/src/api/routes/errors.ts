@@ -21,7 +21,7 @@ export function useErrorAnswers(app: FastifyInstance): void {
   app.setErrorHandler((error: { statusCode?: number; message: string }, request, reply) => {
     if (isDiskFull(error)) {
       request.log.error(error);
-      return reply.code(507).send({ error: 'disk_full', message: 'The disk of the server is full, nothing was saved. Make room there and try again.' });
+      return reply.code(507).send({ error: 'disk_full', message: 'The server\'s disk is full, so nothing was saved. Free up some space and try again.' });
     }
     const status = error.statusCode ?? 500;
     if (status < 400 || status >= 500) {

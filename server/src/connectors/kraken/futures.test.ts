@@ -34,10 +34,10 @@ describe('Kraken Futures', () => {
   });
 
   it.each([
-    [() => Response.json({}, { status: 401 }), /does not accept the key \(HTTP 401\).*Futures trading API/],
-    [() => Response.json({ result: 'error', error: 'authenticationError' }), /does not accept the key \(authenticationError\)/],
-    [() => Response.json({ result: 'error', error: 'apiLimitExceeded' }), /does not answer right now \(apiLimitExceeded\)/],
-    [() => Response.json({ result: 'error', error: `requiredArgumentMissing ${KEYS.futuresKey}` }), /refused the question \(requiredArgumentMissing \[redacted\]\)/],
+    [() => Response.json({}, { status: 401 }), /rejected the key \(HTTP 401\).*Futures trading API/],
+    [() => Response.json({ result: 'error', error: 'authenticationError' }), /rejected the key \(authenticationError\)/],
+    [() => Response.json({ result: 'error', error: 'apiLimitExceeded' }), /is not responding right now \(apiLimitExceeded\)/],
+    [() => Response.json({ result: 'error', error: `requiredArgumentMissing ${KEYS.futuresKey}` }), /rejected the request \(requiredArgumentMissing \[redacted\]\)/],
     [() => new Response('<html>'), /Unreadable answer/],
   ])('says in plain words why it refuses', async (answer, message) => {
     const { ctx } = context();

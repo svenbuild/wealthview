@@ -91,7 +91,7 @@ export function Calendar({ from, to, min, max, onPick }: CalendarProps) {
   return (
     <div className="calendar">
       <div className="calendar-head">
-        <button type="button" className="round-button" aria-label="Month before" disabled={month <= min.slice(0, 7)} onClick={() => show(monthBefore(month))}>
+        <button type="button" className="round-button" aria-label="Previous month" disabled={month <= min.slice(0, 7)} onClick={() => show(monthBefore(month))}>
           <Icon name="Back" size={16} />
         </button>
         <Select inline aria-label="Month" value={number} onChange={(event) => show(`${year}-${event.target.value}`)}>
@@ -109,7 +109,7 @@ export function Calendar({ from, to, min, max, onPick }: CalendarProps) {
             <option key={item}>{item}</option>
           ))}
         </Select>
-        <button type="button" className="round-button" aria-label="Month after" disabled={month >= max.slice(0, 7)} onClick={() => show(monthAfter(month))}>
+        <button type="button" className="round-button" aria-label="Next month" disabled={month >= max.slice(0, 7)} onClick={() => show(monthAfter(month))}>
           <Icon name="Chevron" size={16} />
         </button>
       </div>
@@ -314,7 +314,7 @@ export function RangeSheet({ from: shownFrom, to: shownTo, min, max, onApply, on
       actions={
         <>
           <button type="button" className="primary" disabled={open} onClick={() => onApply(from, to)}>
-            {!open ? 'Apply' : from === '' ? 'Pick the first day' : 'Pick the last day'}
+            {!open ? 'Apply' : from === '' ? 'Pick a start date' : 'Pick an end date'}
           </button>
           <button type="button" onClick={onClose}>
             Cancel

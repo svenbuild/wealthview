@@ -16,9 +16,9 @@ function NotFound() {
   return (
     <section className="card message-card">
       <h1>Page not found</h1>
-      <p className="muted">This address is not a page of WealthView. It may be an old link.</p>
+      <p className="muted">This page doesn't exist. The link may be outdated.</p>
       <Link to="/" className="button primary">
-        Go to the overview
+        Go to Overview
       </Link>
     </section>
   );

@@ -200,7 +200,7 @@ describe('transactions page', () => {
     expect(save!.path).toBe(`/api/entries/${firstMain.entryId}/override`);
     expect(save!.body).toEqual({ kindOverride: 'adjustment', chfValueOverride: 1250.5, ignored: true });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(screen.getByText('Override saved. The numbers are recomputed.')).toBeTruthy();
+    expect(screen.getByText('Override saved. Numbers updated.')).toBeTruthy();
   });
 
   it('refuses a CHF value that is not a number', async () => {
@@ -323,7 +323,7 @@ describe('transactions page', () => {
     });
     const view = await renderApp('/transactions?entry=M1');
     // The matched withdrawal can take D1 as a further deposit; matched, same-account, late and ignored ones do not fit.
-    expect(within(dialog()).getByText(/If this withdrawal also paid another of your deposits/)).toBeTruthy();
+    expect(within(dialog()).getByText(/If this withdrawal also funded another of your deposits/)).toBeTruthy();
     const further = await within(dialog()).findAllByRole('radio');
     expect(further).toHaveLength(1);
     fireEvent.click(further[0]!);
@@ -333,7 +333,7 @@ describe('transactions page', () => {
 
     // A deposit finds the matched withdrawal X1; it may pick several withdrawals (one account paid it in parts).
     await renderApp('/transactions?entry=P1');
-    expect(within(dialog()).getByText(/If several withdrawals of one account paid it together, pick all of them/)).toBeTruthy();
+    expect(within(dialog()).getByText(/If it was funded by several withdrawals from one account, select all of them/)).toBeTruthy();
     // The list loads after the sheet opens; the other checkbox of the sheet is "Ignore" in the override form.
     const options = await waitFor(() => {
       const boxes = within(dialog()).getAllByRole('checkbox').filter((box) => box.closest('.pair-options'));
@@ -434,7 +434,7 @@ describe('transactions page', () => {
     fireEvent.click(second!);
     const title = dialog().querySelector('h2')!.textContent;
     finish();
-    expect(await screen.findByText('Override saved. The numbers are recomputed.')).toBeTruthy();
+    expect(await screen.findByText('Override saved. Numbers updated.')).toBeTruthy();
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(dialog().querySelector('h2')!.textContent).toBe(title);
   });
@@ -543,9 +543,9 @@ describe('transactions page', () => {
     const grouped = { ...review, candidates: [{ out, options: [deposit], group: [out, second] }, { out: { ...out, entryId: 'S1' }, options: [deposit], group: null }] };
     const calls = stubApi((call) => (call.name === 'transferReview' ? grouped : undefined));
     await renderApp('/transactions');
-    expect(screen.getByText(`These 2 withdrawals of ${deposit.symbol} from ${out.accountName} add up to this deposit. Confirm them as one transfer if they paid it together.`)).toBeTruthy();
+    expect(screen.getByText(`These 2 withdrawals of ${deposit.symbol} from ${out.accountName} add up to this deposit. If they funded it together, confirm them as one transfer.`)).toBeTruthy();
     // One deposit: no "matches 1 deposits".
-    expect(screen.getByText(`This withdrawal of ${out.symbol} may have gone to this deposit. Confirm it if it did.`)).toBeTruthy();
+    expect(screen.getByText(`This ${out.symbol} withdrawal may have gone to this deposit. Confirm it if it did.`)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: `Confirm 2 withdrawals as one transfer to ${deposit.accountName}` }));
     await waitFor(() => expect(callsOf(calls, 'setTransferGroup').map((call) => call.body)).toEqual([{ outEntryIds: [out.entryId, 'G2'], inEntryId: deposit.entryId, state: 'confirmed' }]));
     fireEvent.click(await enabledButton(`Reject 2 withdrawals as one transfer to ${deposit.accountName}`));
@@ -559,7 +559,7 @@ describe('transactions page', () => {
     const part = { ...out, entryId: 'P2', amount: (Number(deposit.amount) / -4).toFixed(8) };
     const calls = stubApi((call) => (call.name === 'transferReview' ? { ...review, candidates: [{ out: part, options: [deposit], group: null }] } : undefined));
     await renderApp('/transactions');
-    expect(screen.getByText(`This withdrawal of ${out.symbol} is smaller than the deposit. Open the deposit and pick every withdrawal that paid it.`)).toBeTruthy();
+    expect(screen.getByText(`This ${out.symbol} withdrawal is smaller than the deposit. Open the deposit and select every withdrawal that funded it.`)).toBeTruthy();
     expect(screen.queryByRole('button', { name: `Confirm transfer to ${deposit.accountName}` })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: `Open the deposit in ${deposit.accountName}` }));
     expect(await screen.findByRole('dialog')).toBeTruthy();

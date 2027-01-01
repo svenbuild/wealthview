@@ -18,15 +18,15 @@ export function RaiffeisenSetup({ source, accounts, onCreated, onChanged }: Omit
   const served = mailbox?.folder === true && !connected;
   return (
     <Steps>
-      <Step number={1} title="Drop the CSV files of your accounts" done={source !== null}>
+      <Step number={1} title="Import your accounts' CSV files" done={source !== null}>
         <Files source={source} onCreated={onCreated} onChanged={onChanged} />
         {accounts}
       </Step>
-      <Step number={2} title="Get new bookings by themselves" done={served || (connected && mailbox?.problem !== 'password')} optional={!connected && !served} waits={source === null}>
+      <Step number={2} title="Import new transactions automatically" done={served || (connected && mailbox?.problem !== 'password')} optional={!connected && !served} waits={source === null}>
         {source ? <Mailbox source={source} onChanged={onChanged} /> : null}
       </Step>
       {served ? null : (
-        <Step number={3} title="Let the bank write to that mailbox" done={Boolean(mailbox?.lastMail)} waits={!connected}>
+        <Step number={3} title="Have the bank email that mailbox" done={Boolean(mailbox?.lastMail)} waits={!connected}>
           {source && connected ? <FirstMail source={source} onChanged={onChanged} /> : null}
         </Step>
       )}
@@ -63,13 +63,13 @@ function Files({ source, onCreated, onChanged }: Omit<SetupProps, 'returnUrl' | 
     <>
       {source ? null : (
         <>
-          <OpenPage link="raiffeisen">Open the E-Banking</OpenPage>
+          <OpenPage link="raiffeisen">Open E-Banking</OpenPage>
           <p>
-            Export each account as a <b>CSV</b> file. WealthView makes the accounts from the files.
+            Export each account as a <b>CSV</b> file. WealthView creates the accounts from these files.
           </p>
         </>
       )}
-      <DropFiles label="CSV files of your accounts" text={source ? 'Add more files' : 'Drop the files here, or pick them'} busy={action.busy} accept=".csv" onFiles={read} />
+      <DropFiles label="Your accounts' CSV files" text={source ? 'Add more files' : 'Drop files here or choose them'} busy={action.busy} accept=".csv" onFiles={read} />
       <ActionNote action={action} />
     </>
   );
@@ -90,9 +90,9 @@ function Mailbox({ source, onChanged }: { source: SourceDto; onChanged(): void }
   if (mailbox.folder && !mailbox.address && !editing) {
     return (
       <>
-        <p>This server already gets the mails of the bank from another service. A mailbox is not needed.</p>
+        <p>This server already receives the bank's emails from another service. You don't need to connect a mailbox.</p>
         <button type="button" className="quiet" onClick={() => setEditing(true)}>
-          Connect one all the same
+          Connect one anyway
         </button>
       </>
     );
@@ -103,12 +103,12 @@ function Mailbox({ source, onChanged }: { source: SourceDto; onChanged(): void }
         const config = Object.fromEntries(Object.entries(await latestConfig(source)).filter(([key]) => !MAIL_KEYS.includes(key)));
         await apiRequest('updateSource', { params: { sourceId: source.id }, body: { config, removeSecrets: ['mailPassword'] } });
         onChanged();
-        return 'The mailbox is no longer read.';
+        return 'Mailbox disconnected.';
       });
     return (
       <>
         <p>
-          WealthView reads the mails of the bank in <b>{mailbox.address}</b>. It changes nothing there and opens no other mail.
+          WealthView reads the bank's emails in <b>{mailbox.address}</b>. It changes nothing there and opens no other emails.
         </p>
         {mailbox.problem === 'server' ? <p className="sub sub-warning">{source.lastError}</p> : null}
         <div className="buttons">
@@ -130,7 +130,7 @@ function Mailbox({ source, onChanged }: { source: SourceDto; onChanged(): void }
     <>
       {ended ? (
         <p className="note note-problem" role="alert">
-          {mailbox.address} no longer accepts the password. Make a new one and enter it here.
+          {mailbox.address} no longer accepts the password. Create a new one and enter it here.
         </p>
       ) : null}
       <MailboxForm
@@ -173,13 +173,13 @@ function MailboxForm({ source, onSaved }: { source: SourceDto; onSaved(): void }
         void save();
       }}
     >
-      <p className="lead">The bank can send a mail for every booking. Best to a free mailbox of its own, only for these mails.</p>
-      <Field label="Address of the mailbox" htmlFor="mail-address" error={provider?.refused ? NO_PASSWORD_TEXT : null}>
+      <p className="lead">The bank can email you about every transaction. A separate free mailbox just for these emails works best.</p>
+      <Field label="Email address" htmlFor="mail-address" error={provider?.refused ? NO_PASSWORD_TEXT : null}>
         <input id="mail-address" type="email" inputMode="email" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="name@example.org" value={address} onChange={(event) => setAddress(event.target.value)} />
       </Field>
       {other ? (
         <div className="mail-server">
-          <Field label="Mail server (IMAP)" htmlFor="mail-server" help="Your provider names it in its help.">
+          <Field label="Mail server (IMAP)" htmlFor="mail-server" help="You'll find it in your provider's help pages.">
             <input id="mail-server" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="imap.example.org" value={host} onChange={(event) => setHost(event.target.value)} />
           </Field>
           <Field label="Port" htmlFor="mail-port">
@@ -193,14 +193,14 @@ function MailboxForm({ source, onSaved }: { source: SourceDto; onSaved(): void }
         help={
           known ? (
             <>
-              {own ? 'Not your normal password. Make one just for WealthView at your mail provider: ' : 'The password of this mailbox. '}
+              {own ? 'Not your normal password. Create one just for WealthView with your email provider: ' : 'The password for this mailbox. '}
               <a href={known.help.url} target="_blank" rel="noreferrer">
-                {own ? `make one at ${known.name}` : `Help of ${known.name}`}
+                {own ? `create one at ${known.name}` : `${known.name} help`}
               </a>
               . {known.help.text}
             </>
           ) : (
-            'Not your normal password, if your mail provider lets you make one just for WealthView.'
+            'If your email provider supports app passwords, create one just for WealthView instead of using your normal password.'
           )
         }
       >
@@ -245,31 +245,31 @@ function FirstMail({ source, onChanged }: { source: SourceDto; onChanged(): void
     <>
       {lastMail ? null : (
         <>
-        <OpenPage link="raiffeisen">Open the E-Banking</OpenPage>
+        <OpenPage link="raiffeisen">Open E-Banking</OpenPage>
         <ol className="bank-steps">
           <li>
             Open <b>Profil</b>, then <b>Benachrichtigungen</b> in the E-Banking.
           </li>
           <li>
-            <b>Neue Benachrichtigung</b>: every movement of the account, as a mail to <b>{address}</b>. <CopyButton text={address!} label="address of the mailbox" />
+            <b>Neue Benachrichtigung</b>: every account transaction, as an email to <b>{address}</b>. <CopyButton text={address!} label="email address of the mailbox" />
           </li>
           <li>
-            Choose the kind <b>Mit Details</b>: amount, text and new balance.
+            Choose <b>Mit Details</b>: amount, text and new balance.
           </li>
-          <li>The same for each of your accounts. The mails have to be in German.</li>
+          <li>Do the same for each account. The emails must be in German.</li>
         </ol>
         </>
       )}
       <p role="status">
         {lastMail ? (
           <StatusLabel tone="ok">
-            Mails arrive, the last one of {formatShortDay(lastMail.slice(0, 10))}, {lastMail.slice(11)}
+            Emails are arriving, the last one on {formatShortDay(lastMail.slice(0, 10))}, {lastMail.slice(11)}
           </StatusLabel>
         ) : (
-          <StatusLabel tone="busy">Waiting for the first mail</StatusLabel>
+          <StatusLabel tone="busy">Waiting for the first email</StatusLabel>
         )}
       </p>
-      {lastMail ? null : <p className="sub">Tip: a small payment, for example between two of your accounts, makes the bank write. This page looks every half minute, and WealthView goes on looking when you close it.</p>}
+      {lastMail ? null : <p className="sub">Tip: make a small transfer, for example between two of your accounts, to trigger an email. This page checks every 30 seconds, and WealthView keeps checking after you close it.</p>}
       {waiting.map((item) => (
         <div key={item.key} className="which-account">
           <p>
@@ -301,12 +301,12 @@ function FirstMail({ source, onChanged }: { source: SourceDto; onChanged(): void
         const account = nameOf(gap.iban);
         return (
           <p key={`${gap.iban} ${gap.to}`} className="sub sub-warning">
-            {account ? accountName(account) : gap.iban}: bookings between {formatLongDay(gap.from)} and {formatLongDay(gap.to)} are missing. Its CSV file, dropped above, brings them in.
+            {account ? accountName(account) : gap.iban}: transactions between {formatLongDay(gap.from)} and {formatLongDay(gap.to)} are missing. Import that account's CSV file above to add them.
           </p>
         );
       })}
-      {refused > 0 ? <p className="sub sub-warning">{refused === 1 ? 'One mail' : `${refused} mails`} in the name of the bank had no valid signature of it and {refused === 1 ? 'was' : 'were'} left out. Forwarded mails can lose it: let the bank write to this mailbox itself.</p> : null}
-      {unread > 0 ? <p className="sub sub-warning">{unread === 1 ? 'One mail' : `${unread} mails`} of the bank could not be read. Only German ones are understood: set the language of the E-Banking to German.</p> : null}
+      {refused > 0 ? <p className="sub sub-warning">{refused === 1 ? 'One email' : `${refused} emails`} claiming to be from the bank had no valid signature and {refused === 1 ? 'was' : 'were'} ignored. Forwarding can break the signature, so have the bank email this mailbox directly.</p> : null}
+      {unread > 0 ? <p className="sub sub-warning">{unread === 1 ? 'One email' : `${unread} emails`} from the bank could not be read. Only German emails are supported, so set E-Banking to German.</p> : null}
     </>
   );
 }

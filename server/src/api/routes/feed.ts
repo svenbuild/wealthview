@@ -40,7 +40,7 @@ function accountFeed(db: Db, name: string, from: string): AccountFeedResponse {
   const banks = new Set(listSources(db).filter((source) => source.kind === 'raiffeisen').map((source) => source.id));
   const accounts = listAccounts(db).filter((account) => banks.has(account.sourceId));
   const account = accounts.find((item) => item.name === name);
-  if (!account) throw new RequestError(404, 'This account is not there yet');
+  if (!account) throw new RequestError(404, 'This account doesn\'t exist yet');
   const others = accounts.filter((item) => item !== account);
   const ownAccount = (note: string | null) => {
     const text = (note ?? '').replace(/\s/g, '');

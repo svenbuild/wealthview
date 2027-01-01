@@ -7,7 +7,7 @@ import { ActionNote, Field, StatusLabel, useAction } from '../../components/mana
 import { SettingRow } from './Groups';
 
 const KEYS_AT = 'https://www.coingecko.com/en/developers/dashboard';
-const INFO = 'Not needed: the exchanges, the ECB and Yahoo Finance give their prices without a key. A free one of CoinGecko (Demo plan) adds coins the exchanges do not list. CoinGecko then sees which coins are asked for, never amounts.';
+const INFO = 'Optional. Prices from the exchanges, the ECB and Yahoo Finance need no key. A free CoinGecko key (Demo plan) adds coins the exchanges don\'t list. CoinGecko then sees which coins you look up, but never amounts.';
 const SHOWN = 3;
 
 /** "LEO, GT and 2 more" */
@@ -29,19 +29,19 @@ export function CoingeckoKey({ stored, assets, demo }: { stored: CoingeckoSettin
       setState((await apiRequest('updateCoingecko', { body: { key: key.trim() } })).state);
       setKey('');
       setOpen(false);
-      return 'It works. The prices arrive in a few minutes.';
+      return 'The key works. Prices will arrive in a few minutes.';
     });
   const remove = () =>
     action.run(async () => {
       setState((await apiRequest('removeCoingecko', { body: {} })).state);
-      return 'The key is removed.';
+      return 'Key removed.';
     });
   const sub = state === 'on' ? <StatusLabel tone="ok">On, powered by CoinGecko</StatusLabel> : state === 'off' ? (waiting.length > 0 ? `May have a price for ${named(waiting)}` : 'Optional') : null;
   return (
     <>
       <SettingRow label="CoinGecko key" info={INFO} sub={sub}>
         {state === 'server' ? (
-          <span className="muted">Set up on this server</span>
+          <span className="muted">Configured on the server</span>
         ) : state === 'on' ? (
           <button type="button" className="small" disabled={action.busy} onClick={() => void remove()}>
             Remove
@@ -66,7 +66,7 @@ export function CoingeckoKey({ stored, assets, demo }: { stored: CoingeckoSettin
             htmlFor="coingecko-key"
             help={
               <a href={KEYS_AT} target="_blank" rel="noreferrer">
-                Make a free one at CoinGecko
+                Create a free key at CoinGecko
               </a>
             }
           >

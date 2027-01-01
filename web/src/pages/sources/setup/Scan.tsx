@@ -40,18 +40,18 @@ export function ScanButton({ onText }: { onText(text: string): void }) {
           accept="image/*"
           capture="environment"
           className="visually-hidden"
-          aria-label="Take a photo of the QR code"
+          aria-label="Scan QR code"
           onChange={(event) => {
             const [file] = event.target.files ?? [];
             event.target.value = '';
             void read(file);
           }}
         />
-        {state === 'busy' ? 'Reading' : 'Photo of its QR code'}
+        {state === 'busy' ? 'Reading' : 'QR code photo'}
       </label>
       {state === 'failed' ? (
         <p className="field-error" role="alert">
-          No QR code was found in the photo. Take it from closer, the whole code in the picture.
+          No QR code found. Move closer and make sure the whole code is in the photo.
         </p>
       ) : null}
     </>

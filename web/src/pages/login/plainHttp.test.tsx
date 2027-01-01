@@ -10,7 +10,7 @@ describe('login page without https', () => {
     const calls = stubApi(() => undefined);
     openAt('http://192.168.1.20:8080/login');
     renderLogin();
-    expect(screen.getByText(/others in this network could read along/)).toBeTruthy();
+    expect(screen.getByText(/others on this network could read your data/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'a password' } });
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
     await screen.findByText('Signed in');
@@ -21,7 +21,7 @@ describe('login page without https', () => {
     const calls = stubApi(() => undefined);
     openAt('http://wealth.example.com/login');
     renderLogin();
-    expect(screen.getByText(/could be read on the way/)).toBeTruthy();
+    expect(screen.getByText(/could be intercepted/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'a password' } });
     fireEvent.submit(screen.getByLabelText('Password').closest('form')!);
     expect(callsOf(calls, 'login')).toEqual([]);

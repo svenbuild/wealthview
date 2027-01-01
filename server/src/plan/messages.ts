@@ -70,16 +70,16 @@ export function draftsOf(plan: PlanResponse, access: BankAccess[], shops: ShopNe
   // Only the first: whatever follows it is short too. Once per bill and salary month, also when it stays open.
   // Coins bought every day are no bill.
   for (const item of [...plan.overview.toCome, ...plan.coming].filter(({ short, kind }) => short && kind !== 'daily').slice(0, 1)) {
-    if (item.day <= addDays(today, TIGHT_DAYS)) add('tight', `${month.from}:${item.name}`, 'It gets tight', 'It gets tight', `${item.name}: ${money(-(item.amount ?? 0))} on ${dayText(item.day)}, your accounts have ${money(plan.everyday)}`);
+    if (item.day <= addDays(today, TIGHT_DAYS)) add('tight', `${month.from}:${item.name}`, 'Money is running low', 'Money is running low', `${item.name}: ${money(-(item.amount ?? 0))} on ${dayText(item.day)}, your accounts hold ${money(plan.everyday)}`);
   }
   for (const { entryId, kind, day, amount } of plan.questions) {
     if (!isFresh(day, QUESTION_DAYS)) continue;
     const path = `/plan?ask=${encodeURIComponent(entryId)}`;
-    if (kind === 'taken') add('taken', entryId, `${money(amount)} taken from savings`, 'Taken from savings', 'For which goal?', { path, answers: takenFor(entryId, savings.goals) });
-    else add('came', entryId, `${money(amount)} came in`, 'Money came in', 'Goal, taxes or free?', { path, answers: answersFor(entryId, savings.goals, ['taxes', 'free']) });
+    if (kind === 'taken') add('taken', entryId, `${money(amount)} withdrawn from savings`, 'Withdrawn from savings', 'For which goal?', { path, answers: takenFor(entryId, savings.goals) });
+    else add('came', entryId, `${money(amount)} received`, 'Money received', 'For a goal, taxes or free to spend?', { path, answers: answersFor(entryId, savings.goals, ['taxes', 'free']) });
   }
-  if (month.salary.arrived && isFresh(month.from)) add('salary', month.from, 'Salary is here', 'Salary is here', `Left until ${dayText(month.until)}: ${money(Math.trunc(month.leftPerDay))} a day`);
-  if (month.left <= -1) add('over', month.from, `${money(-month.left)} too little until ${dayText(month.until)}`, 'Too little until the salary', 'With everything that is still to come');
+  if (month.salary.arrived && isFresh(month.from)) add('salary', month.from, 'Salary received', 'Salary received', `Left until ${dayText(month.until)}: ${money(Math.trunc(month.leftPerDay))} a day`);
+  if (month.left <= -1) add('over', month.from, `${money(-month.left)} short until ${dayText(month.until)}`, 'Short until payday', 'Including everything still to come');
   for (const goal of savings.goals) {
     const main = savings.goals.find((item) => item.main);
     if (goal.target > 0 && goal.saved + goal.used >= goal.target) add('goal', `${goal.id}:${goal.target}`, `${goal.name} is full`, 'A goal is full', goal.perMonth > 0 && main && main !== goal ? `${money(goal.perMonth)} a month now goes to ${main.name}` : `${money(goal.target)} reached`);
@@ -87,15 +87,15 @@ export function draftsOf(plan: PlanResponse, access: BankAccess[], shops: ShopNe
   if (report && today > month.from && isFresh(month.from, FRESH_DAYS + 1)) {
     const { result, reason } = report;
     const left = (value: number, words: [string, string]) => (value < 0 ? `${money(-value)} ${words[1]}` : `${money(value)} ${words[0]}`);
-    add('report', report.from, left(result, ['left over last month', 'more went out than came in']), 'Last month', reason ? `Mostly one thing: ${reason.name}, ${money(reason.amount)}. Without it ${left(reason.without, ['would be left', 'too much'])}.` : 'Tap to see the month', { path: '/plan?report=1' });
+    add('report', report.from, left(result, ['left over last month', 'spent more than came in']), 'Last month', reason ? `Mostly due to ${reason.name}, ${money(reason.amount)}. Without it ${left(reason.without, ['would have been left', 'overspent'])}.` : 'Tap to see the month', { path: '/plan?report=1' });
   }
-  for (const cost of plan.costs) if (cost.before !== null && cost.kind === 'subscription') add('subscription', `${cost.id}:${cost.amount}`, `${cost.name} is dearer`, 'A subscription is dearer', `${money(cost.amount ?? 0)} instead of ${money(cost.before)}`);
+  for (const cost of plan.costs) if (cost.before !== null && cost.kind === 'subscription') add('subscription', `${cost.id}:${cost.amount}`, `${cost.name} got more expensive`, 'A subscription got more expensive', `${money(cost.amount ?? 0)} instead of ${money(cost.before)}`);
   // In November the amounts of the next year are known.
   const nextYear = Number(monthAfter(today.slice(0, 7), 2).slice(0, 4));
-  for (const { id, name, asked, until } of plan.costs) if (asked?.year === nextYear && asked.amount === null && nextYear > Number(today.slice(0, 4)) && (until === null || until >= `${nextYear}`)) add('subscription', `asked:${id}:${nextYear}`, `${name} ${nextYear}`, 'A new amount', 'How much is it then? Tap to enter it.');
-  for (const item of plan.again) add('subscription', `again:${item.id}`, `${item.name} was charged again`, 'Charged although cancelled', `${money(item.amount)} on ${dayText(item.day)}, although cancelled`);
+  for (const { id, name, asked, until } of plan.costs) if (asked?.year === nextYear && asked.amount === null && nextYear > Number(today.slice(0, 4)) && (until === null || until >= `${nextYear}`)) add('subscription', `asked:${id}:${nextYear}`, `${name} ${nextYear}`, 'A new amount', 'What\'s the new amount? Tap to enter it.');
+  for (const item of plan.again) add('subscription', `again:${item.id}`, `${item.name} was charged again`, 'Charged despite cancellation', `${money(item.amount)} on ${dayText(item.day)}, even though it's canceled`);
   for (const item of plan.suggestions) if (item.note === 'new' && !shops.sorted.some((shop) => shop.party === item.party)) add('subscription', item.id, `New subscription: ${item.name}`, 'New subscription', `${money(item.amount)} a ${item.every}`);
-  for (const { party, entryId, name, category } of shops.sorted) add('shop', `sorted:${party}`, `${name}: ${category.name}`, 'A shop was sorted', 'It counts for every payment there. Tap to change it.', { path: entryId ? `/transactions?category=${encodeURIComponent(category.id)}&entry=${encodeURIComponent(entryId)}` : '/money' });
+  for (const { party, entryId, name, category } of shops.sorted) add('shop', `sorted:${party}`, `${name}: ${category.name}`, 'A shop was sorted', 'Applies to all payments there. Tap to change it.', { path: entryId ? `/transactions?category=${encodeURIComponent(category.id)}&entry=${encodeURIComponent(entryId)}` : '/money' });
   const [first, ...others] = shops.unknown;
   if (first && others.length === 0) {
     const path = `/api/plan/shops/${encodeURIComponent(first.entryId)}`;
@@ -104,7 +104,7 @@ export function draftsOf(plan: PlanResponse, access: BankAccess[], shops: ShopNe
   } else if (first) {
     add('shop', first.party, `${shops.unknown.length} new shops`, 'New shops', `What are ${shops.unknown.map((shop) => shop.name).join(', ')}?`, { path: '/money?shop=', also: others.map((shop) => `shop:${shop.party}`) });
   }
-  for (const { sourceId, name, until } of access) if (until <= addDays(today, ACCESS_DAYS)) add('bank', `${sourceId}:${until}`, `${name}: access ends on ${dayText(until)}`, 'A bank access ends', 'Allow it again under Sources', { path: '/sources' });
+  for (const { sourceId, name, until } of access) if (until <= addDays(today, ACCESS_DAYS)) add('bank', `${sourceId}:${until}`, `${name}: access expires on ${dayText(until)}`, 'Bank access expiring', 'Renew it under Sources', { path: '/sources' });
   return drafts;
 }
 

@@ -46,7 +46,7 @@ async function withBackup(config: Config, given: string | undefined, use: (file:
   const received = join(config.dataDir, `received-${process.pid}.tmp`);
   try {
     await pipeline(process.stdin, createWriteStream(received, { mode: 0o600 }));
-    if (statSync(received).size === 0) throw new StartError('Nothing arrived. Send the file like this: ... wv restore - < backup.db (with docker compose also the option -T).');
+    if (statSync(received).size === 0) throw new StartError('No data received. Send the file like this: ... wv restore - < backup.db (with docker compose also the option -T).');
     use(received);
   } catch (error) {
     // Its name in the data folder says nothing to who sent it.
@@ -58,7 +58,7 @@ async function withBackup(config: Config, given: string | undefined, use: (file:
 
 function contentOf(db: Db): string {
   const { count, last } = db.prepare('SELECT count(*) AS count, max(time) AS last FROM entry').get() as { count: number; last: string | null };
-  return `${count} bookings${last ? `, the newest of ${last.slice(0, 10)}` : ''}`;
+  return `${count} transactions${last ? `, the newest of ${last.slice(0, 10)}` : ''}`;
 }
 
 export function restoreCommand(config: Config, given: string | undefined): Promise<void> {
@@ -70,7 +70,7 @@ export function restoreCommand(config: Config, given: string | undefined): Promi
     const db = new Database(result.database, { readonly: true });
     const content = contentOf(db);
     db.close();
-    console.log(content === '0 bookings' ? 'It holds no bookings: a backup from before you added anything? Name another one to get those back.' : `It holds ${content}.`);
+    console.log(content === '0 transactions' ? 'It contains no transactions. Was it made before you added anything? Choose another backup to get them back.' : `It contains ${content}.`);
   });
 }
 
@@ -80,11 +80,11 @@ export function checkCommand(config: Config, given: string | undefined): Promise
     const keyFile = config.masterKeyFile ?? generatedMasterKeyPath(config.dataDir);
     const key = existsSync(keyFile) ? loadMasterKey(keyFile) : null;
     checkBackup(file, config.dataDir, (db) => {
-      console.log(`OK: the backup is complete and opens with this version. ${contentOf(db)}.`);
+      console.log(`OK: the backup is complete and works with this version. ${contentOf(db)}.`);
       const missing = key ? describeUnreadable(unreadableWith(db, key, 'all')) : [];
       if (!key) console.log(`There is no master key ${keyFile}, so nothing encrypted was checked.`);
-      else if (missing.length === 0) console.log('The master key of this server opens everything in it.');
-      else console.log(`The master key of this server does not open:\n${missing.map((line) => `  ${line}`).join('\n')}`);
+      else if (missing.length === 0) console.log('This server\'s master key can decrypt everything in it.');
+      else console.log(`This server's master key can't decrypt:\n${missing.map((line) => `  ${line}`).join('\n')}`);
     });
   });
 }

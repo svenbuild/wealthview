@@ -102,7 +102,7 @@ export const moneyRoutes: FastifyPluginAsync<ApiDeps> = async (app, { db, config
   const nameOf = (value: unknown, id: string | null) => {
     const name = typeof value === 'string' ? value.trim() : '';
     if (name === '' || name.length > MAX_NAME) throw new RequestError(400, `A category needs a name of at most ${MAX_NAME} characters`);
-    if (categoriesOf(db).some((item) => item.id !== id && item.name.toLowerCase() === name.toLowerCase())) throw new RequestError(400, 'There is a category with this name already');
+    if (categoriesOf(db).some((item) => item.id !== id && item.name.toLowerCase() === name.toLowerCase())) throw new RequestError(400, 'A category with this name already exists');
     return name;
   };
   const known = (id: unknown) => {
@@ -131,7 +131,7 @@ export const moneyRoutes: FastifyPluginAsync<ApiDeps> = async (app, { db, config
     const entry = getEntry(db, request.params.entryId);
     const account = entry && (db.prepare('SELECT source_id AS sourceId FROM account WHERE id = ?').get(entry.accountId) as { sourceId: string });
     const party = entry && account ? partyOf(getSource(db, account.sourceId)?.kind ?? null, entry.note) : null;
-    if (!party) throw new RequestError(400, 'The bank does not say who this booking was with');
+    if (!party) throw new RequestError(400, 'The bank doesn\'t say who this transaction was with');
     const { category } = request.body ?? {};
     const picked = category === null || category === NO_SPENDING ? category : known(category).id;
     db.transaction(() => pickCategory(db, partyKey(party), picked))();

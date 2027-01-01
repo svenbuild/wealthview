@@ -18,7 +18,7 @@ const NUMBERING = /(^|[\s,])\d{1,2}[.):]?(?=\s)/g;
  */
 const EXTENDED_KEY = /^[a-z]prv[1-9A-HJ-NP-Za-km-z]{45,}$/i;
 
-export const SEED_PHRASE_ERROR = 'This looks like a recovery phrase. Never enter it anywhere: WealthView only needs public keys and addresses.';
+export const SEED_PHRASE_ERROR = 'This looks like a recovery phrase. Never enter it anywhere. WealthView only needs public keys and addresses.';
 export const PRIVATE_KEY_ERROR = 'This looks like a private key. Enter the public key (xpub, ypub, zpub) or the address instead.';
 
 /** Rejects recovery phrases in every text field and private keys in every field that cannot hold one by design. */

@@ -49,7 +49,7 @@ function Account({ accountId, assetId }: { accountId: string; assetId: string })
           {data?.account ? <p className="page-description">{data.account.provider}</p> : null}
         </div>
       </header>
-      {data && !inView && !sameView(view, ALL_VIEW) ? <p className="hero-asof">{data.account?.name} is not in this view. These are all its numbers.</p> : null}
+      {data && !inView && !sameView(view, ALL_VIEW) ? <p className="hero-asof">{data.account?.name} is not part of the current view. These numbers show all of it.</p> : null}
       {data ? <AccountContent data={data} range={range} waiting={waiting} /> : range}
       <PageState loading={loading} error={error} />
       {data ? <Bookings accountId={accountId} assetId={assetId} currency={query.currency!} onChanged={reload} /> : null}
@@ -75,15 +75,15 @@ function AccountContent({ data, range, waiting }: { data: AccountDetailResponse;
           )}
         </div>
         <div className="hero-chart">
-          {data.chart.days.length < 2 ? <ChartPlaceholder height={height}>The chart starts on the second day.</ChartPlaceholder> : <TimeChart data={data.chart} format="money" currency={currency} height={height} />}
+          {data.chart.days.length < 2 ? <ChartPlaceholder height={height}>The chart starts after two days of history.</ChartPlaceholder> : <TimeChart data={data.chart} format="money" currency={currency} height={height} />}
         </div>
         {range}
         <Figures
           figures={[
-            { label: 'In', value: money(data.inflow), info: 'What came in, also from your own accounts.' },
-            { label: 'Out', value: money(data.outflow), info: 'What went out, also to your own accounts.' },
+            { label: 'In', value: money(data.inflow), info: 'Everything that came in, including transfers from your own accounts.' },
+            { label: 'Out', value: money(data.outflow), info: 'Everything that went out, including transfers to your own accounts.' },
             ...(data.interest ? [{ label: 'Interest', value: money(data.interest) }] : []),
-            ...(data.fees ? [{ label: 'Fees', value: money(data.fees), info: 'Part of what went out.' }] : []),
+            ...(data.fees ? [{ label: 'Fees', value: money(data.fees), info: 'Included in what went out.' }] : []),
             ...(data.reconciliation ? [matchFigure(data.reconciliation)] : []),
           ]}
         />
@@ -109,13 +109,13 @@ function AccountContent({ data, range, waiting }: { data: AccountDetailResponse;
 /** Whether the bookings add up to the balance the source named. */
 function matchFigure({ status, reported, difference, snapshotTime, symbol, sourceName, note }: ReconciliationRow) {
   const label = 'Reconciliation';
-  if (reported === null || snapshotTime === null) return { label, value: <StatusLabel tone="off">Not reported</StatusLabel>, info: note ?? `${sourceName} has not named its balance yet.` };
+  if (reported === null || snapshotTime === null) return { label, value: <StatusLabel tone="off">Not reported</StatusLabel>, info: note ?? `${sourceName} hasn't reported a balance yet.` };
   const said = (
     <>
       {sourceName} named <Value value={reported} format="number" symbol={symbol} /> {symbol} on {formatTime(snapshotTime)}.
     </>
   );
-  if (status === 'unavailable') return { label, value: <StatusLabel tone="off">Not compared</StatusLabel>, info: <>{said} The bookings do not reach that far yet.</> };
+  if (status === 'unavailable') return { label, value: <StatusLabel tone="off">Not compared</StatusLabel>, info: <>{said} The transactions don't go back that far yet.</> };
   if (status === 'ok') return { label, value: <StatusLabel tone="ok">Matches</StatusLabel>, info: said };
   return {
     label,
@@ -126,7 +126,7 @@ function matchFigure({ status, reported, difference, snapshotTime, symbol, sourc
         </StatusLabel>
       </Link>
     ),
-    info: <>{said} The bookings add up to something else: usually one is missing.</>,
+    info: <>{said} The transactions add up to a different amount. Usually one is missing.</>,
   };
 }
 
@@ -151,11 +151,11 @@ function Bookings({ accountId, assetId, currency, onChanged }: { accountId: stri
     <ManagePage>
       <Notice text={notice} />
       <Section
-        title="Bookings"
+        title="Transactions"
         className="entries in-columns"
         aside={
           <>
-            <Link to={`/transactions?account=${encodeURIComponent(accountId)}&asset=${encodeURIComponent(assetId)}`} className="button icon-button" aria-label="Filter the bookings" title="Filter">
+            <Link to={`/transactions?account=${encodeURIComponent(accountId)}&asset=${encodeURIComponent(assetId)}`} className="button icon-button" aria-label="Filter transactions" title="Filter">
               <Icon name="Filter" size={18} />
             </Link>
             <a className="button icon-button" href={apiUrl('transactionsCsv', { query: { currency, account: accountId, asset: assetId, q: q || undefined } })} download="transactions.csv" aria-label="Export CSV" title="Export CSV">
@@ -164,9 +164,9 @@ function Bookings({ accountId, assetId, currency, onChanged }: { accountId: stri
           </>
         }
       >
-        <SearchInput value={q} aria-label="Search the bookings" placeholder="Search" onSearch={(text) => update({ q: text, offset: null })} />
+        <SearchInput value={q} aria-label="Search transactions" placeholder="Search" onSearch={(text) => update({ q: text, offset: null })} />
         <PageState loading={list.loading} error={list.error} />
-        {list.data && operations.length === 0 ? <p className="empty">{q ? 'No bookings match the search.' : 'No bookings yet.'}</p> : null}
+        {list.data && operations.length === 0 ? <p className="empty">{q ? 'No transactions match your search.' : 'No transactions yet.'}</p> : null}
         <OperationList
           operations={operations}
           currency={currency}

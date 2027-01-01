@@ -89,7 +89,7 @@ export default function SettingsPage() {
     void assetAction
       .run(async () => {
         await apiRequest('updateSourceSettings', { params: { sourceId: row.sourceId }, body: { hidden: hide } });
-        return `${row.name} is ${hide ? 'hidden' : 'counted again'}.`;
+        return `${row.name} is ${hide ? 'hidden' : 'included again'}.`;
       })
       .then((ok) => {
         if (!ok) changeSource(row.sourceId, { hidden: row.hidden });
@@ -119,7 +119,7 @@ export default function SettingsPage() {
           <SettingRow label="Currency" info={`Every page shows money in this currency. ${MIXED_NOTE}.`}>
             <CurrencyToggle value={mode} onChange={setMode} note={false} />
           </SettingRow>
-          <SettingRow label="Hide amounts" info="Dots instead of amounts, for when others can see the screen. The eye at the top of every page does the same.">
+          <SettingRow label="Hide amounts" info="Shows dots instead of amounts when others can see your screen. Same as the eye icon at the top of every page.">
             <input type="checkbox" className="switch" checked={hidden} aria-label="Hide amounts" onChange={(event) => setAmountsHidden(event.target.checked)} />
           </SettingRow>
           <WidgetSetting />
@@ -139,7 +139,7 @@ export default function SettingsPage() {
                   </span>
                 ) : null
               }
-              info="Prices are found automatically: coins on the exchanges, funds and shares by their ISIN. To choose the one of a coin yourself, map it to its CoinGecko id, the last part of its CoinGecko page address (e.g. bitcoin)."
+              info="Prices are found automatically: coins on exchanges, funds and shares by ISIN. To choose a coin's price source yourself, enter its CoinGecko ID, the last part of its CoinGecko page address (e.g. bitcoin)."
             >
               {priced.length === 0 ? <p className="empty">No assets yet.</p> : null}
               {priced.map(({ title, rows }) => (
@@ -176,7 +176,7 @@ export default function SettingsPage() {
             <SettingsGroup
               title="Filter"
               id="filter"
-              info="Hidden sources and assets are left out of every number and chart, as if they did not exist. They keep syncing, and the tax report still counts them."
+              info="Hidden sources and assets are excluded from all numbers and charts. They keep syncing and are still included in the tax report."
             >
               <ActionNote action={assetAction} />
               <h3 className="settings-subhead">Sources</h3>
@@ -199,11 +199,11 @@ export default function SettingsPage() {
               />
             </SettingsGroup>
 
-            <SettingsGroup title="Automatic sync" info="How often each source is read. Sync now is on the Sources page.">
+            <SettingsGroup title="Automatic sync" info="How often each source syncs. To sync right away, go to Sources.">
               <ActionNote action={syncAction} />
               {sources.length === 0 ? <p className="empty">No sources yet.</p> : null}
               {sources.map((row) => (
-                <SettingRow key={row.sourceId} label={row.name} sub={row.enabled ? `Every ${intervalLabel(row.syncIntervalMin)}` : 'Off, sync by hand only'}>
+                <SettingRow key={row.sourceId} label={row.name} sub={row.enabled ? `Every ${intervalLabel(row.syncIntervalMin)}` : 'Off, manual sync only'}>
                   <Select
                     inline
                     aria-label={`Sync interval of ${row.name}`}
@@ -304,7 +304,7 @@ export default function SettingsPage() {
                 <dt>Exchange rates</dt>
                 <dd>ECB reference rates via Frankfurter</dd>
                 <dt>Logos</dt>
-                <dd>Coins by their projects, powered by CoinGecko. Sources, funds and shares by their companies</dd>
+                <dd>Coin logos belong to their projects, powered by CoinGecko. Source, fund and share logos belong to their companies</dd>
               </dl>
             </SettingsGroup>
         ) : null}

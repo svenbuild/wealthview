@@ -16,10 +16,10 @@ const MANUAL_KIND_LABELS: Record<ManualKind, string> = {
   income: 'Income (staking, interest, airdrop)',
   buy: 'Buy (paid in CHF)',
   sell: 'Sell (received CHF)',
-  deposit: 'Deposit (from outside)',
-  withdrawal: 'Withdrawal (to outside)',
+  deposit: 'Deposit (external)',
+  withdrawal: 'Withdrawal (external)',
   fee: 'Fee',
-  transfer: 'Transfer between own accounts',
+  transfer: 'Transfer between your own accounts',
 };
 
 /** Value of the account and asset pickers for "a new one". */
@@ -73,7 +73,7 @@ export function formRequest(form: FormState): { request: ManualEntryRequest } | 
   };
   const account = accountRef(form.account, form.newAccount, 'account', 'newAccount');
   const toAccount = form.kind === 'transfer' ? accountRef(form.toAccount, form.newToAccount, 'toAccount', 'newToAccount') : null;
-  if (toAccount && form.toAccount === form.account && form.account !== NEW) errors.toAccount = 'Pick another account than the one it leaves.';
+  if (toAccount && form.toAccount === form.account && form.account !== NEW) errors.toAccount = 'Pick a different account than the one it came from.';
   let asset: ManualEntryRequest['asset'] = { id: form.asset };
   if (form.asset === NEW) {
     const symbol = form.newSymbol.trim().toUpperCase();
@@ -126,7 +126,7 @@ function AccountPicker({ id, value, name, options, error, nameError, label, onCh
         </Select>
       </Field>
       {value === NEW ? (
-        <Field label="Name of the new account" htmlFor={`${id}-name`} error={nameError} help="A manual account holds what no source reads, e.g. a paper wallet.">
+        <Field label="Name of the new account" htmlFor={`${id}-name`} error={nameError} help="Use a manual account for anything no source covers, e.g. a paper wallet.">
           <input id={`${id}-name`} value={name} maxLength={60} autoComplete="off" onChange={(event) => onName(event.target.value)} />
         </Field>
       ) : null}
@@ -190,7 +190,7 @@ function ManualEntryForm({ editId, options, request, onClose, onDone }: ManualEn
     void action.run(async () => {
       if (editId) await apiRequest('updateManualEntry', { params: { id: editId }, body: result.request });
       else await apiRequest('createManualEntry', { body: result.request });
-      onDone(editId ? 'Manual entry saved. The numbers are recomputed.' : 'Entry added. The numbers are recomputed.');
+      onDone(editId ? 'Manual entry saved. Numbers updated.' : 'Entry added. Numbers updated.');
       return null;
     });
   };
@@ -204,10 +204,10 @@ function ManualEntryForm({ editId, options, request, onClose, onDone }: ManualEn
   const valueLabel = form.kind === 'buy' ? 'CHF paid' : form.kind === 'sell' ? 'CHF received' : 'Value in CHF';
   const valueHelp =
     form.kind === 'buy' || form.kind === 'sell'
-      ? 'The whole amount, fees included. The CHF count as paid in from outside (buy) or paid out (sell).'
+      ? 'Total amount including fees. It counts as money paid in (buy) or withdrawn (sell).'
       : form.kind === 'transfer'
         ? null
-        : 'Empty = the market price of that day. For income, the value when you received it.';
+        : 'Leave empty to use that day\'s market price. For income, this is the value when you received it.';
   const [day = '', time = ''] = form.localTime.split('T');
   return (
     <form
@@ -269,7 +269,7 @@ function ManualEntryForm({ editId, options, request, onClose, onDone }: ManualEn
         </Select>
       </Field>
       {form.asset === NEW ? (
-        <Field label="Coin symbol" htmlFor="manual-symbol" error={errors.newSymbol} help="WealthView looks for its price by itself.">
+        <Field label="Coin symbol" htmlFor="manual-symbol" error={errors.newSymbol} help="WealthView finds its price automatically.">
           <input id="manual-symbol" value={form.newSymbol} maxLength={12} autoComplete="off" autoCapitalize="characters" onChange={(event) => set({ newSymbol: event.target.value })} />
         </Field>
       ) : null}

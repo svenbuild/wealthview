@@ -238,7 +238,7 @@ export function buildPlan(db: Db, now: Date): PlanResponse {
     const mayAsk = (item: { entryId: string; day: string }) => !answers.has(item.entryId) && (isRunning || item.day > addDays(today, -QUESTION_DAYS));
     const asked = inside.filter((move) => move.use === 'in' && move.amount >= LARGE && mayAsk(move)).map((move) => question('came', move));
     const more = month.salary ? round(month.salary.amount - expected) : 0;
-    if (more >= LARGE && expected > 0 && mayAsk(month.salary!)) asked.push({ ...question('came', { ...month.salary!, amount: more }), name: 'Salary above the usual' });
+    if (more >= LARGE && expected > 0 && mayAsk(month.salary!)) asked.push({ ...question('came', { ...month.salary!, amount: more }), name: 'Salary above average' });
     const waiting = new Set(asked.map((item) => item.entryId));
     const salary = month.salary ? { amount: round(waiting.has(month.salary.entryId) ? expected : month.salary.amount), arrived: true } : { amount: isRunning ? (manualSalary ?? 0) : 0, arrived: false };
     const movedIn = toSavings.filter(isIn);
@@ -284,9 +284,9 @@ export function buildPlan(db: Db, now: Date): PlanResponse {
       { key: 'spent', name: 'Shops, food, cash', amount: spentHere, entries: spentOn.map(bookingOf) },
       { key: 'crypto', name: 'Crypto', amount: crypto, entries: investedIn(false) },
       { key: 'broker', name: brokerName, amount: broker, entries: investedIn(true) },
-      { key: 'goals', name: 'Savings account', amount: moved, entries: [...movedIn.map((item) => ({ entryId: item.entryId, day: item.day, name: account?.name ?? '', amount: -item.amount })), ...(forTaxes > 0 ? [{ entryId: '', day, name: 'Of it for taxes', amount: forTaxes }] : [])] },
+      { key: 'goals', name: 'Savings account', amount: moved, entries: [...movedIn.map((item) => ({ entryId: item.entryId, day: item.day, name: account?.name ?? '', amount: -item.amount })), ...(forTaxes > 0 ? [{ entryId: '', day, name: 'Of which taxes', amount: forTaxes }] : [])] },
       { key: 'other', name: 'Other accounts', amount: Math.max(0, toOthers), entries: elsewhere },
-      { key: 'taxes', name: 'Taxes put aside', amount: round(aside - taxesToMove), entries: [...taxes.filter(isIn).map((item) => ({ entryId: '', day: item.day, name: 'Taxes', amount: -item.amount })), ...(taxesToMove > 0 ? [{ entryId: '', day, name: 'Not moved to savings yet', amount: taxesToMove }] : [])] },
+      { key: 'taxes', name: 'Taxes set aside', amount: round(aside - taxesToMove), entries: [...taxes.filter(isIn).map((item) => ({ entryId: '', day: item.day, name: 'Taxes', amount: -item.amount })), ...(taxesToMove > 0 ? [{ entryId: '', day, name: 'Not moved to savings yet', amount: taxesToMove }] : [])] },
     ];
     const toCome: PlanComing[] = [
       ...(dailySum ? [{ ...PLAIN, day: buying.map((item) => (item.from < today ? today : item.from)).sort()[0]!, name: 'Crypto', amount: -dailySum.amount, kind: 'daily' as const }] : []),
@@ -296,7 +296,7 @@ export function buildPlan(db: Db, now: Date): PlanResponse {
     ];
     return {
       sum: { from: month.from, until: month.until, daysLeft, salary, otherIn, fixed: { total: fixedSum, open: total(open.map((due) => due.amount)) }, taxes: aside, saving, spent, daily: dailySum, free, perDay: round(free / daysLeft), before: old, left, leftPerDay: round(left / daysLeft) },
-      overview: { cameIn: { amount: total([salary.amount, otherIn]), entries: [...salaries, ...inside.filter((move) => move.use === 'in' && !waiting.has(move.entryId)).map(bookingOf), ...(toOthers < 0 ? elsewhere : []), ...(back > 0 ? [...movedIn.map((item) => ({ entryId: item.entryId, day: item.day, name: account?.name ?? '', amount: -item.amount })), ...(back + net > 0 ? [{ entryId: '', day, name: 'Of it for taxes', amount: round(back + net) }] : [])] : [])] }, paid: paid.filter((part) => part.amount !== 0), toCome },
+      overview: { cameIn: { amount: total([salary.amount, otherIn]), entries: [...salaries, ...inside.filter((move) => move.use === 'in' && !waiting.has(move.entryId)).map(bookingOf), ...(toOthers < 0 ? elsewhere : []), ...(back > 0 ? [...movedIn.map((item) => ({ entryId: item.entryId, day: item.day, name: account?.name ?? '', amount: -item.amount })), ...(back + net > 0 ? [{ entryId: '', day, name: 'Of which taxes', amount: round(back + net) }] : [])] : [])] }, paid: paid.filter((part) => part.amount !== 0), toCome },
       spentOn,
       asked,
     };

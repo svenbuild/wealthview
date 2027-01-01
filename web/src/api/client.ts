@@ -49,7 +49,7 @@ export const isRestarting = () => navigator.onLine !== false && awaySince !== nu
 /** Said in plain words, and at first calmly. */
 function awayError(status: number): ApiError {
   awaySince ??= Date.now();
-  const text = navigator.onLine === false ? 'You are offline. The page loads as soon as you are back.' : isRestarting() ? RESTARTING : 'WealthView cannot be reached. The page goes on trying by itself.';
+  const text = navigator.onLine === false ? 'You are offline. The page loads as soon as you\'re back online.' : isRestarting() ? RESTARTING : 'WealthView can\'t be reached. This page keeps trying automatically.';
   return new ApiError(status, 'away', text);
 }
 

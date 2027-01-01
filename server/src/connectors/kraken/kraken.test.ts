@@ -42,11 +42,11 @@ describe('Kraken key check (GetApiKeyInfo)', () => {
     const { connector, ctx } = setup({ methods: { GetApiKeyInfo: apiKeyWriteCamel } });
     const result = await connector.test(ctx);
     expect(result.ok).toBe(false);
-    expect(result.message).toContain('Take away at Kraken: Funds "Withdraw", Orders and trades "Create & modify orders"');
+    expect(result.message).toContain('Remove these permissions in Kraken: Funds "Withdraw", Orders and trades "Create & modify orders"');
     expect(result.warnings).toContain('Key has no IP allowlist; restricting it to the server IP is recommended');
-    await expect(connector.listAccounts(ctx)).rejects.toThrow('The Kraken key cannot be used: it may do more than read');
-    await expect(connector.fetchBalances!(ctx)).rejects.toThrow('The Kraken key cannot be used: it may do more than read');
-    await expect(collect(connector, ctx)).rejects.toThrow('The Kraken key cannot be used: it may do more than read');
+    await expect(connector.listAccounts(ctx)).rejects.toThrow('The Kraken key cannot be used: it is not read-only');
+    await expect(connector.fetchBalances!(ctx)).rejects.toThrow('The Kraken key cannot be used: it is not read-only');
+    await expect(collect(connector, ctx)).rejects.toThrow('The Kraken key cannot be used: it is not read-only');
   });
 
   it.each([
@@ -71,22 +71,22 @@ describe('Kraken key check (GetApiKeyInfo)', () => {
   it('refuses expired keys and keys without the query permissions', async () => {
     const expired = { error: [], result: { ...apiKeyReadOnly.result, valid_until: '1700000000' } };
     const one = setup({ methods: { GetApiKeyInfo: expired } });
-    expect((await one.connector.test(one.ctx)).message).toBe('The Kraken key cannot be used: it expired on 2023-11-14. Make a new one');
+    expect((await one.connector.test(one.ctx)).message).toBe('The Kraken key cannot be used: it expired on 2023-11-14. Create a new one');
     const noLedger = setup({ methods: { GetApiKeyInfo: { error: [], result: { ...apiKeyReadOnly.result, permissions: ['query-funds'] } } } });
-    expect((await noLedger.connector.test(noLedger.ctx)).message).toBe('The Kraken key cannot be used: a right is missing. Add at Kraken: Data "Query ledger entries", Orders and trades "Query closed orders & trades"');
+    expect((await noLedger.connector.test(noLedger.ctx)).message).toBe('The Kraken key cannot be used: a permission is missing. Add it in Kraken: Data "Query ledger entries", Orders and trades "Query closed orders & trades"');
     const noTrades = setup({ methods: { GetApiKeyInfo: { error: [], result: { ...apiKeyReadOnly.result, permissions: ['query-funds', 'query-ledger'] } } } });
-    expect((await noTrades.connector.test(noTrades.ctx)).message).toBe('The Kraken key cannot be used: a right is missing. Add at Kraken: Orders and trades "Query closed orders & trades"');
+    expect((await noTrades.connector.test(noTrades.ctx)).message).toBe('The Kraken key cannot be used: a permission is missing. Add it in Kraken: Orders and trades "Query closed orders & trades"');
   });
 
   it('turns an API error into a failed test with the message', async () => {
     const { connector, ctx } = setup({ methods: { GetApiKeyInfo: { error: ['EAPI:Invalid key'] } } });
-    expect(await connector.test(ctx)).toEqual({ ok: false, message: expect.stringMatching(/^Kraken does not know this API key.*\(EAPI:Invalid key\)$/) as string });
+    expect(await connector.test(ctx)).toEqual({ ok: false, message: expect.stringMatching(/^Kraken doesn't recognize this API key.*\(EAPI:Invalid key\)$/) as string });
   });
 
   it('removes the key and secret from a message that echoes them', async () => {
     const echo = (call: KrakenCall) => ({ error: [`EGeneral:Bad key ${call.headers['API-Key']} ${TEST_SECRETS.apiSecret}`] });
     const { connector, ctx } = setup({ methods: { GetApiKeyInfo: echo } });
-    expect(await connector.test(ctx)).toEqual({ ok: false, message: 'Kraken refused the question (EGeneral:Bad key [redacted] [redacted])' });
+    expect(await connector.test(ctx)).toEqual({ ok: false, message: 'Kraken rejected the request (EGeneral:Bad key [redacted] [redacted])' });
   });
 
   it('checks the key again before every sync call, so a permission added later is refused at once', async () => {
@@ -96,7 +96,7 @@ describe('Kraken key check (GetApiKeyInfo)', () => {
     await connector.fetchBalances!(ctx);
     expect(kraken.calls.map((call) => call.method)).toEqual(['GetApiKeyInfo', 'GetApiKeyInfo', 'BalanceEx']);
     info = apiKeyWriteCamel;
-    await expect(connector.listAccounts(ctx)).rejects.toThrow('The Kraken key cannot be used: it may do more than read');
+    await expect(connector.listAccounts(ctx)).rejects.toThrow('The Kraken key cannot be used: it is not read-only');
   });
 
   it('refuses a key with invalid characters without showing it', async () => {

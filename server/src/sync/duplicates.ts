@@ -30,7 +30,7 @@ export function duplicateAccount(db: Db, connectors: Connectors, source: { id: s
   for (const account of accounts) {
     const key = own.has(account.externalId) ? null : identityOf(connectors, source.kind, account.externalId);
     const owner = key ? taken.get(key) : undefined;
-    if (owner !== undefined) return `"${account.name}" is already read by the source "${owner}"; a second source would count its data twice`;
+    if (owner !== undefined) return `"${account.name}" is already connected through the source "${owner}". Adding it again would count its data twice`;
   }
   return null;
 }
@@ -93,6 +93,6 @@ export function duplicateNotes(db: Db, sourceId: string): string[] {
     const kept = accounts.get(duplicates.get(account.id) ?? '');
     if (!kept) return [];
     const owner = sourceNames.get(kept.sourceId)!;
-    return [`"${account.name}" is also read by the source "${owner}", added earlier, so its data is left out here and nothing counts twice. Remove it from this source, or remove one of the two sources.`];
+    return [`"${account.name}" is also connected through the source "${owner}", which was added earlier. Its data is ignored here so nothing counts twice. Remove it from this source, or remove one of the two sources.`];
   });
 }

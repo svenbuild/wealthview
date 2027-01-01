@@ -112,7 +112,7 @@ describe('loginErrorMessage', () => {
     expect(loginErrorMessage(new ApiError(401, 'invalid_password', 'Wrong password'))).toBe('Wrong password.');
     expect(loginErrorMessage(new ApiError(429, 'too_many_attempts', 'Too many attempts. Try again in 15 min.'))).toBe('Too many attempts. Try again in 15 min.');
     expect(loginErrorMessage(new ApiError(500, 'http_error', 'HTTP 500'))).toBe('Login failed. Please try again.');
-    expect(loginErrorMessage(new TypeError('Failed to fetch'))).toMatch(/Cannot reach the server/);
+    expect(loginErrorMessage(new TypeError('Failed to fetch'))).toMatch(/Can't reach the server/);
     expect(loginErrorMessage(new ApiError(502, 'away', 'WealthView is restarting, back in a moment'))).toBe('WealthView is restarting, back in a moment');
   });
 });

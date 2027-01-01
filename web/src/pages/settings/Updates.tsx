@@ -22,12 +22,12 @@ export function UpdatesSection({ stored, version, sourceUrl }: { stored: Version
   return (
     <SettingsGroup title="Updates" id="updates">
       <SettingRow
-        label={newer ? `Version ${newer.version} is there` : `Version ${version}`}
-        sub={newer ? newer.security ? <StatusLabel tone="problem">It closes a security hole</StatusLabel> : `You have ${version}` : check ? 'The newest one' : null}
+        label={newer ? `Version ${newer.version} is available` : `Version ${version}`}
+        sub={newer ? newer.security ? <StatusLabel tone="problem">Fixes a security issue</StatusLabel> : `You have ${version}` : check ? 'Up to date' : null}
       >
         {newer ? (
           <a className="button" href={newer.url} target="_blank" rel="noreferrer">
-            All changes
+            Release notes
           </a>
         ) : null}
       </SettingRow>
@@ -41,9 +41,9 @@ export function UpdatesSection({ stored, version, sourceUrl }: { stored: Version
             </ul>
           ) : null}
           <p className="sub">
-            On the server, in the folder of WealthView. A backup is made by itself.{' '}
+            Run this on the server in the WealthView folder. A backup is made automatically.{' '}
             <a href={`${sourceUrl.replace(/\/$/, '')}/blob/main/docs/UPDATE.md`} target="_blank" rel="noreferrer">
-              Other ways, and how to go back
+              Other ways to update, and how to roll back
             </a>
           </p>
           <div className="copy-line">
@@ -52,12 +52,12 @@ export function UpdatesSection({ stored, version, sourceUrl }: { stored: Version
           </div>
         </div>
       ) : null}
-      <SettingRow label="Look for new versions" info="Once a day, where the source code of WealthView is (GitHub). Nothing about you or your data is sent.">
-        <input type="checkbox" className="switch" checked={check} disabled={action.busy} aria-label="Look for new versions" onChange={(event) => choose({ check: event.target.checked })} />
+      <SettingRow label="Check for new versions" info="Checks WealthView's GitHub page once a day. Nothing about you or your data is sent.">
+        <input type="checkbox" className="switch" checked={check} disabled={action.busy} aria-label="Check for new versions" onChange={(event) => choose({ check: event.target.checked })} />
       </SettingRow>
       {check ? (
-        <SettingRow label="Also test versions" info="Versions that are still being tried out. They can have faults.">
-          <input type="checkbox" className="switch" checked={beta} disabled={action.busy} aria-label="Also test versions" onChange={(event) => choose({ beta: event.target.checked })} />
+        <SettingRow label="Include test versions" info="Versions that are still being tested. They may have bugs.">
+          <input type="checkbox" className="switch" checked={beta} disabled={action.busy} aria-label="Include test versions" onChange={(event) => choose({ beta: event.target.checked })} />
         </SettingRow>
       ) : null}
       <ActionNote action={action} />

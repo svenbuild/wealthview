@@ -1,6 +1,6 @@
 # Kraken
 
-1. Open [the API keys of Kraken](https://pro.kraken.com/app/settings/api) (Kraken Pro, Settings, API) and press **Create API key**. Tick these three and nothing else, then **Generate key**:
+1. Open [Kraken's API keys page](https://pro.kraken.com/app/settings/api) (Kraken Pro, Settings, API) and click **Create API key**. Select these three permissions and nothing else, then click **Generate key**:
 
    | | |
    | --- | --- |
@@ -9,22 +9,22 @@
    | Data | Query ledger entries |
 
 2. Paste the API key and the private key into WealthView.
-3. Only with open futures positions: **Edit**, **Add their key**. On the same page of Kraken, at the bottom under **Futures trading API**, make a key with General API **Read only** and Withdrawal API **No access**.
+3. Only if you have open futures positions: **Edit**, **Add futures key**. On the same Kraken page, at the bottom under **Futures trading API**, create a key with General API **Read only** and Withdrawal API **No access**.
 
-The first sync takes about 5 minutes for 1,000 entries. It goes on after a restart.
+The first sync takes about 5 minutes per 1,000 entries. If WealthView restarts, the sync continues.
 
 **Reads:** balances, deposits, withdrawals, buys, sales, fees, rewards, staking and Earn, futures.
 **Does not read:** open orders and addresses.
 
 | Message | What to do |
 | --- | --- |
-| It may do more than read. Take away ... | Edit the key at Kraken and untick what is named |
-| A right is missing. Add ... | Tick what is named |
-| Kraken does not know this API key | Copy it again, the whole of it |
-| The private key does not belong ... | Copy both parts again |
-| Locked every key, about 20 minutes | A deleted key was still used. Wait, then enter a new one |
-| History incomplete | The key has a start date. Make one without |
+| It is not read-only. Remove these permissions ... | Edit the key at Kraken and clear the permissions named in the message |
+| A permission is missing. Add it ... | Select the permission named in the message |
+| Kraken doesn't recognize this API key | Copy the whole key again |
+| The private key doesn't match ... | Copy both parts again |
+| Kraken has blocked all keys for about 20 minutes | A deleted key was still in use. Wait, then enter a new one |
+| History incomplete | The key has a start date. Create one without |
 
-**Good to know:** Kraken can limit a key to the address of your server. Prices of coins that only Kraken lists go back two years.
+**Good to know:** Kraken can restrict a key to your server's address. Prices of coins that are only listed on Kraken go back two years.
 
-**Not tried with a real account:** shares as tokens (xStocks), a coin that was changed into a new one, a key limited to another address.
+**Not tested with a real account:** tokenized shares (xStocks), a coin that was converted into a new one, a key restricted to another address.

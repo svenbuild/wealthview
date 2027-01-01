@@ -94,7 +94,7 @@ export function AppLayout({ screens, status, controls, children }: AppLayoutProp
       <NavLink key={screen.id} to={screen.path} className="app-more-link" onClick={closeSheet}>
         <Icon name={screen.tab as IconName} />
         <span>{screen.tab}</span>
-        {newer && screen.id === 'settings' ? <i className="news-dot" role="img" aria-label="A new version is there" /> : null}
+        {newer && screen.id === 'settings' ? <i className="news-dot" role="img" aria-label="A new version is available" /> : null}
         <Icon name="Chevron" size={16} />
       </NavLink>
     ));

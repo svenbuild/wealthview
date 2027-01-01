@@ -9,7 +9,7 @@ import { SourceLogo } from '../../../components/SourceLogo';
 import { WHAT, type SetupKind } from './kinds';
 import { DropFiles } from './Steps';
 
-const nameOf = (kind: SetupKind, connectors: ConnectorInfo[]) => connectors.find((item) => item.kind === kind)?.displayName ?? 'By hand';
+const nameOf = (kind: SetupKind, connectors: ConnectorInfo[]) => connectors.find((item) => item.kind === kind)?.displayName ?? 'Manual entry';
 export const kindsOf = (connectors: ConnectorInfo[]): SetupKind[] => [...connectors.map((item) => item.kind), 'manual'];
 
 /** The kinds in the sheet that adds one source. */
@@ -46,7 +46,7 @@ export function Choose({ connectors, onStart, reading, onFiles }: ChooseProps) {
   return (
     <section className="choose" aria-labelledby="choose-title">
       <h2 id="choose-title">What do you have?</h2>
-      <p className="lead">Pick everything that fits. WealthView sets up one after the other, and you can skip each.</p>
+      <p className="lead">Pick everything that applies. WealthView guides you through them one by one, and you can skip any of them.</p>
       <div className="choose-kinds">
         {kindsOf(connectors).map((kind) => (
           <button key={kind} type="button" aria-pressed={picked.includes(kind)} onClick={() => setPicked(picked.includes(kind) ? picked.filter((item) => item !== kind) : [...picked, kind])}>
@@ -60,16 +60,16 @@ export function Choose({ connectors, onStart, reading, onFiles }: ChooseProps) {
       </div>
       <div className="buttons">
         <button type="button" className="primary" disabled={picked.length === 0} onClick={() => onStart(kindsOf(connectors).filter((kind) => picked.includes(kind)))}>
-          {picked.length > 1 ? `Set up these ${picked.length}` : 'Set it up'}
+          {picked.length > 1 ? `Set up these ${picked.length}` : 'Set up'}
         </button>
         {demo ? null : (
           <button type="button" className="quiet" disabled={look.busy} onClick={() => void openDemo()}>
-            {look.busy ? 'Making the demo' : 'Look at the demo first'}
+            {look.busy ? 'Preparing the demo' : 'Try the demo first'}
           </button>
         )}
       </div>
       <ActionNote action={look} />
-      <DropFiles label="Files of a bank or broker" text="Or drop files of your bank or broker here" busy={reading} onFiles={onFiles} />
+      <DropFiles label="Files from a bank or broker" text="Or drop files from your bank or broker here" busy={reading} onFiles={onFiles} />
     </section>
   );
 }

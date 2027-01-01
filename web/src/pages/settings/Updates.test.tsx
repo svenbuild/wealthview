@@ -18,26 +18,26 @@ async function opened(path: string, updates: VersionCheck, answer: (call: ApiCal
 describe('newer versions', () => {
   it('are shown quietly, with what is new and the command', async () => {
     await opened('/settings', { check: true, beta: false, newer: NEWER });
-    expect(group().getByText('Version 9.9.0 is there')).toBeTruthy();
+    expect(group().getByText('Version 9.9.0 is available')).toBeTruthy();
     expect(group().getByText('Faster start')).toBeTruthy();
     expect(group().getByText('docker compose pull && docker compose up -d')).toBeTruthy();
-    expect(screen.getByRole('img', { name: 'A new version is there' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'A new version is available' })).toBeTruthy();
   });
 
   it('stand on the overview only when they close a security hole', async () => {
     await opened('/', { check: true, beta: false, newer: NEWER });
-    expect(screen.queryByText('A security hole is closed in a new version')).toBeNull();
+    expect(screen.queryByText('A new version fixes a security issue')).toBeNull();
     document.body.innerHTML = '';
     await opened('/', { check: true, beta: false, newer: { ...NEWER, security: true } });
-    expect(screen.getByText('A security hole is closed in a new version')).toBeTruthy();
+    expect(screen.getByText('A new version fixes a security issue')).toBeTruthy();
   });
 
   it('are not looked for when switched off, and there is no such part in the demo', async () => {
     const off: VersionCheck = { check: false, beta: false, newer: null };
     const calls = await opened('/settings', { check: true, beta: false, newer: null }, (call) => (call.name === 'setUpdates' ? off : undefined));
-    expect(group().getByText('The newest one')).toBeTruthy();
-    fireEvent.click(group().getByRole('checkbox', { name: 'Look for new versions' }));
-    await waitFor(() => expect(group().queryByRole('checkbox', { name: 'Also test versions' })).toBeNull());
+    expect(group().getByText('Up to date')).toBeTruthy();
+    fireEvent.click(group().getByRole('checkbox', { name: 'Check for new versions' }));
+    await waitFor(() => expect(group().queryByRole('checkbox', { name: 'Include test versions' })).toBeNull());
     expect(callsOf(calls, 'setUpdates').map((call) => call.body)).toEqual([{ check: false }]);
     document.body.innerHTML = '';
     await opened('/settings', { check: null, beta: false, newer: null });

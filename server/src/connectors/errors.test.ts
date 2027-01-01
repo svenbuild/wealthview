@@ -41,12 +41,12 @@ const KINDS = Object.keys(SOURCES) as Kind[];
 
 describe.each(KINDS)('%s', (kind) => {
   it.each([
-    ['is away', () => new Response('<html>Bad gateway</html>', { status: 502 }), /problem of its own right now \(HTTP 502\)/, true],
+    ['is away', () => new Response('<html>Bad gateway</html>', { status: 502 }), /is having problems right now \(HTTP 502\)/, true],
     ['cannot be reached', network('ENOTFOUND'), /could not be reached. Is this server connected/, true],
-    ['does not answer in time', throwing(new DOMException('The operation was aborted due to timeout', 'TimeoutError')), /did not answer in time/, true],
+    ['does not answer in time', throwing(new DOMException('The operation was aborted due to timeout', 'TimeoutError')), /took too long to respond/, true],
     ['meets a wrong clock', network('CERT_NOT_YET_VALID'), /Check its date and time/, false],
-    ['answers with a page', () => new Response('<html>Hello</html>'), /broke off or cannot be read/, true],
-    ['breaks off', () => new Response('{"error":[],"result":{"ledger":{"L1'), /broke off or cannot be read/, true],
+    ['answers with a page', () => new Response('<html>Hello</html>'), /incomplete or unreadable/, true],
+    ['breaks off', () => new Response('{"error":[],"result":{"ledger":{"L1'), /incomplete or unreadable/, true],
   ])('that %s is said in plain words, and waits when it passes by itself', async (_name, answer, words, waits) => {
     const { error, waits: waiting, test } = await after(kind, answer);
     expect(error).toMatch(words);
@@ -58,19 +58,19 @@ describe.each(KINDS)('%s', (kind) => {
 });
 
 it.each<[string, Kind, () => Response, RegExp, boolean]>([
-  ['a wrong key', 'revolutx', json({ message: 'Unauthorized' }, 401), /does not accept the key/, false],
-  ['another address', 'revolutx', json({ message: 'API key can only be used for authentication from whitelisted IP' }, 401), /may not be used from the address of this server/, false],
-  ['a missing right', 'revolutx', json({ message: 'Forbidden' }, 403), /may not read this/, false],
-  ['a wrong clock', 'revolutx', json({ message: 'Request timestamp is in the future' }, 409), /clock of this server is wrong/, false],
-  ['too many questions', 'revolutx', json({ message: 'Rate Limit Exceeded' }, 429, { 'retry-after': '3600000' }), /asked too often/, true],
-  ['a wrong application', 'revolut', json({ code: 401, message: 'Unauthorized', error: 'UNAUTHORIZED_ACCESS' }, 401), /does not accept the application/, false],
-  ['an access that was taken back', 'revolut', json({ code: 401, message: 'Session is revoked', error: 'REVOKED_SESSION' }, 401), /Allow it with the button/, false],
-  ['a bank that is away', 'revolut', json({ code: 400, message: 'Error interacting with ASPSP', error: 'ASPSP_ERROR' }, 400), /Revolut does not answer Enable Banking right now/, true],
-  ['bookings too far back', 'revolut', json({ code: 422, message: 'Wrong transactions period requested', error: 'WRONG_TRANSACTIONS_PERIOD' }, 422), /Allow it again/, false],
-  ['enough questions for now', 'revolut', json({ code: 429, message: 'ASPSP Rate limit exceeded', error: 'ASPSP_RATE_LIMIT_EXCEEDED' }, 429), /asked often enough/, true],
-  ['a wrong key', 'onekey', json({ status: '0', message: 'NOTOK', result: 'Invalid API Key (#err2)' }), /Etherscan does not know this API key/, false],
-  ['the calls of a day', 'onekey', json({ status: '0', message: 'NOTOK', result: 'Max daily rate limit reached. 100000 (100%) of 100000 day/limit' }), /calls of today are used up/, true],
-  ['the calls of a chain', 'onekey', json({ status: '0', message: 'NOTOK', result: 'Community Free API limit reached. Resets 2026-06-10 18:00:00 UTC. For higher limits, please upgrade' }), /calls of today are used up/, true],
+  ['a wrong key', 'revolutx', json({ message: 'Unauthorized' }, 401), /rejected the key/, false],
+  ['another address', 'revolutx', json({ message: 'API key can only be used for authentication from whitelisted IP' }, 401), /isn't allowed from this server's IP address/, false],
+  ['a missing right', 'revolutx', json({ message: 'Forbidden' }, 403), /doesn't have permission to read this/, false],
+  ['a wrong clock', 'revolutx', json({ message: 'Request timestamp is in the future' }, 409), /server's clock is wrong/, false],
+  ['too many questions', 'revolutx', json({ message: 'Rate Limit Exceeded' }, 429, { 'retry-after': '3600000' }), /Too many requests/, true],
+  ['a wrong application', 'revolut', json({ code: 401, message: 'Unauthorized', error: 'UNAUTHORIZED_ACCESS' }, 401), /rejected the application/, false],
+  ['an access that was taken back', 'revolut', json({ code: 401, message: 'Session is revoked', error: 'REVOKED_SESSION' }, 401), /Renew it with/, false],
+  ['a bank that is away', 'revolut', json({ code: 400, message: 'Error interacting with ASPSP', error: 'ASPSP_ERROR' }, 400), /Revolut is not responding to Enable Banking right now/, true],
+  ['bookings too far back', 'revolut', json({ code: 422, message: 'Wrong transactions period requested', error: 'WRONG_TRANSACTIONS_PERIOD' }, 422), /Renew it/, false],
+  ['enough questions for now', 'revolut', json({ code: 429, message: 'ASPSP Rate limit exceeded', error: 'ASPSP_RATE_LIMIT_EXCEEDED' }, 429), /request limit is reached/, true],
+  ['a wrong key', 'onekey', json({ status: '0', message: 'NOTOK', result: 'Invalid API Key (#err2)' }), /Etherscan doesn't recognize this API key/, false],
+  ['the calls of a day', 'onekey', json({ status: '0', message: 'NOTOK', result: 'Max daily rate limit reached. 100000 (100%) of 100000 day/limit' }), /free Etherscan calls are used up/, true],
+  ['the calls of a chain', 'onekey', json({ status: '0', message: 'NOTOK', result: 'Community Free API limit reached. Resets 2026-06-10 18:00:00 UTC. For higher limits, please upgrade' }), /free Etherscan calls are used up/, true],
 ])('%s at %s has its own words', async (_name, kind, answer, words, waits) => {
   const { error, waits: waiting } = await after(kind, answer);
   expect(error).toMatch(words);

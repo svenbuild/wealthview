@@ -129,10 +129,10 @@ describe('privacy mode', () => {
         <WarningStrip warnings={warnings} />
       </MemoryRouter>,
     );
-    fireEvent.click(screen.getByRole('button', { name: /An account gave away more than it held/ }));
+    fireEvent.click(screen.getByRole('button', { name: /An account sent more than it held/ }));
     expect(container.textContent).not.toContain('12.3456789');
     expect(container.textContent).not.toContain('654.75890267');
-    expect(container.textContent).toContain('Usually a transfer that is not matched yet');
+    expect(container.textContent).toContain('Usually an unmatched transfer');
   });
 
   it.each(pages)('hides every amount on %s when the switch flips after the page is shown', async (_id, url) => {

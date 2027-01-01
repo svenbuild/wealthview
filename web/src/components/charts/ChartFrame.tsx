@@ -191,7 +191,7 @@ export function ChartFrame({ config, height, label, count, readoutAt, widestAt, 
   if (!config) {
     return (
       <div className="chart-empty" style={{ height }}>
-        No data in this range
+        No data for this period
       </div>
     );
   }
@@ -253,7 +253,7 @@ export function ChartFrame({ config, height, label, count, readoutAt, widestAt, 
         style={{ height }}
         tabIndex={0}
         role="group"
-        aria-label={`${label}. Arrow keys move through the days.`}
+        aria-label={`${label}. Use the arrow keys to move through the days.`}
         onKeyDown={(event) => {
           // The Move mode has no day to step to.
           if (move || !chartRef.current || !stepCursor(chartRef.current, event.key)) return;

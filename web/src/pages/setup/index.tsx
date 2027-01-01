@@ -27,11 +27,11 @@ function setupErrorMessage(error: unknown): ReactNode {
     if (error.code === 'invalid_setup_code') return 'Wrong setup code. Copy it again.';
     if (error.status === 400 || error.status === 429 || error.code === 'away') return error.message;
     if (error.status === 404) {
-      return <>This instance already has a password. <Link to="/login" replace>Log in instead</Link>.</>;
+      return <>This WealthView already has a password. <Link to="/login" replace>Log in instead</Link>.</>;
     }
     return 'Setup failed. Please try again.';
   }
-  return 'Cannot reach the server. Check your connection.';
+  return 'Can\'t reach the server. Check your connection.';
 }
 
 /** Open: the form. Closed (a password exists): to the login. The demo preview shows a step without the server. */
@@ -93,9 +93,9 @@ export default function SetupPage() {
   return (
     <LoginFrame>
       <form onSubmit={submit} noValidate>
-        <h2 className="setup-title">First start</h2>
+        <h2 className="setup-title">Set up WealthView</h2>
         <p className="muted setup-text">
-          This command on the computer WealthView runs on shows the setup code.
+          Run this command on your server to get the setup code.
         </p>
         <div className="setup-command">
           <code>{CODE_COMMAND}</code>

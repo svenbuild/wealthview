@@ -67,7 +67,7 @@ describe('sync runner', () => {
     const asking = { ...setup().connectors.kraken, listAccounts: async (ctx: SyncContext) => ctx.http.json<never>('https://api.kraken.com/x') };
     const context = setup({ http, connectors: { kraken: asking } });
     const id = addSource(context, 'kraken');
-    expect((await runSourceSync(context, getSource(context.db, id)!, signal())).error).toContain('too often');
+    expect((await runSourceSync(context, getSource(context.db, id)!, signal())).error).toContain('Too many requests');
     expect(getSyncState(context.db, id)!.retryAt).toBe('2026-03-13T12:00:00.000Z');
   });
 

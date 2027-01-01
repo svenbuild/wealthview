@@ -45,7 +45,7 @@ describe('backup commands', () => {
     await restoreCommand(config, newestBackup());
     expect(marker()).toBe('before');
     // Whoever takes the first nightly backup by mistake gets told that nothing is in it.
-    expect(said.at(-1)).toContain('It holds no bookings');
+    expect(said.at(-1)).toContain('It contains no transactions');
   });
 
   it('restore takes a file sent to standard input and leaves nothing of it behind', async () => {
@@ -60,7 +60,7 @@ describe('backup commands', () => {
 
   it('says so when nothing was sent, and lists the backups when none was named', async () => {
     vi.spyOn(process, 'stdin', 'get').mockReturnValue(Readable.from([]) as never);
-    await expect(restoreCommand(config, '-')).rejects.toThrow(/Nothing arrived/);
+    await expect(restoreCommand(config, '-')).rejects.toThrow(/No data received/);
     backupCommand(config);
     await expect(restoreCommand(config, undefined)).rejects.toThrow(newestBackup());
     expect(marker()).toBe('before');
@@ -70,7 +70,7 @@ describe('backup commands', () => {
     backupCommand(config);
     setMarker('after');
     await checkCommand(config, newestBackup());
-    expect(said.join('\n')).toMatch(/OK: the backup is complete and opens with this version\. 0 bookings\./);
+    expect(said.join('\n')).toMatch(/OK: the backup is complete and works with this version\. 0 transactions\./);
     expect(marker()).toBe('after');
     const broken = join(folder, 'broken.db');
     writeFileSync(broken, 'not a database'.repeat(100));

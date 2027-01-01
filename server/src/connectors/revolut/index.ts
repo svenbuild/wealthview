@@ -83,8 +83,8 @@ export const revolutConnector: Connector = {
   configFields: [
     { key: 'appId', label: 'Enable Banking application ID', type: 'text', required: true, help: 'From enablebanking.com, API applications. The access is read-only.' },
     { key: 'returnUrl', label: 'Redirect URL', type: 'text', pattern: '^https://', help: 'The one entered at Enable Banking, if it is not the address of this WealthView.' },
-    { key: 'country', label: 'Country of the Revolut company', type: 'text', placeholder: 'DE', pattern: '^[A-Z]{2}$', help: 'Two letters, for example GB for an account of the United Kingdom.' },
-    { key: 'privateKey', label: 'Private key (PEM)', type: 'textarea', secret: true, required: true, placeholder: '-----BEGIN PRIVATE KEY-----', help: 'The .pem file of the application.' },
+    { key: 'country', label: 'Country of your Revolut entity', type: 'text', placeholder: 'DE', pattern: '^[A-Z]{2}$', help: 'Two letters, for example GB for a UK account.' },
+    { key: 'privateKey', label: 'Private key (PEM)', type: 'textarea', secret: true, required: true, placeholder: '-----BEGIN PRIVATE KEY-----', help: 'The application\'s .pem file.' },
   ],
 
   keyPair: {
@@ -102,15 +102,15 @@ export const revolutConnector: Connector = {
       if (passesByItself(error, ctx.now())) return;
       throw error;
     }
-    if (application.environment === 'SANDBOX') throw new Error('This application is one of the Sandbox, which has only test banks. Register one with Production');
+    if (application.environment === 'SANDBOX') throw new Error('This is a Sandbox application, which only has test banks. Register one for Production');
     const returnUrl = ctx.config.returnUrl;
-    if (typeof returnUrl === 'string' && application.redirect_urls && !application.redirect_urls.includes(returnUrl)) throw new Error(`The application has another redirect URL. Enter there: ${returnUrl}`);
+    if (typeof returnUrl === 'string' && application.redirect_urls && !application.redirect_urls.includes(returnUrl)) throw new Error(`The application has a different redirect URL. Enter this one there: ${returnUrl}`);
   },
 
   async test(ctx) {
     try {
       const session = sessionOf(ctx.secrets);
-      if (!session) return { ok: true, message: hasAccess(ctx.config) ? 'Revolut has not allowed the access yet' : 'Reads the statements you pick' };
+      if (!session) return { ok: true, message: hasAccess(ctx.config) ? 'Revolut hasn\'t granted access yet' : 'Reads the statements you add' };
       await createClient(ctx).get(`/sessions/${session.session_id}`);
       return { ok: true, message: `Connected until ${session.access.valid_until.slice(0, 10)}, ${session.accounts.length} accounts` };
     } catch (error) {
@@ -141,7 +141,7 @@ export const revolutConnector: Connector = {
   /** A statement of the app; or what was read from Enable Banking before the source existed: an account with its bookings, or the allowed access. */
   async importFile(ctx, file) {
     if (isStatementFile(file.data)) {
-      if (sessionOf(ctx.secrets)) throw new Error('This source reads its bookings from Revolut by itself. The file is not needed');
+      if (sessionOf(ctx.secrets)) throw new Error('This source already imports transactions from Revolut automatically. You don\'t need the file');
       const found = readStatement(ctx, file.data, fileAccounts(ctx.config));
       return { ...found, config: { ...ctx.config, statements: found.accounts.map(({ fromFiles: _known, ...account }) => account) } };
     }
@@ -149,10 +149,10 @@ export const revolutConnector: Connector = {
     try {
       value = JSON.parse(Buffer.from(file.data).toString('utf8')) as typeof value;
     } catch {
-      throw new Error('This is no Revolut file (in the app: the account, More, Statement, Excel)');
+      throw new Error('This is not a Revolut file (in the app: the account, More, Statement, Excel)');
     }
     if (isSession(value)) return { accounts: accountsOf(value.accounts), entries: [], secrets: { session: JSON.stringify(value) } };
-    if (!isPocket(value)) throw new Error('This is no Revolut file');
+    if (!isPocket(value)) throw new Error('This is not a Revolut file');
     const entries = entriesOf([value]);
     return { accounts: accountsOf([value.account]), entries, balances: balancesOf([value], entries.at(-1)?.time ?? new Date(0).toISOString()) };
   },
@@ -169,7 +169,7 @@ export const revolutConnector: Connector = {
     async finish(ctx, code) {
       const session = await createClient(ctx).post<Session>('/sessions', { code });
       if (!isSession(session)) throw new Error('Revolut sent an unexpected answer');
-      if (session.accounts.length === 0) throw new Error('Enable Banking gave no account. Open your application there, press "Link accounts", pick Revolut, then allow the access here again');
+      if (session.accounts.length === 0) throw new Error('Enable Banking returned no account. Open your application there, press "Link accounts", pick Revolut, then grant access here again');
       return { session: JSON.stringify(session) };
     },
     validUntil: (secrets) => sessionOf(secrets)?.access.valid_until ?? null,

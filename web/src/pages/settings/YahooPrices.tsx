@@ -6,7 +6,7 @@ import { ActionNote, useAction } from '../../components/manage/manage';
 import { SettingRow } from './Groups';
 
 const LABEL = 'Prices from Yahoo Finance';
-const INFO = 'For funds and shares. Yahoo\'s terms do not allow automated queries without its permission: you use it at your own responsibility, and it may stop at any time. WealthView then keeps the last prices.';
+const INFO = 'For funds and shares. Yahoo\'s terms don\'t allow automated queries without its permission, so you use this at your own risk, and it may stop working at any time. WealthView then keeps the last known prices.';
 
 export function YahooPrices({ stored }: { stored: YahooSettings }) {
   const [on, setOn] = useState(stored.on);
@@ -18,7 +18,7 @@ export function YahooPrices({ stored }: { stored: YahooSettings }) {
     });
   return (
     <>
-      <SettingRow label={LABEL} info={INFO} sub={on ? null : 'Off: funds and shares keep their last price'}>
+      <SettingRow label={LABEL} info={INFO} sub={on ? null : 'Off. Funds and shares keep their last known price'}>
         <input type="checkbox" className="switch" checked={on} disabled={action.busy} aria-label={LABEL} onChange={(event) => choose(event.target.checked)} />
       </SettingRow>
       <ActionNote action={action} />

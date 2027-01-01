@@ -77,19 +77,19 @@ export function TransferReview({ data, onChanged, onShowEntries, onOpenEntry }: 
     action.run(async () => {
       await apiRequest('setTransferLink', { body: link });
       onChanged();
-      return link.state === 'confirmed' ? 'Transfer confirmed.' : 'Pair rejected. It will never be matched automatically again.';
+      return link.state === 'confirmed' ? 'Transfer confirmed.' : 'Pair rejected. It won\'t be matched automatically again.';
     });
   const decideGroup = (group: SetTransferGroupRequest) =>
     action.run(async () => {
       await apiRequest('setTransferGroup', { body: group });
       onChanged();
-      return group.state === 'confirmed' ? 'Transfer confirmed.' : 'Not a transfer. These pairs will never be matched automatically again.';
+      return group.state === 'confirmed' ? 'Transfer confirmed.' : 'Not a transfer. These pairs won\'t be matched automatically again.';
     });
   const undo = (link: TransferLink) =>
     action.run(async () => {
       await apiRequest('deleteTransferLink', { params: { outEntryId: link.outEntryId, inEntryId: link.inEntryId }, body: {} });
       onChanged();
-      return 'Decision removed. The matcher decides this pair again.';
+      return 'Decision undone. This pair will be matched automatically again.';
     });
 
   // An empty review is hidden, except right after a decision, so its confirmation stays visible.
@@ -97,7 +97,7 @@ export function TransferReview({ data, onChanged, onShowEntries, onOpenEntry }: 
   if (open === 0 && data.links.length === 0 && !action.message && !action.error) return null;
   const summary = [
     data.candidates.length > 0 ? `${data.candidates.length} ${data.candidates.length === 1 ? 'withdrawal' : 'withdrawals'} to match` : null,
-    data.oversold.length > 0 ? `${data.oversold.length} ${data.oversold.length === 1 ? 'account' : 'accounts'} gave away more than held` : null,
+    data.oversold.length > 0 ? `${data.oversold.length} ${data.oversold.length === 1 ? 'account' : 'accounts'} sent more than held` : null,
   ].filter((item) => item !== null);
   const stored = `${data.links.length} ${data.links.length === 1 ? 'decision' : 'decisions'} stored`;
   return (
@@ -120,10 +120,10 @@ export function TransferReview({ data, onChanged, onShowEntries, onOpenEntry }: 
               <div className="review-item" key={candidate.out.entryId}>
                 <p className="review-head">
                   {candidate.options.every((option) => largerThan(option, candidate.out))
-                    ? `This withdrawal of ${candidate.out.symbol} is smaller than the deposit. Open the deposit and pick every withdrawal that paid it.`
+                    ? `This ${candidate.out.symbol} withdrawal is smaller than the deposit. Open the deposit and select every withdrawal that funded it.`
                     : candidate.options.length === 1
-                      ? `This withdrawal of ${candidate.out.symbol} may have gone to this deposit. Confirm it if it did.`
-                      : `This withdrawal of ${candidate.out.symbol} matches ${candidate.options.length} deposits. Confirm the one it went to.`}
+                      ? `This ${candidate.out.symbol} withdrawal may have gone to this deposit. Confirm it if it did.`
+                      : `This ${candidate.out.symbol} withdrawal matches ${candidate.options.length} deposits. Confirm the one it went to.`}
                 </p>
                 <ul className="review-list">
                   <li>
@@ -170,8 +170,8 @@ export function TransferReview({ data, onChanged, onShowEntries, onOpenEntry }: 
           {data.oversold.map((row) => (
             <div className="review-item" key={`${row.accountId}:${row.assetId}`}>
               <p className="review-head">
-                {row.accountName} gave away <Value value={row.quantity} format="number" currency={currency} symbol={row.symbol} /> {row.symbol} more than it held, since{' '}
-                {formatTime(row.firstTime)}. Usually a transfer that is not matched yet, or missing history.
+                {row.accountName} sent <Value value={row.quantity} format="number" currency={currency} symbol={row.symbol} /> {row.symbol} more than it held, since{' '}
+                {formatTime(row.firstTime)}. Usually an unmatched transfer or missing history.
               </p>
               <div>
                 <button type="button" className="quiet" onClick={() => onShowEntries(row.accountId, row.assetId)}>
@@ -187,7 +187,7 @@ export function TransferReview({ data, onChanged, onShowEntries, onOpenEntry }: 
                 <button type="button" className="quiet" aria-expanded={showDecisions} onClick={() => setShowDecisions(!showDecisions)}>
                   {showDecisions ? 'Hide' : 'Show'} your {data.links.length} {data.links.length === 1 ? 'decision' : 'decisions'}
                 </button>
-                {showDecisions ? <span className="muted">Undo one to let the matcher decide again.</span> : null}
+                {showDecisions ? <span className="muted">Undo one to have it matched automatically again.</span> : null}
               </div>
               {showDecisions ? (
                 <ul className="review-list">
@@ -227,7 +227,7 @@ function GroupItem({ group, deposit, currency, busy, onDecide }: GroupItemProps)
   return (
     <div className="review-item">
       <p className="review-head">
-        These {group.length} withdrawals of {deposit.symbol} from {group[0]!.accountName} add up to this deposit. Confirm them as one transfer if they paid it together.
+        These {group.length} withdrawals of {deposit.symbol} from {group[0]!.accountName} add up to this deposit. If they funded it together, confirm them as one transfer.
       </p>
       <ul className="review-list">
         {group.map((row) => (

@@ -23,7 +23,7 @@ export function Savings({ plan, show }: { plan: PlanResponse; show: Show }) {
   const colorOf = (index: number) => GOAL_COLORS[index % GOAL_COLORS.length]!;
   if (!savings.account) return <PickAccount plan={plan} show={show} />;
   return (
-    <Section title="Savings account" info="Taxes and goals together are exactly what is on the account. The goals get their amount every month out of what comes in; the rest goes to one of them." aside={savings.account.name}>
+    <Section title="Savings account" info="Taxes and goals always add up to the account balance. Each goal gets its monthly amount from what comes in, and one goal gets the rest." aside={savings.account.name}>
       <p className="plan-balance">
         <Value value={savings.balance} format="money" />
         <Chf />
@@ -35,11 +35,11 @@ export function Savings({ plan, show }: { plan: PlanResponse; show: Show }) {
             <span>
               <b>Taxes</b>
               <small>
-                <Amount value={taxes.thisYear} /> put aside this year
+                <Amount value={taxes.thisYear} /> set aside this year
               </small>
             </span>
             <button type="button" className="quiet" onClick={() => setOpen('taxes')}>
-              + Put aside
+              + Set aside
             </button>
             <Value value={taxes.saved} format="money" />
           </div>
@@ -61,7 +61,7 @@ export function Savings({ plan, show }: { plan: PlanResponse; show: Show }) {
         {goals.length === 0 ? (
           <li>
             <div className="plan-pot">
-              <span>Without a goal</span>
+              <span>No goal</span>
               <Value value={savings.unassigned} format="money" />
             </div>
           </li>
@@ -109,7 +109,7 @@ function PickAccount({ plan, show }: { plan: PlanResponse; show: Show }) {
   const change = useChange(show);
   return (
     <Section title="Savings account">
-      <p className="plan-ask">Which one is it?</p>
+      <p className="plan-ask">Which account is it?</p>
       <div className="buttons">
         {plan.settings.accounts.map((account) => (
           <button key={account.id} type="button" className="small" disabled={change.busy} onClick={() => void change.send('updatePlanSettings', { body: { savingsAccountId: account.id } })}>
@@ -130,7 +130,7 @@ function TaxesSheet({ plan, show, onClose }: { plan: PlanResponse; show: Show; o
   const year = plan.today.slice(0, 4);
   const entries = plan.savings.taxes.entries.filter((entry) => entry.day.startsWith(year));
   return (
-    <Sheet title="Put aside for taxes" onClose={onClose}>
+    <Sheet title="Set aside for taxes" onClose={onClose}>
       <form
         className="form"
         noValidate
@@ -148,7 +148,7 @@ function TaxesSheet({ plan, show, onClose }: { plan: PlanResponse; show: Show; o
         <ActionNote action={change} />
         <div className="form-actions">
           <button type="submit" className="primary" disabled={change.busy || !value || !day}>
-            Put aside
+            Set aside
           </button>
         </div>
       </form>
@@ -160,7 +160,7 @@ function TaxesSheet({ plan, show, onClose }: { plan: PlanResponse; show: Show; o
               <li key={entry.id}>
                 <span>{formatLongDay(entry.day)}</span>
                 <Value value={entry.amount} format="money" />
-                <button type="button" className="plan-x" aria-label={`Delete the one of ${formatLongDay(entry.day)}`} disabled={change.busy} onClick={() => void change.send('deletePlanTaxes', { params: { taxId: entry.id }, body: {} })}>
+                <button type="button" className="plan-x" aria-label={`Delete the entry from ${formatLongDay(entry.day)}`} disabled={change.busy} onClick={() => void change.send('deletePlanTaxes', { params: { taxId: entry.id }, body: {} })}>
                   <Icon name="Close" size={16} />
                 </button>
               </li>
@@ -208,7 +208,7 @@ function GoalSheet({ goal, goals, show, onClose }: { goal: PlanGoal | null; goal
           <AmountField id="goal-target" label="Target in CHF" value={target} onChange={setTarget} error={errorOf(amounts.target)} />
           <AmountField id="goal-month" label="Per month" value={perMonth} onChange={setPerMonth} error={errorOf(amounts.perMonth)} placeholder="0" />
         </div>
-        {main ? null : <AmountField id="goal-saved" label="In it now" value={saved} onChange={setTyped} error={errorOf(amounts.saved)} placeholder="0" />}
+        {main ? null : <AmountField id="goal-saved" label="Saved so far" value={saved} onChange={setTyped} error={errorOf(amounts.saved)} placeholder="0" />}
         {/* There is always exactly one: another goal takes it over. */}
         {goal?.main || first ? null : (
           <label className="plan-switch">
@@ -217,7 +217,7 @@ function GoalSheet({ goal, goals, show, onClose }: { goal: PlanGoal | null; goal
           </label>
         )}
         <label className="plan-switch">
-          Fill up again after use
+          Refill after use
           <input type="checkbox" className="switch" checked={refill} onChange={(event) => setRefill(event.target.checked)} />
         </label>
         <ActionNote action={change} />
@@ -228,7 +228,7 @@ function GoalSheet({ goal, goals, show, onClose }: { goal: PlanGoal | null; goal
           {goal && (!goal.main || goals.length === 1) ? (
             <ConfirmDelete label={`Delete ${goal.name}`} button="Delete" busy={change.busy} onDelete={() => void change.send('deletePlanGoal', { params: { goalId: goal.id }, body: {} }).then(done)}>
               Delete {goal.name}?
-              {goal.saved > 0 && !goal.main ? ` What is in it goes to ${goals.find((item) => item.main)?.name}.` : ''}
+              {goal.saved > 0 && !goal.main ? ` Its balance moves to ${goals.find((item) => item.main)?.name}.` : ''}
             </ConfirmDelete>
           ) : null}
         </div>
@@ -243,12 +243,12 @@ function Taken({ goal, goals, change }: { goal: PlanGoal; goals: PlanGoal[]; cha
   const answerOf = (choice: string): PlanAnswer => (choice === 'taxes' ? 'taxes' : choice === 'other' ? { goalId: goal.id, other: true } : { goalId: choice });
   return (
     <div className="sheet-part">
-      <h3>Taken out</h3>
+      <h3>Withdrawn</h3>
       <ul className="list plan-lines plan-taken">
         {goal.taken.map((item) => (
           <li key={item.entryId}>
             <span>{formatLongDay(item.day)}</span>
-            <Select inline aria-label={`What the one of ${formatLongDay(item.day)} was for`} value={item.other ? 'other' : goal.id} disabled={change.busy} onChange={(event) => void change.send('planAnswer', { params: { entryId: item.entryId }, body: { to: answerOf(event.target.value) } })}>
+            <Select inline aria-label={`What the withdrawal on ${formatLongDay(item.day)} was for`} value={item.other ? 'other' : goal.id} disabled={change.busy} onChange={(event) => void change.send('planAnswer', { params: { entryId: item.entryId }, body: { to: answerOf(event.target.value) } })}>
               {goals.map(({ id, name }) => (
                 <option key={id} value={id}>
                   {name}

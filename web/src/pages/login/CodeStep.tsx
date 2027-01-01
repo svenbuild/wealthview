@@ -7,7 +7,7 @@ import { ApiError, apiRequest } from '../../api/client';
 import { loginErrorMessage } from './index';
 import './codeStep.css';
 
-export const EXPIRED_MESSAGE = 'The login expired. Enter the password again.';
+export const EXPIRED_MESSAGE = 'The login expired. Please enter your password again.';
 const DEMO_CHALLENGE = 'demo';
 
 /** Opens the code step in demo mode when the URL asks for it (see the contract above). */

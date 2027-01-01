@@ -145,14 +145,14 @@ export function ViewSheet({ onClose, onDone = onClose }: { onClose(): void; onDo
       }
     >
       <form id={id} onSubmit={save}>
-        <Field label="Name" htmlFor={`${id}-name`} help={known ? undefined : 'It then stands beside All, on every device.'}>
+        <Field label="Name" htmlFor={`${id}-name`} help={known ? undefined : 'It appears next to All on every device.'}>
           <input id={`${id}-name`} value={name} maxLength={MAX_VIEW_NAME} onChange={(event) => setName(event.target.value)} />
         </Field>
       </form>
       <ActionNote action={action} />
       {known ? (
         <ConfirmDelete label={`Delete ${before}`} button="Delete view" busy={action.busy} onDelete={remove}>
-          Only the view goes. Your coins and sources stay as they are.
+          This only deletes the view. Your assets and sources stay as they are.
         </ConfirmDelete>
       ) : null}
     </Sheet>

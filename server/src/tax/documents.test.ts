@@ -183,6 +183,6 @@ it('says that the disk is full instead of an internal error', async () => {
   db.pragma(`max_page_count = ${String(db.pragma('page_count', { simple: true }))}`);
   const answer = await add(2026, 'other', 'Rechnung', Buffer.concat([PDF, Buffer.alloc(200_000, 7)]));
   expect(answer.status).toBe(507);
-  expect(answer.message).toContain('The disk of the server is full');
+  expect(answer.message).toContain('The server\'s disk is full');
   expect((await app.inject({ url: '/api/health' })).statusCode).toBe(200);
 });

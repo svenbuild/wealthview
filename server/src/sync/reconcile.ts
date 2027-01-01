@@ -17,11 +17,11 @@ const DRIFT_SHARE = 0.001;
 
 /** Why a source names no balance; null: nothing special to say. */
 function missingBalance(source: SourceKind | undefined, account: string, asset: AssetKind | undefined): string | null {
-  if (source === 'kraken' && account === FUTURES_ACCOUNT) return 'Kraken reports it only with a Futures key (Sources, Kraken): until then what an open position has made or lost is not included';
+  if (source === 'kraken' && account === FUTURES_ACCOUNT) return 'Kraken only reports this with a Futures key (Sources, Kraken). Until you add one, gains and losses of open positions are not included';
   if (asset !== 'fund' && asset !== 'stock') return null;
   return source === 'finanzeninvest'
-    ? 'The broker names the units only in its file (Add files on Sources). Until the next one they are worked out from the purchases.'
-    : 'The bank does not send how many units there are. The number is what was held at the start plus every purchase in the bookings of the account: compare it with the statement of the bank.';
+    ? 'The broker only lists the units in its positions file (Sources, Add files). Until the next file, they are calculated from your purchases.'
+    : 'The bank doesn\'t report the number of units. This number is your starting amount plus every purchase found in the account\'s transactions. Compare it with your bank statement.';
 }
 
 /** Kept in memory until something it compares changes, and shared: never change it. */

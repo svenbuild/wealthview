@@ -78,7 +78,7 @@ function AssetPage({ assetId }: { assetId: string }) {
         </div>
       </header>
       {/* Opened from elsewhere although the view leaves it out. */}
-      {data && !data.view && !waiting && viewPicked ? <p className="hero-asof">{data.asset.symbol} is not in this view. These are all its numbers.</p> : null}
+      {data && !data.view && !waiting && viewPicked ? <p className="hero-asof">{data.asset.symbol} is not part of the current view. These numbers show all of it.</p> : null}
       {data ? data.asset.kind === 'fiat' ? <MoneyContent data={data} range={range} waiting={waiting} /> : <AssetDetailContent data={data} range={range} waiting={waiting} /> : range}
       <PageState loading={loading} error={error} />
       {previous ? <SwipeHint asset={previous} side="previous" /> : null}
@@ -200,15 +200,15 @@ function AssetDetailContent({ data, range, waiting }: { data: AssetDetailRespons
               lines={[
                 { label: 'Value today', value: asset.value! },
                 ...(dividends ? [{ label: 'Dividends', value: dividends }] : []),
-                ...(before && asset.fees ? [{ label: 'Fees, not counted', value: asset.fees }] : []),
-                paidIn < 0 ? { label: 'Taken out', value: -paidIn } : { label: 'Paid in', value: paidIn, minus: true, info: 'Less what you took out again.' },
+                ...(before && asset.fees ? [{ label: 'Fees, not included', value: asset.fees }] : []),
+                paidIn < 0 ? { label: 'Withdrawn', value: -paidIn } : { label: 'Paid in', value: paidIn, minus: true, info: 'Minus what you withdrew.' },
               ]}
             />
           ) : null}
         </div>
         <div className="hero-chart">
           {data.priceChart.days.length < 2 ? (
-            <ChartPlaceholder height={height}>The chart starts once there are two days of prices.</ChartPlaceholder>
+            <ChartPlaceholder height={height}>The chart appears once there are two days of prices.</ChartPlaceholder>
           ) : (
             <TimeChart data={data.priceChart} format="money" currency={asset.priceCurrency} dashed={DASHED} priceKeys={PRICE_KEYS} markers={markers} tradeUnit={asset.symbol} height={height} color={color} logScale={logScale} tools={<ScaleToggle />} />
           )}
@@ -218,20 +218,20 @@ function AssetDetailContent({ data, range, waiting }: { data: AssetDetailRespons
           figures={[
             { label: fund ? 'Units' : 'Holdings', value: <Value value={asset.quantity} format="number" currency={currency} symbol={asset.symbol} /> },
             {
-              label: isFuturesPosition(asset.assetId) ? 'Made so far, per unit' : asset.priceDay && asset.priceDay !== data.days.last ? `Price of ${formatShortDay(asset.priceDay)}` : 'Price',
+              label: isFuturesPosition(asset.assetId) ? 'Gain so far, per unit' : asset.priceDay && asset.priceDay !== data.days.last ? `Price of ${formatShortDay(asset.priceDay)}` : 'Price',
               value: (
                 <>
                   <Value value={asset.price} format="price" currency={asset.priceCurrency} />{' '}
                   {asset.change24h === null ? null : <PriceChange value={asset.change24h} of={asset.priceCurrency} currency={currency} />}
-                  {asset.priceStale ? <Marker label="stale" title={asset.priceOff ? 'The last price: Yahoo Finance is off in Settings' : 'The last price is more than 3 days old'} /> : null}
+                  {asset.priceStale ? <Marker label="stale" title={asset.priceOff ? 'Last known price. Yahoo Finance is turned off in Settings' : 'The last price is more than 3 days old'} /> : null}
                   {asset.unpriced ? <Marker label="unpriced" /> : null}
                 </>
               ),
-              info: asset.change24h === null ? undefined : 'With its change since the day before.',
+              info: asset.change24h === null ? undefined : 'Includes the change since the previous day.',
             },
             ...(asset.avgBuyPrice === null ? [] : [{ label: 'Average buy price', value: figureValue(asset.avgBuyPrice, 'money', asset.priceCurrency) }]),
-            ...(asset.fees ? [{ label: 'Fees', value: <Value value={asset.fees} format="money" currency={currency} />, info: 'Everything paid for it: trades, card payments, transfers and what the bank took. In the gain already, unless you switched to "Before fees".' }] : []),
-            ...(asset.kind === 'crypto' && asset.income ? [{ label: 'Staking', value: <Value value={asset.income} format="money" currency={currency} />, info: 'At its value on the day it came. It is in the value today already.' }] : []),
+            ...(asset.fees ? [{ label: 'Fees', value: <Value value={asset.fees} format="money" currency={currency} />, info: 'All fees for this asset: trades, card payments, transfers and bank charges. Already included in the gain, unless you switched to "Before fees".' }] : []),
+            ...(asset.kind === 'crypto' && asset.income ? [{ label: 'Staking', value: <Value value={asset.income} format="money" currency={currency} />, info: 'Valued on the day you received it. Already included in today\'s value.' }] : []),
             ...(fund?.savingsPlan ? planFigures(fund.savingsPlan) : []),
           ]}
         />
@@ -250,7 +250,7 @@ function planFigures({ amount, currency, dayOfMonth, next }: NonNullable<FundFac
           <Value value={amount} format="number" symbol={currency} /> {currency}
         </>
       ),
-      info: `Every month on day ${dayOfMonth}, as set in Sources.`,
+      info: `Monthly on day ${dayOfMonth}, as set in Sources.`,
     },
     { label: 'Next purchase', value: formatLongDay(next) },
   ];
@@ -272,12 +272,12 @@ function Purchases({ data, fund }: { data: AssetDetailResponse; fund: FundFacts 
         rows={fund.purchases}
         rowKey={(row) => `${row.time}:${row.quantity}:${row.accountName}`}
         limit={6}
-        empty="No purchases in this range"
+        empty="No purchases in this period"
         render={(row) => (
           <ListRow
             title={
               <>
-                {row.heldBefore ? 'Held before' : 'Bought'} <Value value={row.quantity} format="number" currency={currency} symbol={asset.symbol} />
+                {row.heldBefore ? 'Already held' : 'Bought'} <Value value={row.quantity} format="number" currency={currency} symbol={asset.symbol} />
               </>
             }
             sub={`${row.accountName}, ${formatLongDay(row.time)}`}
@@ -332,11 +332,11 @@ function MoneyContent({ data, range, waiting }: { data: AssetDetailResponse; ran
         <Figures
           figures={[
             ...(asset.income ? [{ label: 'Interest', value: money(asset.income, true) }] : []),
-            ...(asset.fees ? [{ label: 'Fees', value: money(-asset.fees, true), info: 'What banks and exchanges took outside of purchases' }] : []),
+            ...(asset.fees ? [{ label: 'Fees', value: money(-asset.fees, true), info: 'Bank and exchange fees not tied to a purchase' }] : []),
             ...(foreign
               ? [
                   { label: 'Exchange rate', value: asset.price === null ? null : asset.price.toFixed(4), info: asset.priceDay ? `Rate of ${formatLongDay(asset.priceDay)}` : undefined },
-                  { label: 'Rate gain', value: money(asset.priceGain, true), info: `What ${asset.symbol} won or lost against ${currency} while you had it` },
+                  { label: 'Currency gain', value: money(asset.priceGain, true), info: `How much ${asset.symbol} gained or lost against ${currency} while you held it` },
                 ]
               : []),
             { label: data.view ? 'Share of this view' : 'Share of net worth', value: figureValue(asset.share, 'share') },
@@ -347,7 +347,7 @@ function MoneyContent({ data, range, waiting }: { data: AssetDetailResponse; ran
         <DataTable
           rows={data.holdingsByAccount.filter((row) => Number(row.quantity) !== 0)}
           rowKey={(row) => row.accountId}
-          empty={`No ${asset.symbol} on any account`}
+          empty={`No ${asset.symbol} in any account`}
           columns={[
             { key: 'account', label: 'Account', total: 'Total', render: (row) => <Link to={accountLink(row.accountId, asset.assetId)}>{row.accountName}</Link> },
             { key: 'source', label: 'Source', hideOnPhone: true, render: (row) => <span className="muted">{row.sourceName}</span> },
