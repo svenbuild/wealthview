@@ -4,6 +4,8 @@ What is new for WealthView users. If a version has a "Security" section, update 
 
 ## Unreleased
 
+## 1.3.7 (2027-01-01)
+
 - New under Settings, Appearance: pick how WealthView looks on this device. Color: Light, Dark, Pure black, or the same as your system. Style: Classic, Material You or Liquid Glass. And one of seven accent colors. If you pick nothing, the colors stay as they are.
 - Liquid Glass bends what lies behind it like real glass, in Chrome, Firefox, Safari and the Android app. Sliders set how strongly. On a phone you can pull the drop in the bar to another page.
 - On a phone, the bar at the bottom shows only the icons, all equally far apart.
