@@ -340,7 +340,7 @@ describe('transactions page', () => {
       expect(boxes).toHaveLength(1);
       return boxes;
     });
-    const rest = /This withdrawal is less than the deposit\. The rest counts as a deposit from\s+outside\./;
+    const rest = /This withdrawal is less than the deposit\. The rest counts as an external deposit\./;
     expect(within(dialog()).queryByText(rest)).toBeNull();
     fireEvent.click(options[0]!);
     // X1 sent 2 of the 3 that arrived: said before saving.
