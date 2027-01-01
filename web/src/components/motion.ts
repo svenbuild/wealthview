@@ -3,7 +3,7 @@
 // pages behind it are there from the start.
 
 /** A number counts, a line takes its new shape. */
-export const CHANGE_MS = 500;
+export const CHANGE_MS = 400;
 /** The first chart after the app was opened draws itself. */
 export const OPENING_MS = 900;
 /** A sheet or a page dragged by a finger moves on by itself. */

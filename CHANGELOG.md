@@ -4,6 +4,8 @@ What is new for WealthView users. If a version has a "Security" section, update 
 
 ## Unreleased
 
+- Numbers and charts move to their new values a little faster.
+
 ## 1.3.5 (2027-01-01)
 
 - Much faster, above all on a small server: opening the app, coming back to it, saving a savings goal and everything else you tap. The server no longer works out again what has not changed.
