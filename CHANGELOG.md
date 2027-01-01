@@ -4,6 +4,8 @@ What is new for WealthView users. If a version has a "Security" section, update 
 
 ## Unreleased
 
+## 1.3.6 (2027-01-01)
+
 - Numbers and charts move to their new values a little faster.
 
 ## 1.3.5 (2027-01-01)
