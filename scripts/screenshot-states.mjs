@@ -150,6 +150,8 @@ const STATES = {
 export async function applyState(page, name) {
   const rules = name ? STATES[name] : null;
   if (!rules) return;
+  // The server does not know what is made up here: nothing is asked for ahead (web/src/api/ahead.ts).
+  await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));
   await page.route(
     (url) => Object.hasOwn(rules, url.pathname),
     async (route) => {
