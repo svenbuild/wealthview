@@ -9,6 +9,7 @@ import { listAccounts, listDuplicates } from '../db/repo/accounts';
 import { listAssets } from '../db/repo/assets';
 import { latestSnapshots } from '../db/repo/snapshots';
 import { listSources } from '../db/repo/sources';
+import { amountOf } from '../engine/parsed';
 import { pushTo } from './maps';
 import { engineEntries } from './recompute';
 
@@ -53,7 +54,7 @@ export const reconcile = keepUntilChanged(['account', 'asset', 'balance_snapshot
     const time = snapshot?.time ?? null;
     const computed = (entriesByKey.get(key) ?? [])
       .filter((entry) => time === null || entry.time <= time)
-      .reduce((sum, entry) => sum.plus(entry.amount), new Big(0));
+      .reduce((sum, entry) => sum.plus(amountOf(entry)), new Big(0));
     const reported = snapshot ? new Big(snapshot.amount) : null;
     if (computed.eq(0) && (reported === null || reported.eq(0))) continue;
 

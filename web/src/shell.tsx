@@ -3,6 +3,7 @@
 import { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import type { BootResponse } from '@wealthview/shared';
+import { usePagesAhead } from './api/ahead';
 import { BootProvider, useBoot } from './api/boot';
 import { apiRequest } from './api/client';
 import { CurrencyProvider, useCurrency } from './api/currency';
@@ -41,6 +42,7 @@ function Layout() {
   const { demo, demoLook } = useBoot();
   useRefreshOnReturn();
   useEffect(loadPages, []);
+  usePagesAhead();
   // Logos the server fetched for held coins (it fetches a new coin's logo after a sync): asked again on page changes,
   // at most every few minutes.
   const { pathname } = useLocation();

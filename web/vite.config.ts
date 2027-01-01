@@ -62,7 +62,7 @@ export default defineConfig({
             { name: 'vendor', test: /[\\/]node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
             { name: 'uplot', test: /[\\/]node_modules[\\/]uplot[\\/].*\.js$/ },
             { name: 'charts', test: /[\\/]src[\\/]components[\\/]charts[\\/](uplot|TimeChart|ChartFrame|zoom|markers|widest|MonthBars)\./ },
-            { name: 'ui', test: /[\\/]uPlot\.min\.css|[\\/]src[\\/](shell\.tsx|assets[\\/]sources[\\/]|api[\\/](currency|query|useApi|polling)|components[\\/](?!layout[\\/](Loading|SystemScreen)\.|charts[\\/](Donut|Heatmap)\.))/ },
+            { name: 'ui', test: /[\\/]uPlot\.min\.css|[\\/]src[\\/](shell\.tsx|assets[\\/]sources[\\/]|api[\\/](ahead|currency|query|useApi|polling)|components[\\/](?!layout[\\/](Loading|SystemScreen)\.|charts[\\/](Donut|Heatmap)\.))/ },
             { name: 'base', test: /[\\/]shared[\\/]src[\\/]|[\\/]src[\\/]api[\\/](client|cache|displayQuery|early)\.|[\\/]vite[\\/]preload-helper/ },
           ],
         },

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { BANK_KINDS, viewQuery, type EntryKind, type TransactionRow, type SourceKind } from '@wealthview/shared';
 import { apiUrl } from '../../api/client';
-import { PAGE_SIZE } from '../../api/displayQuery';
+import { operationsQuery } from '../../api/displayQuery';
 import { useCurrency } from '../../api/currency';
 import { useApi } from '../../api/useApi';
 import { useViews } from '../../api/views';
@@ -28,7 +28,7 @@ export default function TransactionsPage() {
   const listed = { ...filterQuery(filters), ...viewQuery(view) };
   if (params.get('swissDays') === '1') listed.swissDays = '1';
   const offset = Math.max(0, Math.floor(Number(params.get('offset')) || 0));
-  const list = useKeptApi('operations', { query: { currency, ...listed, offset, limit: PAGE_SIZE } });
+  const list = useKeptApi('operations', { query: operationsQuery(currency, listed, offset) });
   // Kept while another filter loads, so the choice does not empty itself.
   const [kinds, setKinds] = useState<EntryKind[]>([]);
   if (list.data && list.data.kinds !== kinds) setKinds(list.data.kinds);

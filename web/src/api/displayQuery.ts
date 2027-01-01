@@ -31,6 +31,8 @@ export const accountQuery = ({ range, from, to, currency }: RangeQuery): RangeQu
 
 /** Operations on one page of a list. */
 export const PAGE_SIZE = 50;
+/** One page of the operations: those of the picked filters and view. */
+export const operationsQuery = (currency: DisplayCurrency, listed: TransactionsQuery, offset = 0): TransactionsQuery => ({ currency, ...listed, offset, limit: PAGE_SIZE });
 /** The bookings of an account, one page of them. */
 export const bookingsQuery = (accountId: string, assetId: string, { currency }: RangeQuery, q?: string, offset = 0): TransactionsQuery => ({ currency, account: accountId, asset: assetId, q, offset, limit: PAGE_SIZE });
 

@@ -52,11 +52,18 @@ const LONG_WAIT_MS = [5000];
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Waits for the running syncs; the names of the sources that failed, or null when some still run at the end. */
-async function syncsDone(waits: number[]): Promise<string[] | null> {
+/**
+ * Waits for the running syncs; the names of the sources that failed, or null when some still run at the end. `seen`: how
+ * many ran when it was asked last.
+ */
+async function syncsDone(waits: number[], seen: { running: number }): Promise<string[] | null> {
   for (const wait of waits) {
     await pause(wait);
     const { sources } = await apiRequest('sources');
+    // The numbers of a quick source do not wait for a slow one (a blockchain can take minutes).
+    const running = sources.filter((source) => source.status === 'syncing').length;
+    if (running > 0 && running < seen.running) loadAgain();
+    seen.running = running;
     // "waiting": the last sync failed, and the source asked for a pause before the next one.
     if (sources.every((source) => source.status !== 'syncing')) return sources.filter((source) => source.status === 'error' || source.status === 'waiting').map((source) => source.name);
   }
@@ -69,9 +76,10 @@ let following = false;
 export async function reloadAfterSyncs(): Promise<void> {
   if (following) return;
   following = true;
+  const seen = { running: 0 };
   for (let waits = WAITS_MS, done = false; !done; waits = LONG_WAIT_MS) {
     // A lost question is asked again; signed out, the pages below say so.
-    done = await syncsDone(waits).then((failed) => failed !== null, (error: unknown) => !unreachable(error));
+    done = await syncsDone(waits, seen).then((failed) => failed !== null, (error: unknown) => !unreachable(error));
   }
   following = false;
   loadAgain();
@@ -90,7 +98,7 @@ export async function refreshAll(): Promise<void> {
     await apiRequest('syncAll', { body: {} });
     started = true;
     // Also when it started none: they may all be running already.
-    const failed = await syncsDone(WAITS_MS);
+    const failed = await syncsDone(WAITS_MS, { running: Infinity });
     result = failed === null ? FOLLOWING : failed.length > 0 ? `${failed.join(', ')} could not sync` : 'Everything is up to date';
     if (failed === null) void reloadAfterSyncs();
   } catch (error) {

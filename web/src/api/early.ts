@@ -1,14 +1,14 @@
 // The numbers of the page being opened, asked for together with the start answer (boot.tsx) while the scripts still
 // load. The page's useApi takes over the running request when it asks for exactly the same; otherwise it asks itself.
 import { matchRoutes } from 'react-router';
-import { currenciesOf, type RangeQuery, type RouteName } from '@wealthview/shared';
+import { currenciesOf, type ApiTypes, type RangeQuery, type RouteName } from '@wealthview/shared';
 import { answerGeneration, cachedAnswer, rememberAnswer, type TaggedAnswer } from './cache';
 import { apiUrl, taggedRequest, type ApiInput } from './client';
 import type { Screen } from '../screens';
 import { accountQuery, bookingsQuery, ensureMark, feeMode, feeQuery, modeOf, moneyQuery, rangeQueryOf, rememberedMode, signedOutMark } from './displayQuery';
 
 type GetInput<N extends RouteName> = Omit<ApiInput<N>, 'body' | 'signal'>;
-type Request = { [N in RouteName]: [name: N, input: GetInput<N>] }[RouteName];
+export type Request = { [N in RouteName]: [name: N, input: GetInput<N>] }[RouteName];
 
 /** What the display pages ask for when they open (early.test.tsx compares it with what they really ask for). */
 const FIRST_REQUESTS: Record<string, (query: RangeQuery, params: Record<string, string | undefined>) => Request[]> = {
@@ -71,6 +71,27 @@ export function keepAhead<N extends RouteName>(name: N, input: GetInput<N>): voi
     (answer) => rememberAnswer(key, answer, since),
     () => {},
   );
+}
+
+/** The refresh (api/refresh.ts) each answer was asked for in last. */
+const renewed = new Map<string, number>();
+
+/**
+ * Like keepAhead, and an answer kept from before the refresh `version` is asked for again. Resolves when the answer is there;
+ * false: the server could not be asked, or refused.
+ */
+export async function renewAhead<N extends RouteName>(name: N, input: GetInput<N>, version: number): Promise<boolean> {
+  const key = `${name} ${JSON.stringify(input)}`;
+  const held = cachedAnswer(key) as TaggedAnswer<ApiTypes[N]['response']> | undefined;
+  if (held !== undefined && renewed.get(key) === version) return true;
+  const since = answerGeneration();
+  try {
+    rememberAnswer(key, await taggedRequest(name, input as ApiInput<N>, held), since);
+  } catch {
+    return false;
+  }
+  renewed.set(key, version);
+  return true;
 }
 
 /**

@@ -5,8 +5,8 @@
 import type { RouteName } from '@wealthview/shared';
 
 /**
- * Routes whose answers only show numbers. Forms, editors and lookups that guard a save (transactions, settings,
- * sources, tax, two-factor, health) always wait for the server's answer.
+ * Routes whose answers only show numbers. Forms, editors and lookups that guard a save (settings, sources, tax,
+ * two-factor, health) always wait for the server's answer.
  */
 export const KEPT_ROUTES: ReadonlySet<RouteName> = new Set<RouteName>([
   'overview',
@@ -15,8 +15,10 @@ export const KEPT_ROUTES: ReadonlySet<RouteName> = new Set<RouteName>([
   'accountDetail',
   'investments',
   'money',
+  'operations',
   'plan',
   'reconciliation',
+  'unknownShops',
 ]);
 
 /** Enough for every page in a few ranges and currencies; the oldest answer goes first. */
@@ -70,7 +72,15 @@ export function keepEqualParts<T>(shown: unknown, next: T): T {
   return (same ? shown : result) as T;
 }
 
+const listeners = new Set<() => void>();
+/** Calls `listener` whenever every answer was forgotten; returns a stop. */
+export function onForget(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
 export function forgetAnswers(): void {
   answers.clear();
   generation += 1;
+  for (const listener of listeners) listener();
 }
