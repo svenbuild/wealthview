@@ -4,6 +4,8 @@ What is new for WealthView users. If a version has a "Security" section, update 
 
 ## Unreleased
 
+## 1.3.5 (2027-01-01)
+
 - Much faster, above all on a small server: opening the app, coming back to it, saving a savings goal and everything else you tap. The server no longer works out again what has not changed.
 - Once the app is open, it quietly gets the numbers of the other views, periods and pages, so a tap shows them right away. It doesn't do this when your phone is set to save data.
 - "Reload everything" shows new numbers as soon as each source is done, instead of waiting for the slowest one.
