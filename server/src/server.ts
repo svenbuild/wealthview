@@ -9,6 +9,7 @@ import { savedMode } from './api/define';
 import { registerApi, type ApiDeps } from './api/index';
 import { useErrorAnswers } from './api/routes/errors';
 import { authPlugin } from './auth/index';
+import { findSessionCookie } from './auth/sessions';
 import type { Db } from './db/db';
 import { registerCompression } from './compress';
 import { notFound } from './notFound';
@@ -65,7 +66,7 @@ export async function buildServer(deps: ApiDeps, options: ServerOptions = {}): P
   // The start page needs these in any case. Named here, the browser asks for them together with the scripts, not only once
   // those have arrived and run (web/src/api/early.ts asks for the very same addresses and takes the answers over).
   app.addHook('onSend', async (request, reply, payload) => {
-    if (request.method === 'GET' && request.url === '/' && reply.statusCode !== 302) reply.header('link', startAnswers(deps.db));
+    if (request.method === 'GET' && request.url === '/' && findSessionCookie(deps.db, request)) reply.header('link', startAnswers(deps.db));
     return payload;
   });
 

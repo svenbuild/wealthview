@@ -13,7 +13,7 @@ import type { Db } from './db';
  */
 const ENGINE_TABLES = ['daily_flow', 'daily_position', 'engine_meta', 'realized_event'];
 
-type Table = 'account' | 'asset' | 'balance_snapshot' | 'entry' | 'entry_note' | 'entry_override' | 'party_category' | 'price_daily' | 'price_latest' | 'source' | 'transfer_link';
+type Table = 'account' | 'asset' | 'balance_snapshot' | 'entry' | 'entry_note' | 'entry_override' | 'party_category' | 'plan_cost' | 'price_daily' | 'price_latest' | 'setting' | 'shop_answer' | 'source' | 'transfer_link';
 /**
  * What a kept value depends on: a table, `<table> deletes` for one whose new and changed rows do not matter to it, or the
  * engine tables together.

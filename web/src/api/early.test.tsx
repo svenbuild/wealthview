@@ -74,6 +74,13 @@ describe('numbers asked for before the page is there', () => {
     expect(addresses(calls)).toEqual(expected);
   });
 
+  it('the start page asks for the addresses the server names with it (server/src/server.test.ts)', () => {
+    rememberMode('MIXED');
+    const calls = stubApi(() => undefined);
+    start('/');
+    expect(calls.map((call) => `${call.path}${call.query.size > 0 ? '?' : ''}${String(call.query)}`)).toEqual(['/api/overview?range=ALL&currency=CHF&priceCurrency=USD', '/api/sources']);
+  });
+
   it('never shows the guessed currency when the saved one is another', async () => {
     rememberMode('CHF');
     const calls = stubApi((call) => (call.name === 'boot' ? boot('USD') : undefined));

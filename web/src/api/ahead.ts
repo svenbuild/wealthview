@@ -4,7 +4,7 @@
 // and when the numbers are loaded again; an answer that is still the same is not sent again (304).
 import { useEffect, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router';
-import { PRESET_RANGES, viewQuery, type RangeQuery, type ViewFilter, type ViewGroup } from '@wealthview/shared';
+import { PRESET_RANGES, viewQuery, type RangeQuery, type TransactionsQuery, type ViewFilter, type ViewGroup } from '@wealthview/shared';
 import { answerGeneration, onForget } from './cache';
 import { feeQuery, moneyQuery, operationsQuery } from './displayQuery';
 import { renewAhead, type Request } from './early';
@@ -74,4 +74,10 @@ export function useAssetsAhead(assetIds: string[]): void {
   const { query } = useRangeQuery();
   const { from: _from, to: _to, ...rest } = query;
   useAhead(assetIds.slice(0, MOST_ASSETS).map((assetId) => ['assetDetail', { params: { assetId }, query: { ...rest, range: 'ALL' } }]));
+}
+
+/** For the bars of a month: the operations behind them, by the addresses of their links. */
+export function useOperationsAhead(links: TransactionsQuery[]): void {
+  const { query } = useRangeQuery();
+  useAhead(links.map((link) => ['operations', { query: operationsQuery(query.currency!, link) }]));
 }

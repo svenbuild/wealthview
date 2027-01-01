@@ -2,6 +2,7 @@
 // over a change, and asked for again with the others.
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mockResponse } from './mock/index';
 import { callsOf, renderApp, stubApi, type ApiCall } from '../components/testing';
 import { forgetAnswers } from './cache';
 import { apiRequest } from './client';
@@ -57,6 +58,22 @@ describe('numbers of the next tap', () => {
     fireEvent.click(container.querySelector('main a[href="/assets/BTC"]')!);
     await waitFor(() => expect(container.querySelector('.asset-page h1')?.textContent).toBe('Bitcoin'));
     expect(container.querySelector('.hero .skeleton, main [data-loading]')).toBeNull();
+  });
+
+  it('on Money are also the operations behind the bars', async () => {
+    let held = false;
+    const money = { ...mockResponse('money'), monthly: [{ month: '2026-03', in: 2000, out: 1500, invested: 0, interest: 0, fees: 0 }], spending: [{ month: '2026-03', category: 'food', value: 900 }, { month: '2026-03', category: 'transport', value: 600 }] };
+    const calls = stubApi((call) => (held ? new Promise(() => {}) : call.name === 'money' ? money : undefined));
+    const { container } = await renderApp('/money');
+    await settle();
+    held = true;
+    const known = new Set(callsOf(calls, 'operations').map(addressOf));
+    const bars = [...container.querySelectorAll<HTMLAnchorElement>('main a[href*="/transactions?category="]')];
+    expect(bars.length).toBeGreaterThan(0);
+    fireEvent.click(bars[0]!);
+    await waitFor(() => expect(container.querySelector('main h1')?.textContent).toContain('Transactions'));
+    expect(container.querySelector('main [data-loading]')).toBeNull();
+    expect(callsOf(calls, 'operations').filter((call) => !known.has(addressOf(call)))).toEqual([]);
   });
 
   it('are asked for again after a change, and none from before it is kept', async () => {

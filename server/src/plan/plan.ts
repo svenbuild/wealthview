@@ -161,8 +161,9 @@ const factsTime = (today: string) => `${today}T00:00:00.001Z`;
  * What the plan reads and nobody changes on its page. Kept in memory until one of these tables changes, so a saved goal
  * does not read all bookings again. Shared: never change it.
  */
+const FACT_TABLES = ['engine tables', 'account', 'asset', 'entry', 'entry_override', 'party_category', 'price_daily', 'price_latest', 'source', 'transfer_link'] as const;
 const factsOf = keepUntilChanged(
-  ['engine tables', 'account', 'asset', 'entry', 'entry_override', 'party_category', 'price_daily', 'price_latest', 'source', 'transfer_link'],
+  FACT_TABLES,
   (db: Db, today: string, _run: string) => {
     const now = new Date(factsTime(today));
     const all = loadPortfolio(db, CURRENCY, now);
@@ -191,32 +192,54 @@ export function bankHistory(db: Db, now: Date): Move[] {
   return bookingsOf(db, factsOf(db, dayOf(now), runOf(db)), new Set()).moves;
 }
 
-export function buildPlan(db: Db, now: Date): PlanResponse {
-  const facts = factsOf(db, dayOf(now), runOf(db));
-  const { all, p, atBanks } = facts;
-  const stored = storedOf(db);
-  const today = swissToday(now);
-  const { accounts, account } = savingsAccount(db, all, stored);
-  // The money of the savings account is in the pots; an account funds are bought from lives by itself.
-  const apart = new Set(engineEntries(db).filter((entry) => all.assets.get(entry.assetId)?.kind === 'fund' && all.accounts.get(entry.accountId)?.type === 'bank').map((entry) => entry.accountId));
-  if (account) apart.add(account.id);
-  const { moves, salaries, checkingId } = bookingsOf(db, facts, apart);
-  // Moves between it and the user's other accounts: what somebody else paid in, or was paid from it, is neither saved nor taken back.
-  const others = new Set(atBanks.filter(({ use, flow }) => use.kind !== 'own' && flow.accountId === account?.id).map(({ booking }) => booking.id));
-  const savingsMoves = engineEntries(db).filter((entry) => entry.accountId === account?.id && entry.assetId === CURRENCY && entry.note !== HELD_BEFORE_NOTE && (entry.kind === 'deposit' || entry.kind === 'withdrawal'))
-    .map((entry) => ({ entryId: entry.id, day: entry.time.slice(0, 10), amount: Number(entry.amount) }));
-  const toSavings = savingsMoves.filter((move) => !others.has(move.entryId));
-  const payday = stored.payday ?? paydayOf(salaries, PAYDAY);
-  const months = salaryMonths(salaries, payday, today, stored.salary !== null);
-  const current = months.at(-1)!;
-  const expected = expectedSalary(months, stored.salary);
-  // After the grace period the previous pay is a forecast only. A manual budget still applies.
-  const manualSalary = stored.salary && !salaries.some((salary) => salary.day >= stored.salary!.day) ? stored.salary.amount : null;
-  const nameAt = (day: string) => months.filter((month) => month.from <= day).at(-1)?.name ?? months[0]!.name;
+/** Everything in the plan that no goal, no tax put aside and no answer changes. Kept like the facts, and shared: never change it. */
+const booksOf = keepUntilChanged(
+  [...FACT_TABLES, 'plan_cost', 'setting', 'shop_answer'],
+  (db: Db, today: string, day: string, run: string) => {
+    const facts = factsOf(db, day, run);
+    const { all, atBanks } = facts;
+    const stored = storedOf(db);
+    const { accounts, account } = savingsAccount(db, all, stored);
+    // The money of the savings account is in the pots; an account funds are bought from lives by itself.
+    const apart = new Set(engineEntries(db).filter((entry) => all.assets.get(entry.assetId)?.kind === 'fund' && all.accounts.get(entry.accountId)?.type === 'bank').map((entry) => entry.accountId));
+    if (account) apart.add(account.id);
+    const { moves, salaries, checkingId } = bookingsOf(db, facts, apart);
+    // Moves between it and the user's other accounts: what somebody else paid in, or was paid from it, is neither saved nor taken back.
+    const others = new Set(atBanks.filter(({ use, flow }) => use.kind !== 'own' && flow.accountId === account?.id).map(({ booking }) => booking.id));
+    const savingsMoves = engineEntries(db).filter((entry) => entry.accountId === account?.id && entry.assetId === CURRENCY && entry.note !== HELD_BEFORE_NOTE && (entry.kind === 'deposit' || entry.kind === 'withdrawal'))
+      .map((entry) => ({ entryId: entry.id, day: entry.time.slice(0, 10), amount: Number(entry.amount) }));
+    const toSavings = savingsMoves.filter((move) => !others.has(move.entryId));
+    const payday = stored.payday ?? paydayOf(salaries, PAYDAY);
+    const months = salaryMonths(salaries, payday, today, stored.salary !== null);
+    const current = months.at(-1)!;
+    const expected = expectedSalary(months, stored.salary);
+    // After the grace period the previous pay is a forecast only. A manual budget still applies.
+    const manualSalary = stored.salary && !salaries.some((salary) => salary.day >= stored.salary!.day) ? stored.salary.amount : null;
+    const nameAt = (day: string) => months.filter((month) => month.from <= day).at(-1)?.name ?? months[0]!.name;
 
-  const known = listCosts(db);
-  const costs: Cost[] = known.filter((cost) => cost.state === 'on');
-  const brokerName = all.sources.find((source) => source.kind === 'finanzeninvest')?.name ?? 'broker';
+    const known = listCosts(db);
+    const costs: Cost[] = known.filter((cost) => cost.state === 'on');
+    const brokerName = all.sources.find((source) => source.kind === 'finanzeninvest')?.name ?? 'broker';
+    /** Every due day of two years, with the booking that paid it: a payment some days late still belongs to its month. */
+    const dues = duesOf(costs, moves, addDays(today, -DUES_BACK_DAYS), addDays(today, DUES_AHEAD_DAYS), today);
+    const paying = new Set(dues.map((due) => due.paidBy));
+    const unwanted = duesOf(known.filter((cost) => cost.state === 'off'), moves.filter((move) => !paying.has(move)), addDays(today, -DUES_BACK_DAYS), addDays(today, 1), today);
+    // What is paid once a year is no monthly cost: open it is kept free, paid it is spent like anything else.
+    const monthly = new Set(dues.flatMap(({ paidBy, cost }) => (paidBy && cost.every === 'month' ? [paidBy] : [])));
+
+    const own = everydayAccounts(db, facts, apart, account?.id);
+    const daily = dailyPurchases(moves, today);
+    const suggestions = suggestionsOf(moves, new Set([...dues, ...unwanted].flatMap(({ paidBy }) => paidBy?.entryId ?? [])), known, today, regularShops(db));
+    const again = chargedAgain(known.filter((cost) => cost.state === 'cancelled'), moves, today);
+    return { ...facts, accounts, account, moves, salaries, checkingId, savingsMoves, toSavings, payday, months, current, expected, manualSalary, nameAt, known, costs, brokerName, dues, monthly, own, daily, suggestions, again };
+  },
+  1,
+);
+
+export function buildPlan(db: Db, now: Date): PlanResponse {
+  const today = swissToday(now);
+  const { all, p, accounts, account, moves, salaries, checkingId, savingsMoves, toSavings, payday, months, current, expected, manualSalary, nameAt, known, costs, brokerName, dues, monthly, own, daily, suggestions, again } = booksOf(db, today, dayOf(now), runOf(db));
+  const stored = storedOf(db);
 
   // Pots
   const answers = listAnswers(db);
@@ -237,15 +260,6 @@ export function buildPlan(db: Db, now: Date): PlanResponse {
     return typeof to === 'object' && to.goalId === goal.id ? [{ entryId, day, amount: -amount, other: to.other === true }] : [];
   }).reverse()]));
 
-  /** Every due day of two years, with the booking that paid it: a payment some days late still belongs to its month. */
-  const dues = duesOf(costs, moves, addDays(today, -DUES_BACK_DAYS), addDays(today, DUES_AHEAD_DAYS), today);
-  const paying = new Set(dues.map((due) => due.paidBy));
-  const unwanted = duesOf(known.filter((cost) => cost.state === 'off'), moves.filter((move) => !paying.has(move)), addDays(today, -DUES_BACK_DAYS), addDays(today, 1), today);
-  // What is paid once a year is no monthly cost: open it is kept free, paid it is spent like anything else.
-  const monthly = new Set(dues.flatMap(({ paidBy, cost }) => (paidBy && cost.every === 'month' ? [paidBy] : [])));
-
-  const own = everydayAccounts(db, facts, apart, account?.id);
-  const daily = dailyPurchases(moves, today);
   const sumOf = (month: SalaryMonth): { sum: PlanMonth; overview: PlanOverview; spentOn: Move[]; asked: PlanQuestion[] } => {
     const isRunning = month === current;
     const isIn = (item: { day: string }) => item.day >= month.from && item.day < month.until;
@@ -370,8 +384,8 @@ export function buildPlan(db: Db, now: Date): PlanResponse {
     month: running.sum,
     overview: { ...running.overview, cameIn: { ...running.overview.cameIn, entries: running.overview.cameIn.entries.map(withNote) }, paid: running.overview.paid.map((part) => ({ ...part, entries: part.entries.map(withNote) })) },
     costs: planCosts,
-    suggestions: suggestionsOf(moves, new Set([...dues, ...unwanted].flatMap(({ paidBy }) => paidBy?.entryId ?? [])), known, today, regularShops(db)),
-    again: chargedAgain(known.filter((cost) => cost.state === 'cancelled'), moves, today),
+    suggestions,
+    again,
     coming,
     everyday,
     savings: {

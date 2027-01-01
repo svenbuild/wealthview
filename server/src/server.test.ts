@@ -117,6 +117,20 @@ describe('server', () => {
     expect((await app.inject({ url: '/assets/missing.js', headers: { accept: '*/*' } })).statusCode).toBe(404);
   });
 
+  it('names the numbers of the start page with the page, by the addresses the app asks for (web/src/api/early.test.tsx)', async () => {
+    const webDir = mkdtempSync(join(tmpdir(), 'wv-web-'));
+    writeFileSync(join(webDir, 'index.html'), '<!doctype html><title>WealthView</title>');
+    const { app, inject } = await createTestServer({ webDir });
+    const linked = async (url: string) => [...String((await inject({ url, headers: { accept: 'text/html', 'sec-fetch-site': 'none' } })).headers.link ?? '').matchAll(/<([^>]+)>; rel=preload; as=fetch; crossorigin/g)].map((match) => match[1]);
+    expect(await linked('/')).toEqual(['/api/boot', '/api/overview?range=ALL&currency=CHF&priceCurrency=CHF', '/api/sources']);
+    await inject({ method: 'PUT', url: '/api/settings', payload: { displayMode: 'MIXED' } });
+    expect(await linked('/')).toContain('/api/overview?range=ALL&currency=CHF&priceCurrency=USD');
+    // Another page or range needs others, and who is signed out none.
+    for (const url of ['/plan', '/?range=1Y', '/login', '/api/boot']) expect(await linked(url), url).toEqual([]);
+    for (const headers of [{ accept: 'text/html', 'sec-fetch-site': 'none' }, { accept: 'text/html' }]) expect((await app.inject({ url: '/', headers })).headers.link).toBeUndefined();
+    await app.close();
+  });
+
   it('sends a signed-out browser that opens a page of the app straight to the login page', async () => {
     const webDir = mkdtempSync(join(tmpdir(), 'wv-web-'));
     writeFileSync(join(webDir, 'index.html'), '<!doctype html><title>WealthView</title>');

@@ -2,6 +2,7 @@
 // was not spent.
 import { useState } from 'react';
 import type { MoneyResponse } from '@wealthview/shared';
+import { useOperationsAhead } from '../../api/ahead';
 import { WayIcon } from '../AssetIcon';
 import { BarRows } from '../bars/BarRows';
 import { Section } from '../layout/Page';
@@ -13,7 +14,7 @@ import { CategoriesSheet } from './CategoriesSheet';
 const ICONS: Record<string, IconName> = { food: 'Food', transport: 'Transport', shopping: 'Shopping', subscriptions: 'Sync', leisure: 'Leisure', fixed: 'Home', people: 'Shared', cash: 'Cash' };
 
 /** Its first and last day, for the list of bookings. */
-function span(month: string): Record<string, string> {
+function span(month: string): { from: string; to: string } {
   const last = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 0)).toISOString().slice(0, 10);
   return { from: `${month}-01`, to: last };
 }
@@ -25,6 +26,8 @@ export function Spending({ data, month, shops, onShops, onChanged }: { shops: nu
     .filter((row) => row.month === month.month)
     .map((row) => ({ key: row.category, label: categories.find((item) => item.id === row.category)?.name ?? row.category, value: row.value, share: month.out > 0 && row.value > 0 ? row.value / month.out : null }))
     .sort((a, b) => b.value - a.value);
+  const filterOf = (category: string) => ({ category, ...span(month.month) });
+  useOperationsAhead(rows.map((row) => filterOf(row.key)));
   return (
     <Section
       title="Where it went"
@@ -41,7 +44,7 @@ export function Spending({ data, month, shops, onShops, onChanged }: { shops: nu
         format="money"
         currency={currency}
         icon={(row) => <WayIcon name={ICONS[row.key] ?? 'More'} size={24} />}
-        linkTo={(row) => `/transactions?${new URLSearchParams({ category: row.key, ...span(month.month) })}`}
+        linkTo={(row) => `/transactions?${new URLSearchParams(filterOf(row.key))}`}
         empty="No spending this month"
       />
       {shops > 0 ? <ListRow className="rest" icon={<WayIcon name="More" />} title={shops === 1 ? '1 shop to sort' : `${shops} shops to sort`} sub="Tell WealthView once what it is" onClick={onShops} /> : null}
