@@ -7,6 +7,7 @@
 // - it is younger than MAX_AGE_MS (what depends on the clock within a day moves no more than between two page loads a
 //   minute apart).
 import type { Db } from '../db/db';
+import { dataVersion } from '../db/kept';
 
 const MAX_AGE_MS = 60_000;
 /** Every page in a few ranges and currencies; the oldest answer goes first. */
@@ -20,7 +21,7 @@ interface AnswerCache {
 export function createAnswerCache(db: Db, now: () => Date): AnswerCache {
   const changes = db.prepare('SELECT total_changes()').pluck();
   const answers = new Map<string, { stamp: string; at: number; value: unknown }>();
-  const stampOf = (time: Date) => `${String(changes.get())}:${String(db.pragma('data_version', { simple: true }))}:${time.toISOString().slice(0, 10)}`;
+  const stampOf = (time: Date) => `${String(changes.get())}:${dataVersion(db)}:${time.toISOString().slice(0, 10)}`;
   return {
     get<T>(key: string, compute: () => T): T {
       const time = now();

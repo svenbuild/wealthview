@@ -5,6 +5,7 @@ import Big from 'big.js';
 import { BANK_KINDS, TRANSIT_ACCOUNT_ID, type SourceKind, type TransferLink } from '@wealthview/shared';
 import type { AccountPlaces, AutoTransferLink, EngineEntry, TransferCandidate } from './index';
 import { compareText, groupBy } from './lists';
+import { amountOf, sizeOf as size, timeOf as time } from './parsed';
 
 const HOUR = 3_600_000;
 /** A hash-matched deposit may be up to 1 h before the withdrawal (clock skew between sources). */
@@ -49,15 +50,13 @@ export interface TransferMatch {
 }
 
 function isTransferOut(entry: EngineEntry): boolean {
-  return (entry.kind === 'withdrawal' || entry.kind === 'transfer_out') && new Big(entry.amount).lt(0) && entry.accountId !== TRANSIT_ACCOUNT_ID;
+  return (entry.kind === 'withdrawal' || entry.kind === 'transfer_out') && amountOf(entry).lt(0) && entry.accountId !== TRANSIT_ACCOUNT_ID;
 }
 
 function isTransferIn(entry: EngineEntry): boolean {
-  return (entry.kind === 'deposit' || entry.kind === 'transfer_in') && new Big(entry.amount).gt(0) && entry.accountId !== TRANSIT_ACCOUNT_ID;
+  return (entry.kind === 'deposit' || entry.kind === 'transfer_in') && amountOf(entry).gt(0) && entry.accountId !== TRANSIT_ACCOUNT_ID;
 }
 
-const time = (entry: EngineEntry) => Date.parse(entry.time);
-const size = (entry: { amount: string }) => new Big(entry.amount).abs();
 const totalSize = (items: { amount: string }[]) => items.reduce((sum, item) => sum.plus(size(item)), new Big(0));
 const smaller = (a: Big, b: Big) => (a.gt(b) ? b : a);
 const byTimeThenId = (a: EngineEntry, b: EngineEntry) => time(a) - time(b) || compareText(a.id, b.id);
@@ -72,11 +71,21 @@ export function everyWithdrawalNeeded(groupOuts: { amount: string }[], into: { a
   return totalSize(groupOuts).minus(smallest).lt(size(into));
 }
 
+interface Hint {
+  kind: string;
+  card: string;
+  account: string;
+}
+const hints = new WeakMap<EngineEntry, Hint>();
 /** What a bank says about the other side of an entry (pairHint); null: nothing. */
-function hintOf(entry: EngineEntry): { kind: string; card: string; account: string } | null {
+function hintOf(entry: EngineEntry): Hint | null {
   if (!entry.pair) return null;
-  const [kind = '', card = '', account = ''] = entry.pair.split(':');
-  return { kind, card, account };
+  let hint = hints.get(entry);
+  if (!hint) {
+    const [kind = '', card = '', account = ''] = entry.pair.split(':');
+    hints.set(entry, (hint = { kind, card, account }));
+  }
+  return hint;
 }
 
 export function matchTransfers(entries: EngineEntry[], userLinks: TransferLink[], places: AccountPlaces = new Map()): TransferMatch {
@@ -87,7 +96,7 @@ export function matchTransfers(entries: EngineEntry[], userLinks: TransferLink[]
   const tolerance = toleranceOf(entries);
 
   const rejected = new Set(userLinks.filter((link) => link.state === 'rejected').map((link) => `${link.outEntryId}|${link.inEntryId}`));
-  const isRejected = (out: EngineEntry, entry: EngineEntry) => rejected.has(`${out.id}|${entry.id}`);
+  const isRejected = (out: EngineEntry, entry: EngineEntry) => rejected.size > 0 && rejected.has(`${out.id}|${entry.id}`);
   const couldPair = (out: EngineEntry, entry: EngineEntry) => out.assetId === entry.assetId && out.accountId !== entry.accountId;
   const fits = (out: EngineEntry, entry: EngineEntry) => couldPair(out, entry) && !isRejected(out, entry);
 
@@ -240,13 +249,21 @@ export function matchTransfers(entries: EngineEntry[], userLinks: TransferLink[]
     if (taken.has(out.id)) return [];
     const candidates = insOf.get(out.assetId) ?? [];
     const found: { out: EngineEntry; in: EngineEntry; withFee: boolean; distance: number }[] = [];
-    for (let index = firstAtOrAfter(candidates, time(out) - BANK_WINDOW); index < candidates.length && time(candidates[index]!) <= time(out) + BANK_WINDOW; index++) {
+    const fromBank = isBank(out);
+    const most = cardFee(out);
+    const [sent, sentAt] = [Number(size(out)), time(out)];
+    // Plain numbers rule most of them out; what is left is compared exactly.
+    const least = (sent - Number(most)) * (1 - 1e-9);
+    const limit = sent * (1 + 1e-9);
+    for (let index = firstAtOrAfter(candidates, sentAt - BANK_WINDOW); index < candidates.length && time(candidates[index]!) <= sentAt + BANK_WINDOW; index++) {
       const entry = candidates[index]!;
-      if (!(isBank(out) || isBank(entry)) || !namesEachOther(out, entry) || !fits(out, entry)) continue;
+      const arrived = Number(size(entry));
+      if (arrived < least || arrived > limit) continue;
+      if (!(fromBank || isBank(entry)) || !namesEachOther(out, entry) || !fits(out, entry)) continue;
       const leftover = size(out).minus(size(entry));
-      const distance = Math.abs(time(entry) - time(out));
+      const distance = Math.abs(time(entry) - sentAt);
       if (distance > CARD_WINDOW && (hintOf(out)?.card || hintOf(entry)?.card)) continue;
-      if (leftover.gte(0) && leftover.lte(cardFee(out))) found.push({ out, in: entry, withFee: leftover.gt(0), distance });
+      if (leftover.gte(0) && leftover.lte(most)) found.push({ out, in: entry, withFee: leftover.gt(0), distance });
     }
     return found;
   });
@@ -495,9 +512,8 @@ function toleranceOf(entries: EngineEntry[]): (outs: EngineEntry[]) => Big {
   const key = (entry: EngineEntry) => `${entry.groupId}|${entry.accountId}|${entry.assetId}`;
   for (const entry of entries) {
     if (entry.kind !== 'fee') continue;
-    const amount = new Big(entry.amount);
-    if (amount.gte(0)) continue;
-    fees.set(key(entry), (fees.get(key(entry)) ?? new Big(0)).plus(amount.abs()));
+    if (amountOf(entry).gte(0)) continue;
+    fees.set(key(entry), (fees.get(key(entry)) ?? new Big(0)).plus(size(entry)));
   }
   return (outs) => {
     // Withdrawals of one group (one exchange record) share its fee legs: counted once.

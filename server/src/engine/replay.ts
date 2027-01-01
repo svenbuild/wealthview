@@ -18,6 +18,7 @@ import {
 import { Ledger } from './costBasis';
 import type { EngineEntry, EngineInput, EnginePrice, EngineResult, OversoldAccount, UnbalancedInternalGroup } from './index';
 import { compareText, groupBy } from './lists';
+import { amountOf, timeOf } from './parsed';
 import { addRow, compareLines, emptyPositions, firstDays, unpackPositions, type HeldLine } from './positions';
 import { PriceBook, priceSeries } from './prices';
 import { dailyReturns, MATERIAL_VALUE } from './returns';
@@ -56,16 +57,6 @@ export interface ReplayObserver {
   afterStep?(ledger: Ledger): void;
 }
 
-const parsed = new WeakMap<EngineEntry, { amount: Big; time: number }>();
-/** Amount and time of an entry, parsed once (a Big never changes). */
-function parse(entry: EngineEntry): { amount: Big; time: number } {
-  let values = parsed.get(entry);
-  if (!values) parsed.set(entry, (values = { amount: new Big(entry.amount), time: Date.parse(entry.time) }));
-  return values;
-}
-const amountOf = (entry: EngineEntry) => parse(entry).amount;
-const timeOf = (entry: EngineEntry) => parse(entry).time;
-
 const dayNames = new Map<number, string>();
 /** UTC day of a time (ms). Entries share a few thousand days, and making one from a Date is slow. */
 function dayOf(time: number): string {
@@ -92,7 +83,9 @@ const plans = new WeakMap<EngineEntry[], Plan>();
 /** The plan for the input, made once for the same list of entries (the runs of both currencies share it). */
 function planFor({ entries: all, today, userLinks, places }: Pick<EngineInput, 'entries' | 'today' | 'userLinks' | 'places'>): Plan {
   const known = plans.get(all);
-  if (known && known.today === today && sameItems(known.userLinks, userLinks, (a, b) => a.outEntryId === b.outEntryId && a.inEntryId === b.inEntryId && a.state === b.state)) return known;
+  // Another day makes another plan only when an entry lies between the two.
+  const sameDays = known && (known.today === today || all.every((entry) => (dayOf(timeOf(entry)) <= today) === (dayOf(timeOf(entry)) <= known.today)));
+  if (sameDays && sameItems(known.userLinks, userLinks, (a, b) => a.outEntryId === b.outEntryId && a.inEntryId === b.inEntryId && a.state === b.state)) return known;
   const entries = all.filter((entry) => !amountOf(entry).eq(0) && dayOf(timeOf(entry)) <= today);
   const match = matchTransfers(entries, userLinks, places);
   const plan: Plan = { today, userLinks, match, steps: scheduleSteps(entries, match.transfers) };

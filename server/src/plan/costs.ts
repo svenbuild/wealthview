@@ -87,8 +87,17 @@ const NO_COST = new Set(['food', 'cash', 'people', 'transport']);
 const daysBetween = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) / DAY_MS;
 const isNear = (a: number, b: number, part: number) => Math.abs(a - b) <= Math.abs(b) * part;
 
+const providers = new Map<string, string>();
 /** Who it goes to, without the name of the product behind it: one provider can have several subscriptions. */
 function providerOf(party: string): string {
+  let provider = providers.get(party);
+  if (provider === undefined) {
+    if (providers.size >= 10_000) providers.clear();
+    providers.set(party, (provider = readProvider(party)));
+  }
+  return provider;
+}
+function readProvider(party: string): string {
   if (party.startsWith(TILL)) return party.split(' ').slice(0, 2).join(' ');
   const first = party.split(/[\s.*]/)[0]!;
   return first.length >= 5 ? first : party;

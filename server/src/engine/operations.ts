@@ -2,6 +2,7 @@
 // paid it, and the small bookings of one day (rewards; what a futures position costs and brings).
 import { isFuturesPosition, type Entry } from '@wealthview/shared';
 import { compareText, groupBy } from './lists';
+import { timeOf as entryTime } from './parsed';
 
 /** A deposit that pays a trade is booked at most this long before or after it. */
 const PAID_WITHIN_MS = 2 * 60_000;
@@ -41,7 +42,7 @@ export function operationsOf(entries: readonly Entry[], known: Known): { time: s
   const daily = new Map<string, number>();
   /** Money that came in, by account, currency and amount after its fees. */
   const incoming = new Map<string, number[]>();
-  const timeOf = (index: number) => Date.parse(groups[index]!.at(-1)!.time);
+  const timeOf = (index: number) => entryTime(groups[index]!.at(-1)!);
   const sameStart = (deposit: number, purchase: number) => groups[purchase]![0]!.groupId.startsWith(groups[deposit]![0]!.groupId);
   /** With its fees: what is left of a deposit is what the purchase takes. */
   const moneyKey = (entry: Entry, legs: Entry[]) => {

@@ -121,10 +121,10 @@ export const planRoutes: FastifyPluginAsync<ApiDeps> = async (app, { db, config,
   const saveGoal = (id: string | null, input: Partial<PlanGoalInput> | undefined) => {
     const goal = { name: nameOf(input?.name), target: amountOf(input?.target, 'The goal', 0.01), perMonth: amountOf(input?.perMonth, 'The amount per month') };
     const saved = input?.saved === undefined ? undefined : amountOf(input.saved, 'What is in it');
-    return change(() => {
-      const before = buildPlan(db, config.now()).savings.goals;
-      const main = before.find((item) => item.main);
-      const goalId = id ?? newId();
+    const before = plan().savings.goals;
+    const main = before.find((item) => item.main);
+    const goalId = id ?? newId();
+    const saving = db.transaction(() => {
       startPots(db, today());
       // The first one is the main goal; another becomes it only when the user says so.
       const isMain = !main || main.id === id || input?.main === true;
@@ -132,11 +132,13 @@ export const planRoutes: FastifyPluginAsync<ApiDeps> = async (app, { db, config,
       // What is in a pot stays, unless the user says something else: the difference is with the main goal.
       const wanted = new Map(before.map((item) => [item.id, item.saved]));
       if (saved !== undefined) wanted.set(goalId, saved);
-      for (const item of buildPlan(db, config.now()).savings.goals) {
-        const difference = Math.round(((wanted.get(item.id) ?? item.saved) - item.saved) * 100) / 100;
-        if (!item.main && difference !== 0) repo.addMove(db, item.id, today(), difference);
-      }
+      const after = buildPlan(db, config.now());
+      const moves = after.savings.goals.map((item) => ({ item, difference: Math.round(((wanted.get(item.id) ?? item.saved) - item.saved) * 100) / 100 })).filter(({ item, difference }) => !item.main && difference !== 0);
+      for (const { item, difference } of moves) repo.addMove(db, item.id, today(), difference);
+      return moves.length === 0 ? after : null;
     });
+    // Nothing moved between the pots: the plan is the one just made.
+    return saving() ?? plan();
   };
   defineRoute(app, 'addPlanGoal', async (request) => saveGoal(null, request.body));
   defineRoute(app, 'updatePlanGoal', async (request) => saveGoal(known(repo.listGoals(db), request.params.goalId, 'goal').id, request.body));

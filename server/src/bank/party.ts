@@ -70,8 +70,23 @@ function nameOf(text: string, isPerson: boolean): string {
 /** Paid in a shop by card or TWINT. TWINT writes "Einkauf" for one; anything else went to a person. */
 export const isShop = (party: BankParty, note: string | null) => party.by === 'card' || (party.by === 'twint' && /^(Online )?Einkauf TWINT/.test(note ?? ''));
 
+/** What a text says never changes, and every page reads thousands of them. */
+const known = { raiffeisen: new Map<string, BankParty | null>(), revolut: new Map<string, BankParty | null>() };
+const MOST_KNOWN = 20_000;
+
+/** Who a booking was with. Shared by every caller: never change it. */
 export function partyOf(kind: SourceKind | null, note: string | null): BankParty | null {
   if (!note || (kind !== 'raiffeisen' && kind !== 'revolut')) return null;
+  const parties = known[kind];
+  let party = parties.get(note);
+  if (party === undefined) {
+    if (parties.size >= MOST_KNOWN) parties.clear();
+    parties.set(note, (party = readParty(kind, note)));
+  }
+  return party;
+}
+
+function readParty(kind: keyof typeof known, note: string): BankParty | null {
   // "For dinner, From Anna": what it was for stands in front of the person.
   if (kind === 'revolut') note = note.replace(/^.*, (?=(To|From) )/, '');
   const own = kind === 'revolut' && REVOLUT_OWN.find(([text]) => text.test(note));

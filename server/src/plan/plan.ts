@@ -7,10 +7,12 @@ import { isShop, partyOf } from '../bank/party';
 import { partyKey } from '../bank/spending';
 import { dayOfId, isinIn, START_ID } from '../connectors/raiffeisen/bookings';
 import type { Db } from '../db/db';
+import { keepUntilChanged } from '../db/kept';
 import { entriesById, listOverrides } from '../db/repo/entries';
 import { listNotes } from '../db/repo/notes';
 import { listAnswers, listCosts, listGoals, listMoves, listTaxes } from '../db/repo/plan';
 import { getSetting, setSetting } from '../db/repo/settings';
+import { dayOf } from '../prices/util';
 import { engineEntries } from '../sync/recompute';
 import { askedOf, chargedAgain, dailyPurchases, duesOf, priced, STEP_MONTHS, suggestionsOf, type Cost, type Due, type Move } from './costs';
 import { monthAfter, paydayIn, paydayOf, salaryMonths, type Salary, type SalaryMonth } from './months';
@@ -158,22 +160,38 @@ function savingsAccount(db: Db, all: Portfolio, { savingsAccountId, autoSavings 
   return { accounts, account: picked ?? suggested ?? null };
 }
 
+/** The time the facts are read with: they are kept for the whole day. */
+const factsTime = (today: string) => `${today}T00:00:00.001Z`;
+
+/**
+ * What the plan reads and nobody changes on its page: everything, the banks alone, and what moved there. Kept in memory
+ * until one of these tables changes, so a saved goal does not read all bookings again.
+ */
+const factsOf = keepUntilChanged(
+  ['engine tables', 'account', 'asset', 'entry', 'entry_override', 'party_category', 'price_daily', 'price_latest', 'source', 'transfer_link'],
+  (db: Db, today: string) => {
+    const now = new Date(factsTime(today));
+    const all = loadPortfolio(db, CURRENCY, now);
+    const p = loadPortfolio(db, CURRENCY, now, { group: 'bank', without: [] });
+    return { all, p, atBanks: bankMoves(db, p, all) };
+  },
+  1,
+);
+
 /** Everything the banks booked, for the shops in it. */
 export function bankHistory(db: Db, now: Date): Move[] {
-  const all = loadPortfolio(db, CURRENCY, now);
-  return bookingsOf(db, loadPortfolio(db, CURRENCY, now, { group: 'bank', without: [] }), all, new Set()).moves;
+  const { all, p, atBanks } = factsOf(db, dayOf(now));
+  return bookingsOf(db, p, all, new Set(), atBanks).moves;
 }
 
 export function buildPlan(db: Db, now: Date): PlanResponse {
-  const all = loadPortfolio(db, CURRENCY, now);
-  const p = loadPortfolio(db, CURRENCY, now, { group: 'bank', without: [] });
+  const { all, p, atBanks } = factsOf(db, dayOf(now));
   const stored = storedOf(db);
   const today = swissToday(now);
   const { accounts, account } = savingsAccount(db, all, stored);
   // The money of the savings account is in the pots; an account funds are bought from lives by itself.
   const apart = new Set(engineEntries(db).filter((entry) => all.assets.get(entry.assetId)?.kind === 'fund' && all.accounts.get(entry.accountId)?.type === 'bank').map((entry) => entry.accountId));
   if (account) apart.add(account.id);
-  const atBanks = bankMoves(db, p, all);
   const { moves, salaries, checkingId } = bookingsOf(db, p, all, apart, atBanks);
   // Moves between it and the user's other accounts: what somebody else paid in, or was paid from it, is neither saved nor taken back.
   const others = new Set(atBanks.filter(({ use, flow }) => use.kind !== 'own' && flow.accountId === account?.id).map(({ booking }) => booking.id));
@@ -331,13 +349,15 @@ export function buildPlan(db: Db, now: Date): PlanResponse {
   const finished = months.slice(0, -1).filter((month) => month.from >= firstMove).reverse();
   const sums = finished.map(sumOf);
   const names = new Map(categoriesOf(db).map((category) => [category.id, category.name]));
+  const balanceOf = [checkingId, account?.id].flatMap((id) => (id ? [{ name: all.accounts.get(id)!.name, on: bookedBalance(db, p, id, today) }] : []));
   const reports = finished.map((month, index) => {
-    const balances = [checkingId, account?.id].flatMap((id) => (id ? [{ name: all.accounts.get(id)!.name, balance: bookedBalance(db, p, id, addDays(month.until, -1), today) }] : []));
+    const balances = balanceOf.map(({ name, on }) => ({ name, balance: on(addDays(month.until, -1)) }));
     return reportOf({ names, notes, months: sums.slice(index, index + 4), accounts: balances, cancelled: index === 0 ? cancelled : null });
   });
   return {
     ready: accounts.length > 0,
-    asOf: all.asOf,
+    // Without any price it is the time of the question.
+    asOf: all.asOf === factsTime(all.today) ? now.toISOString() : all.asOf,
     today,
     month: running.sum,
     overview: { ...running.overview, cameIn: { ...running.overview.cameIn, entries: running.overview.cameIn.entries.map(withNote) }, paid: running.overview.paid.map((part) => ({ ...part, entries: part.entries.map(withNote) })) },
@@ -525,10 +545,11 @@ function reportOf({ names, notes, months, accounts, cancelled }: ReportFacts): P
 }
 
 /** The balance of an account as the bank had booked it at the end of a day: a card payment is booked a day or more later. */
-function bookedBalance(db: Db, p: Portfolio, accountId: string, day: string, today: string): number {
+function bookedBalance(db: Db, p: Portfolio, accountId: string, today: string): (day: string) => number {
   const isRaiffeisen = sourceKindOf(p, accountId) === 'raiffeisen';
-  const later = engineEntries(db).filter((entry) => entry.accountId === accountId && entry.assetId === CURRENCY && (isRaiffeisen && entry.externalId !== START_ID ? dayOfId(entry.externalId) : entry.time.slice(0, 10)) > day);
-  return round(balanceOn(p, accountId, today) - later.reduce((sum, entry) => sum + Number(entry.amount), 0));
+  const booked = engineEntries(db).filter((entry) => entry.accountId === accountId && entry.assetId === CURRENCY).map((entry) => ({ day: isRaiffeisen && entry.externalId !== START_ID ? dayOfId(entry.externalId) : entry.time.slice(0, 10), amount: Number(entry.amount) }));
+  const now = balanceOn(p, accountId, today);
+  return (day) => round(now - booked.reduce((sum, entry) => (entry.day > day ? sum + entry.amount : sum), 0));
 }
 
 /** What was bought this long ago still is every month. */

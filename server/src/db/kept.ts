@@ -13,12 +13,21 @@ import type { Db } from './db';
  */
 const ENGINE_TABLES = ['daily_flow', 'daily_position', 'engine_meta', 'realized_event'];
 
-type Table = 'account' | 'asset' | 'balance_snapshot' | 'entry' | 'entry_note' | 'entry_override' | 'party_category' | 'price_daily' | 'source' | 'transfer_link';
+type Table = 'account' | 'asset' | 'balance_snapshot' | 'entry' | 'entry_note' | 'entry_override' | 'party_category' | 'price_daily' | 'price_latest' | 'source' | 'transfer_link';
 /**
  * What a kept value depends on: a table, `<table> deletes` for one whose new and changed rows do not matter to it, or the
  * engine tables together.
  */
 type CountedTable = Table | `${Table} deletes` | 'engine tables';
+
+const versions = new WeakMap<Db, { get(): unknown }>();
+
+/** Goes up with every commit of another connection (PRAGMA data_version), asked through one prepared statement: a page asks thousands of times. */
+export function dataVersion(db: Db): string {
+  let statement = versions.get(db);
+  if (!statement) versions.set(db, (statement = db.prepare('PRAGMA data_version').pluck()));
+  return String(statement.get());
+}
 
 type Counts = (counted: CountedTable) => number;
 const countsOf = new WeakMap<Db, Counts>();
@@ -72,10 +81,9 @@ const MAX_VALUES = 4;
 /** `load` with its results kept until a row of `tables` changes; `most` of them at a time. */
 export function keepUntilChanged<Args extends string[], T>(tables: readonly CountedTable[], load: (db: Db, ...args: Args) => T, most = MAX_VALUES): Kept<Args, T> {
   const keptOf = new WeakMap<Db, Map<string, { stamp: string; value: T }>>();
-  const versionOf = (db: Db) => String(db.pragma('data_version', { simple: true }));
   const stampOf = (db: Db) => {
     const counts = changeCounts(db);
-    return counts && `${versionOf(db)}|${tables.map(counts).join('|')}`;
+    return counts && `${dataVersion(db)}|${tables.map(counts).join('|')}`;
   };
   const put = (db: Db, key: string, stamp: string | null, value: T) => {
     if (stamp === null) return;
@@ -104,7 +112,7 @@ export function keepUntilChanged<Args extends string[], T>(tables: readonly Coun
     return value;
   };
   const write = (db: Db, work: () => { args: Args; value: T }[]) => {
-    const version = versionOf(db);
+    const version = dataVersion(db);
     const written = work();
     const stamp = stampOf(db);
     // Another connection committed around it, or a transaction around it can still take it back: read again next time.

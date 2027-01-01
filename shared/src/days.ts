@@ -1,8 +1,25 @@
 export const DAY_MS = 86_400_000;
 
+/** The plan and the engine ask for the same few thousand days again and again, and a Date for each is slow. */
+const starts = new Map<string, number>();
+const names = new Map<number, string>();
+const MOST_DAYS = 50_000;
+
 /** The UTC day (YYYY-MM-DD) `days` after `day`. */
 export function addDays(day: string, days: number): string {
-  return new Date(Date.parse(`${day}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+  let start = starts.get(day);
+  if (start === undefined) {
+    if (starts.size >= MOST_DAYS) starts.clear();
+    starts.set(day, (start = Date.parse(`${day}T00:00:00Z`)));
+  }
+  const time = start + days * DAY_MS;
+  let name = names.get(time);
+  if (name === undefined) {
+    name = new Date(time).toISOString().slice(0, 10);
+    if (names.size >= MOST_DAYS) names.clear();
+    names.set(time, name);
+  }
+  return name;
 }
 
 /** The same day `months` later (negative: earlier), at most the last of that month: 31 Mar minus 1 is 28 or 29 Feb. */

@@ -1,6 +1,7 @@
 // Engine wrapper (DESIGN.md 2.5, 2.6): builds the engine input from the database, runs the engine once per display
 // currency and publishes both results in one transaction.
 import Big from 'big.js';
+import { isDeepStrictEqual } from 'node:util';
 import { cashItem, DISPLAY_CURRENCIES, isBankAccount, viewGroupOf, VIEW_GROUPS, viewQuery, type DisplayCurrency, type Entry, type PriceLatest, type TransferLink, type ViewFilter, type ViewGroup } from '@wealthview/shared';
 import type { Db } from '../db/db';
 import { keepUntilChanged } from '../db/kept';
@@ -281,10 +282,13 @@ export function engineInputs(db: Db, today: string, entries = visibleEntries(db)
 }
 
 interface Run {
+  /** Goes up when a run found other facts than the one before. */
   number: number;
   today: string;
   latest: PriceLatest[];
   entries: EngineEntry[];
+  /** Goes up when `entries` is another list. */
+  list: number;
   results: EngineResult[];
 }
 /**
@@ -298,9 +302,13 @@ const lastRun = new WeakMap<Db, Run>();
 export function recomputeAll(db: Db, today: string): void {
   const previous = lastRun.get(db);
   const latest = listLatestPrices(db);
+  const entries = engineEntries(db);
   const results = engineInputs(db, today, undefined, latest).map((input) => recompute(input, previous?.results.find((result) => result.currency === input.currency)));
   writeEngineResults(db, results, today);
-  lastRun.set(db, { number: (previous?.number ?? 0) + 1, today, latest, entries: engineEntries(db), results });
+  // Most syncs find nothing new: then the views stay as they are. What else they read has its own count (keptViewResults).
+  const sameList = previous?.entries === entries;
+  const isSame = sameList && previous.today === today && isDeepStrictEqual(previous.latest, latest);
+  lastRun.set(db, { number: (previous?.number ?? 0) + (isSame ? 0 : 1), today, latest, entries, list: (previous?.list ?? 0) + (sameList ? 0 : 1), results });
   try {
     // Read now, so the first page after new daily prices does not wait for them.
     marketPrices(db, today);
@@ -312,14 +320,29 @@ export function recomputeAll(db: Db, today: string): void {
 /** The views used last stay in memory, each in both currencies. */
 const KEPT_VIEWS = 16;
 
+/** The entries of a view, the same list as long as nothing in it can have changed: the engine then goes on from its last run. */
+const viewEntries = keepUntilChanged(['account', 'asset', 'entry', 'entry_override', 'source', 'transfer_link'], (db: Db, view: string, _list: string): EngineEntry[] => {
+  const hidden = hiddenEntryCheck(db);
+  const leftOut = viewCheck(db, JSON.parse(view) as ViewFilter);
+  return entriesWithout(lastRun.get(db)?.entries ?? engineEntries(db), (entry) => hidden(entry) || leftOut(entry), feeFacts(db));
+}, KEPT_VIEWS);
+
+/** The last run of each view and currency, for the next one to go on from; the one unused for longest goes first. */
+const viewRuns = new WeakMap<Db, Map<string, EngineResult>>();
+
 const keptViewResults = keepUntilChanged(
   ['engine tables', 'account', 'asset', 'entry', 'entry_override', 'price_daily', 'source', 'transfer_link'],
   (db: Db, currency: DisplayCurrency, today: string, view: string, _run: string): StoredResults => {
-    const hidden = hiddenEntryCheck(db);
-    const leftOut = viewCheck(db, JSON.parse(view) as ViewFilter);
     const run = lastRun.get(db);
-    const entries = entriesWithout(run?.entries ?? engineEntries(db), (entry) => hidden(entry) || leftOut(entry), feeFacts(db));
-    return resultsOf(recompute(engineInputs(db, today, entries, run?.latest).find((input) => input.currency === currency)!), today);
+    const input = engineInputs(db, today, viewEntries(db, view, String(run?.list ?? 0)), run?.latest).find((item) => item.currency === currency)!;
+    const runs = viewRuns.get(db) ?? new Map<string, EngineResult>();
+    viewRuns.set(db, runs);
+    const key = `${currency}|${view}`;
+    const result = recompute(input, runs.get(key));
+    runs.delete(key);
+    runs.set(key, result);
+    if (runs.size > KEPT_VIEWS) runs.delete(runs.keys().next().value!);
+    return resultsOf(result, today);
   },
   KEPT_VIEWS,
 );

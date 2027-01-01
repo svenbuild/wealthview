@@ -280,8 +280,11 @@ export function loadPortfolio(db: Db, currency: DisplayCurrency, now: Date, view
   let feesByAsset: Map<string, number> | null = null;
   let paidByAsset: ReturnType<Portfolio['paidByAsset']> | null = null;
   const outside = (place: { accountId: string; assetId: string }) => hiddenInSettings(place) || notInView?.(place) === true;
+  // Asked for every flow: read once.
+  let ownersOfFees: ReturnType<typeof feeFacts>['owners'] | null = null;
+  let entries: ReturnType<typeof entriesById> | null = null;
   const feeOwners = (flow: DailyFlow): FeeOwners => {
-    const facts = feeFacts(db).owners.get(flow.entryId) ?? { owners: [], inPriceOf: null };
+    const facts = (ownersOfFees ??= feeFacts(db).owners).get(flow.entryId) ?? { owners: [], inPriceOf: null };
     const away = outside(flow);
     // Nothing of it is hidden or out of the view.
     if (!away && !facts.owners.some(outside)) return facts;
@@ -291,7 +294,7 @@ export function loadPortfolio(db: Db, currency: DisplayCurrency, now: Date, view
     const all = away ? part : 1 - sum(facts.owners.map((owner) => owner.part)) + part;
     return { inPriceOf: null, ofSale: facts.ofSale, owners: all > 0 ? inside.map((owner) => ({ ...owner, part: owner.part / all })) : [] };
   };
-  const incomeAsset = (flow: DailyFlow) => entriesById(db).get(flow.entryId)?.ofAsset ?? flow.assetId;
+  const incomeAsset = (flow: DailyFlow) => (entries ??= entriesById(db)).get(flow.entryId)?.ofAsset ?? flow.assetId;
   const times = [...latest.values()].map((item) => item.time).sort();
 
   const p: Portfolio = {
@@ -709,7 +712,10 @@ export function transactionContext(db: Db, p: Portfolio): TransactionContext {
   };
   for (const item of activeLinks(db, p.view ? engineEntries(db).filter((entry) => !p.leavesOut(entry)) : undefined)) if (item.state === 'confirmed') link(item.outEntryId, [item.inEntryId], 'confirmed');
   for (const item of p.meta.autoLinks) link(item.outEntryId, item.inEntryIds, 'auto');
-  return { p, overrides: new Map(listOverrides(db).map((item) => [item.entryId, item])), transfers, lost: () => feeFacts(db).lost, chosen: partyCategories(db), notes: listNotes(db), entries: () => entriesById(db), half: (entry) => bookingIds(db).get(`${entry.accountId}|${entry.externalId.slice(0, -HALF_ID.length)}`) };
+  // Asked for every booking: read once.
+  let byId: ReturnType<typeof entriesById> | null = null;
+  let lost: ReturnType<typeof feeFacts>['lost'] | null = null;
+  return { p, overrides: new Map(listOverrides(db).map((item) => [item.entryId, item])), transfers, lost: () => (lost ??= feeFacts(db).lost), chosen: partyCategories(db), notes: listNotes(db), entries: () => (byId ??= entriesById(db)), half: (entry) => bookingIds(db).get(`${entry.accountId}|${entry.externalId.slice(0, -HALF_ID.length)}`) };
 }
 
 export const sourceKindOf = (p: Portfolio, accountId: string) => p.sources.find((source) => source.id === p.accounts.get(accountId)?.sourceId)?.kind ?? null;
