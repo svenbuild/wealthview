@@ -4,6 +4,8 @@ What is new for WealthView users. If a version has a "Security" section, update 
 
 ## Unreleased
 
+## 1.3.4 (2027-01-01)
+
 - Plan: amounts of savings goals and taxes can be set with a slider. You can still type an exact amount.
 
 ## 1.3.3 (2027-01-01)
