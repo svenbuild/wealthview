@@ -4,8 +4,9 @@ import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockResponse } from './mock/index';
 import { callsOf, renderApp, stubApi, type ApiCall } from '../components/testing';
-import { forgetAnswers } from './cache';
+import { answerGeneration, cachedAnswer, forgetAnswers, keptSince, rememberAnswer } from './cache';
 import { apiRequest } from './client';
+import { feeMode } from './displayQuery';
 
 const addressOf = (call: ApiCall) => `${call.path}?${String(call.query)}`;
 const settle = () => act(async () => await new Promise((resolve) => setTimeout(resolve, 700)));
@@ -85,6 +86,57 @@ describe('numbers of the next tap', () => {
     await act(() => apiRequest('updatePlanSettings', { body: { payday: 25 } }));
     await settle();
     expect(callsOf(calls, 'plan')).toHaveLength(2);
+  });
+
+  it('lead to the login once when the session has ended elsewhere', async () => {
+    let ended = false;
+    const calls = stubApi((call) => (ended && call.name !== 'health' ? Response.json({ error: 'unauthorized' }, { status: 401 }) : undefined));
+    await renderApp('/');
+    await settle();
+    ended = true;
+    // Something else empties what is kept: the numbers are asked for again.
+    act(() => forgetAnswers());
+    expect(await screen.findByLabelText('Password')).toBeTruthy();
+    const asked = calls.length;
+    await settle();
+    expect(calls.length).toBe(asked);
+  });
+
+  it('keep the answer that was asked for last, whichever arrives last', () => {
+    const since = answerGeneration();
+    rememberAnswer('plan {}', { data: 'new', etag: null }, since, 2000);
+    rememberAnswer('plan {}', { data: 'old', etag: null }, since, 1000);
+    expect(cachedAnswer('plan {}')?.data).toBe('new');
+    expect([keptSince('plan {}', 2000), keptSince('plan {}', 2001)]).toEqual([true, false]);
+  });
+
+  it('never fill a form: it waits for what the server says now', async () => {
+    const calls = stubApi();
+    const { container } = await renderApp('/');
+    await settle();
+    cleanup();
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    const again = stubApi((call) => (call.name === 'operations' ? held.then(() => undefined) : undefined));
+    const page = await renderApp('/transactions');
+    expect(callsOf(calls, 'operations')).toHaveLength(1);
+    fireEvent.click(await waitFor(() => page.container.querySelector<HTMLElement>('.entries .list-row, .entries li button')!));
+    await settle();
+    expect(document.querySelector('dialog, [role="dialog"]')).toBeNull();
+    answer();
+    await waitFor(() => expect(document.querySelector('dialog, [role="dialog"]')).toBeTruthy());
+    // And the list is asked for once, not twice.
+    expect(callsOf(again, 'operations')).toHaveLength(1);
+    expect(container).toBeTruthy();
+  });
+
+  it('use up the overview the server named when this device shows it before fees', async () => {
+    act(() => feeMode.set('before'));
+    window.history.replaceState(null, '', '/');
+    const calls = stubApi();
+    await renderApp('/');
+    await waitFor(() => expect(callsOf(calls, 'overview').map(addressOf)).toContain('/api/overview?range=ALL&currency=CHF&priceCurrency=CHF'));
+    act(() => feeMode.set('after'));
   });
 
   it('are left alone when the phone saves data', async () => {

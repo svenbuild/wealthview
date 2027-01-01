@@ -178,7 +178,7 @@ function Bookings({ accountId, assetId, currency, onChanged }: { accountId: stri
         <Pager total={total} offset={offset} onPage={(next) => update({ offset: next })} />
       </Section>
       <EntrySheets
-        operations={operations}
+        operations={list.confirmed ? operations : []}
         currency={currency}
         onDone={(message) => {
           setNotice(message);

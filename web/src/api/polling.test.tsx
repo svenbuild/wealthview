@@ -21,7 +21,7 @@ function poll(answer: (time: number) => Answer, first: Answer = 'syncing', takes
   const load = (status: Answer) => {
     // Like useKeptApi: every answer is a new object, a failure keeps the last one.
     if (status === 'failed') state = { ...state, error: new Error('Failed to fetch') };
-    else state = { data: { status }, error: null, loading: false, reload, show: () => {} };
+    else state = { data: { status }, error: null, loading: false, confirmed: true, reload, show: () => {} };
   };
   const reload = () => {
     times.push(Date.now() - start);

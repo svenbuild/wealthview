@@ -45,16 +45,19 @@ export function cachedAnswer(key: string): TaggedAnswer | undefined {
   return answers.get(key)?.answer;
 }
 
-/** Whether the answer is kept and came at `time` (ms) or later. */
+/** Whether the answer is kept and was asked for at `time` (ms) or later. */
 export function keptSince(key: string, time: number): boolean {
   return (answers.get(key)?.at ?? -1) >= time;
 }
 
-/** `since`: answerGeneration() when the request started. */
-export function rememberAnswer(key: string, answer: TaggedAnswer, since: number): void {
-  if (since !== generation) return;
+/**
+ * `since`: answerGeneration() when the request started; `asked`: the time then. An answer that was overtaken by one asked
+ * for later is not kept.
+ */
+export function rememberAnswer(key: string, answer: TaggedAnswer, since: number, asked = Date.now()): void {
+  if (since !== generation || keptSince(key, asked + 1)) return;
   answers.delete(key);
-  answers.set(key, { answer, at: Date.now() });
+  answers.set(key, { answer, at: asked });
   if (answers.size > MAX_ANSWERS) answers.delete(answers.keys().next().value!);
 }
 

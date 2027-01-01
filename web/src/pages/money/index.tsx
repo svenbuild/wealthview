@@ -104,7 +104,7 @@ export default function MoneyPage() {
       <PageState loading={loading} error={error ?? accounts.error} quiet />
       {data && month ? <Spending data={data} month={month} shops={shops.data?.shops.length ?? 0} onShops={() => setAsked('')} onChanged={reload} /> : null}
       {rows.length > 0 ? <Accounts rows={rows} currency={accounts.data!.currency} /> : null}
-      {asked !== null && shops.data ? (
+      {asked !== null && shops.data && shops.confirmed ? (
         <ShopsSheet
           // The one asked about first.
           shops={[...shops.data.shops].sort((a, b) => Number(b.entryId === asked) - Number(a.entryId === asked))}

@@ -2,11 +2,13 @@
 // piece of script, so the login page never loads it.
 import { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router';
-import type { BootResponse } from '@wealthview/shared';
+import { currenciesOf, type BootResponse, type DisplayMode } from '@wealthview/shared';
 import { usePagesAhead } from './api/ahead';
 import { BootProvider, useBoot } from './api/boot';
 import { apiRequest } from './api/client';
 import { CurrencyProvider, useCurrency } from './api/currency';
+import { feeMode } from './api/displayQuery';
+import { keepAhead } from './api/early';
 import { useRefreshOnReturn } from './api/refresh';
 import { ViewProvider } from './api/views';
 import { AppLayout } from './components/layout/AppLayout';
@@ -37,10 +39,19 @@ function LeaveDemo() {
   );
 }
 
+/**
+ * The server names the overview after fees with the start page (server.ts) and cannot know that this device shows it before
+ * fees. Chrome would hand the unused answer to the first request for it, however much later: it is used up at once.
+ */
+function takePreload(displayMode: DisplayMode): void {
+  if (window.location.pathname === '/' && window.location.search === '' && feeMode.get() === 'before') keepAhead('overview', { query: { range: 'ALL', ...currenciesOf(displayMode) } });
+}
+
 function Layout() {
   const { mode, setMode, saveFailed } = useCurrency();
-  const { demo, demoLook } = useBoot();
+  const { demo, demoLook, displayMode } = useBoot();
   useRefreshOnReturn();
+  useEffect(() => takePreload(displayMode), [displayMode]);
   useEffect(loadPages, []);
   usePagesAhead();
   // Logos the server fetched for held coins (it fetches a new coin's logo after a sync): asked again on page changes,

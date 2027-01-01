@@ -175,7 +175,8 @@ export default function TransactionsPage() {
         </Sheet>
       ) : null}
 
-      <EntrySheets operations={operations} others={reviewRows} currency={currency} onDone={done} onNote={(problem) => (problem ? setNotice(problem) : reload())} />
+      {/* A form starts from what the server says now, never from a list kept from before. */}
+      <EntrySheets operations={list.confirmed ? operations : []} others={reviewRows} currency={currency} onDone={done} onNote={(problem) => (problem ? setNotice(problem) : reload())} />
     </ManagePage>
   );
 }

@@ -2,10 +2,11 @@
 // the other pages. A tap then shows them at once, and the page asks once more as it always does (useApi). One request at
 // a time, so a tap never waits behind a row of them. Started again after a change was saved (which forgets every answer)
 // and when the numbers are loaded again; an answer that is still the same is not sent again (304).
-import { useEffect, useSyncExternalStore } from 'react';
-import { useLocation } from 'react-router';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { PRESET_RANGES, viewQuery, type RangeQuery, type TransactionsQuery, type ViewFilter, type ViewGroup } from '@wealthview/shared';
 import { answerGeneration, onForget } from './cache';
+import { ApiError } from './client';
 import { feeQuery, moneyQuery, operationsQuery } from './displayQuery';
 import { renewAhead, type Request } from './early';
 import { useRangeQuery } from './query';
@@ -42,12 +43,22 @@ function useAhead(requests: Request[]): void {
   const version = useRefreshVersion();
   const generation = useSyncExternalStore(onForget, answerGeneration);
   const wanted = JSON.stringify(requests);
+  // react-router makes a new one for every address.
+  const navigate = useRef(useNavigate());
   useEffect(() => {
     if (typeof requestIdleCallback !== 'function' || savesData()) return;
     let active = true;
     let idle = 0;
     const askAll = async () => {
-      for (const [name, input] of JSON.parse(wanted) as Request[]) if (!active || document.hidden || !(await renewAhead(name, input, lastRefresh()))) return;
+      try {
+        for (const [name, input] of JSON.parse(wanted) as Request[]) {
+          if (!active || document.hidden) return;
+          await renewAhead(name, input, lastRefresh());
+        }
+      } catch (error) {
+        // Logged out elsewhere: to the login, like the page itself. Anything else can wait for the page that needs it.
+        if (error instanceof ApiError && error.status === 401) navigate.current('/login');
+      }
     };
     const timer = setTimeout(() => (idle = requestIdleCallback(() => void askAll(), { timeout: 2000 })), PAUSE_MS);
     return () => {

@@ -67,26 +67,20 @@ export function keepAhead<N extends RouteName>(name: N, input: GetInput<N>): voi
   const key = `${name} ${JSON.stringify(input)}`;
   if (cachedAnswer(key) !== undefined) return;
   const since = answerGeneration();
+  const asked = Date.now();
   taggedRequest(name, input as ApiInput<N>).then(
-    (answer) => rememberAnswer(key, answer, since),
+    (answer) => rememberAnswer(key, answer, since, asked),
     () => {},
   );
 }
 
-/**
- * Like keepAhead, but an answer from before `time` (ms) is asked for again. Resolves when the answer is there; false: the
- * server could not be asked, or refused.
- */
-export async function renewAhead<N extends RouteName>(name: N, input: GetInput<N>, time: number): Promise<boolean> {
+/** Like keepAhead, but an answer asked for before `time` (ms) is asked for again. Resolves when the answer is there. */
+export async function renewAhead<N extends RouteName>(name: N, input: GetInput<N>, time: number): Promise<void> {
   const key = `${name} ${JSON.stringify(input)}`;
-  if (keptSince(key, time)) return true;
+  if (keptSince(key, time)) return;
   const since = answerGeneration();
-  try {
-    rememberAnswer(key, await taggedRequest(name, input as ApiInput<N>, cachedAnswer(key) as TaggedAnswer<ApiTypes[N]['response']> | undefined), since);
-    return true;
-  } catch {
-    return false;
-  }
+  const asked = Date.now();
+  rememberAnswer(key, await taggedRequest(name, input as ApiInput<N>, cachedAnswer(key) as TaggedAnswer<ApiTypes[N]['response']> | undefined), since, asked);
 }
 
 /**

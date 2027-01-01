@@ -10,6 +10,8 @@ export interface ApiState<T> {
   data: T | null;
   error: Error | null;
   loading: boolean;
+  /** The server gave the shown answer since the page asked; false while an answer kept from before shows. */
+  confirmed: boolean;
   reload(): void;
   /** Shows (and keeps) the answer of a change that carries the whole new state: no second request. */
   show(data: T): void;
@@ -28,10 +30,10 @@ export function useApi<N extends RouteName>(name: N, input: Omit<ApiInput<N>, 'b
   // "Load everything again": a page that only shows numbers asks once more. Forms never lose what they hold.
   const refreshed = useRefreshVersion();
   const refresh = KEPT_ROUTES.has(name) ? refreshed : 0;
-  const [state, setState] = useState<{ data: ApiTypes[N]['response'] | null; error: Error | null; loading: boolean }>(() => {
+  const [state, setState] = useState<{ data: ApiTypes[N]['response'] | null; error: Error | null; loading: boolean; confirmed: boolean }>(() => {
     // An answer kept from the last visit shows with the first drawing already, not after a loading state.
     const cached = KEPT_ROUTES.has(name) ? (cachedAnswer(`${name} ${key}`) as TaggedAnswer<ApiTypes[N]['response']> | undefined) : undefined;
-    return { data: cached?.data ?? null, error: null, loading: cached === undefined };
+    return { data: cached?.data ?? null, error: null, loading: cached === undefined, confirmed: false };
   });
 
   /** The request whose answer is shown: a reload of it keeps the answer, other input never shows it. */
@@ -51,14 +53,15 @@ export function useApi<N extends RouteName>(name: N, input: Omit<ApiInput<N>, 'b
     const kept = KEPT_ROUTES.has(name);
     const cacheKey = `${name} ${key}`;
     const since = answerGeneration();
+    const asked = Date.now();
     const cached = kept ? (cachedAnswer(cacheKey) as TaggedAnswer<ApiTypes[N]['response']> | undefined) : undefined;
     const reloading = kept && shownKey.current === cacheKey;
     shownKey.current = cacheKey;
-    if (cached !== undefined) setState((shown) => (shown.data === cached.data ? shown : { data: cached.data, error: null, loading: false }));
+    if (cached !== undefined) setState((shown) => (shown.data === cached.data ? shown : { data: cached.data, error: null, loading: false, confirmed: false }));
     // New input (e.g. another currency or range) without a kept answer: drop the old data, so it is never shown under
     // the new choice.
     // Tried again while the server is away: what the page says about it stays meanwhile.
-    else if (!reloading || !shownData.current) setState((shown) => (triedAgain.current ? shown : { data: null, error: null, loading: true }));
+    else if (!reloading || !shownData.current) setState((shown) => (triedAgain.current ? shown : { data: null, error: null, loading: true, confirmed: false }));
     triedAgain.current = false;
     const request = (early?.answer as Promise<TaggedAnswer<ApiTypes[N]['response']>> | undefined) ?? taggedRequest(name, { ...requestInput, signal: controller.signal }, cached);
     request
@@ -67,15 +70,15 @@ export function useApi<N extends RouteName>(name: N, input: Omit<ApiInput<N>, 'b
         if (controller.signal.aborted) return;
         const data = kept ? keepEqualParts(cached?.data, answer.data) : answer.data;
         if (kept) {
-          rememberAnswer(cacheKey, { data, etag: answer.etag }, since);
+          rememberAnswer(cacheKey, { data, etag: answer.etag }, since, asked);
           noteReach(cacheKey, null);
         }
-        setState((shown) => (shown.data === data ? shown : { data, error: null, loading: false }));
+        setState((shown) => (shown.data === data && shown.confirmed ? shown : { data, error: null, loading: false, confirmed: true }));
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         if (error instanceof ApiError && error.status === 401) navigate('/login');
-        const failed = { data: null, error: error instanceof Error ? error : new Error(String(error)), loading: false };
+        const failed = { data: null, error: error instanceof Error ? error : new Error(String(error)), loading: false, confirmed: false };
         // The server cannot be reached for now: numbers on screen are better than none. The page says that they are the
         // last ones and asks again until it can (api/refresh.ts).
         const away = kept && unreachable(error);
@@ -105,7 +108,7 @@ export function useApi<N extends RouteName>(name: N, input: Omit<ApiInput<N>, 'b
       // Asked before the change: its answer would bring the old state back.
       running.current?.abort();
       if (KEPT_ROUTES.has(name)) rememberAnswer(`${name} ${key}`, { data, etag: null }, answerGeneration());
-      setState({ data, error: null, loading: false });
+      setState({ data, error: null, loading: false, confirmed: true });
     },
     [name, key],
   );

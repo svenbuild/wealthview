@@ -3,6 +3,7 @@
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { UNSAFE_NavigationContext, useLocation, useNavigate, type Location } from 'react-router';
 import type { ApiTypes, RouteName } from '@wealthview/shared';
+import { KEPT_ROUTES } from '../../api/cache';
 import { ApiError, type ApiInput } from '../../api/client';
 import { useReloadOnRefresh } from '../../api/refresh';
 import { useApi, type ApiState } from '../../api/useApi';
@@ -54,7 +55,9 @@ export function useStackedTables(): boolean {
  */
 export function useKeptApi<N extends RouteName>(name: N, input: Omit<ApiInput<N>, 'body' | 'signal'> = {}): ApiState<ApiTypes[N]['response']> {
   const state = useApi(name, input);
-  useReloadOnRefresh(state.reload);
+  const { reload } = state;
+  // useApi asks again by itself for the pages that only show numbers.
+  useReloadOnRefresh(useCallback(() => void (KEPT_ROUTES.has(name) || reload()), [name, reload]));
   const key = JSON.stringify(input);
   const [kept, setKept] = useState<{ key: string; data: ApiTypes[N]['response'] } | null>(null);
   const fresh = state.data !== null && state.data !== kept?.data ? state.data : null;
