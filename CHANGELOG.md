@@ -4,6 +4,8 @@ What is new for WealthView users. If a version has a "Security" section, update 
 
 ## Unreleased
 
+## 1.3.3 (2027-01-01)
+
 - Clearer English throughout the app, its messages and the guides.
 
 ## 1.3.2 (2027-01-01)
