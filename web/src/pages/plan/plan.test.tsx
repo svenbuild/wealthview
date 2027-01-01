@@ -80,7 +80,8 @@ describe('plan page', () => {
     expect(container.querySelector('.plan-only b')!.textContent).toBe("1'300 CHF");
     unmount();
     const none = await openPlan({ plan: { ...PLAN, month: { ...PLAN.month, before: 0, left: 1300, leftPerDay: 100 } } });
-    expect(none.container.querySelector('.plan-only')).toBeNull();
+    // The plan of before stands there until the new one arrives.
+    await waitFor(() => expect(none.container.querySelector('.plan-only')).toBeNull());
     expect(none.container.querySelector('.plan-came')!.textContent).toBe("5'050 CHF came in13 days to go");
   });
 
