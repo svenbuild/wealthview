@@ -4,6 +4,8 @@ What is new for people who use WealthView. A part "Security" means: update soon.
 
 ## Unreleased
 
+## 1.3.2 (2027-01-01)
+
 - Money, "Where it went": a tap on a category always shows its bookings, also when another view (Crypto, Invest) was picked before.
 
 ## 1.3.1 (2026-12-31)
