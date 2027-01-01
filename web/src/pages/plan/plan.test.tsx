@@ -5,6 +5,7 @@ import { MASK, setAmountsHidden } from '../../components/privacy';
 import { callsOf, enabledButton, renderApp, stubApi, stubPhoneWidth, visibleText, type ApiCall } from '../../components/testing';
 import * as messages from '../../update/messages';
 import { PLAN } from './fixture';
+import { stopsUpTo } from './parts';
 
 let calls: ApiCall[];
 /** The page with `plan`; every change answers with `after`. */
@@ -256,6 +257,29 @@ describe('plan page', () => {
     fireEvent.click(savings.getByRole('button', { name: /^Car/ }));
     expect(screen.queryByLabelText('Saved so far')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
+  });
+
+  it('slides an amount in round steps, up to all there is, and keeps a typed one', async () => {
+    await openPlan();
+    fireEvent.click(section('Savings account').getByRole('button', { name: /^New kitchen/ }));
+    const slider = (label: string) => screen.getByLabelText<HTMLInputElement>(`Slide: ${label}`);
+    const slide = (label: string, share: number) => fireEvent.change(slider(label), { target: { value: String(Math.round(Number(slider(label).max) * share)) } });
+    const field = (label: string) => screen.getByLabelText<HTMLInputElement>(label).value;
+    type('Target in CHF', '2735.50');
+    expect(field('Target in CHF')).toBe('2735.50');
+    slide('Per month', 0);
+    expect(field('Per month')).toBe('');
+    slide('Per month', 1);
+    expect(field('Per month')).toBe('5000');
+    fireEvent.change(slider('Per month'), { target: { value: '12' } });
+    expect(field('Per month')).toBe('120');
+    // Never more than the goal needs: 300 of it are used.
+    slide('Saved so far', 1);
+    expect(field('Saved so far')).toBe('2435.5');
+    click('Save');
+    await waitFor(() => expect(sent()).toEqual([['PUT', '/api/plan/goals/licence', { name: 'New kitchen', target: 2735.5, perMonth: 120, main: false, refill: false, saved: 2435.5 }]]));
+    expect(stopsUpTo(823.45).slice(-3)).toEqual([810, 820, 823.45]);
+    expect(stopsUpTo(600).slice(-2)).toEqual([590, 600]);
   });
 
   it('shows what was used in a paler part, and lets each one be changed', async () => {

@@ -11,7 +11,7 @@ import { Sheet } from '../../components/layout/Sheet';
 import { ActionNote, ConfirmDelete, Field } from '../../components/manage/manage';
 import { useAmountsHidden } from '../../components/privacy';
 import { Value } from '../../components/Value';
-import { Amount, AmountField, amountText, Chf, Dotted, monthText, Split, TAXES_COLOR, useChange, type Show } from './parts';
+import { Amount, AmountField, amountText, Chf, Dotted, MONTH_STOPS, monthText, Split, stopsUpTo, TARGET_STOPS, TAXES_COLOR, useChange, type Show } from './parts';
 
 /** Goals in the order they were made. */
 const GOAL_COLORS = ['var(--series-1)', 'var(--series-4)', 'var(--series-5)', 'var(--series-6)', 'var(--series-2)'];
@@ -139,12 +139,10 @@ function TaxesSheet({ plan, show, onClose }: { plan: PlanResponse; show: Show; o
           void change.send('addPlanTaxes', { body: { amount: value!, day } }).then((saved) => saved && onClose());
         }}
       >
-        <div className="plan-pair">
-          <AmountField id="tax-amount" label="Amount in CHF" value={amount} onChange={setAmount} error={value === undefined ? 'e.g. 250' : null} />
-          <Field label="Day" htmlFor="tax-day">
-            <DayField id="tax-day" label="Day" value={day} min={`${year}-01-01`} max={plan.today} onChange={setDay} />
-          </Field>
-        </div>
+        <AmountField id="tax-amount" label="Amount in CHF" value={amount} onChange={setAmount} error={value === undefined ? 'e.g. 250' : null} placeholder="0" stops={MONTH_STOPS} />
+        <Field label="Day" htmlFor="tax-day">
+          <DayField id="tax-day" label="Day" value={day} min={`${year}-01-01`} max={plan.today} onChange={setDay} />
+        </Field>
         <ActionNote action={change} />
         <div className="form-actions">
           <button type="submit" className="primary" disabled={change.busy || !value || !day}>
@@ -184,6 +182,10 @@ function GoalSheet({ goal, goals, show, onClose }: { goal: PlanGoal | null; goal
   const [main, setMain] = useState(goal?.main ?? first);
   const [refill, setRefill] = useState(goal?.refill ?? false);
   const change = useChange(show);
+  // What the goal has and what the one that gets the rest could give it, but no more than it still needs.
+  const there = Math.round(((goal?.saved ?? 0) + Math.max(0, goals.find((item) => item.main && item !== goal)?.saved ?? 0)) * 100) / 100;
+  const needed = Math.max(0, (parseChfValue(target) || Infinity) - (goal?.used ?? 0));
+  const most = Math.min(there, needed);
   const amounts = { target: parseChfValue(target), perMonth: parseChfValue(perMonth), saved: parseChfValue(saved) };
   const errorOf = (value: number | null | undefined) => (value === undefined ? 'e.g. 1500' : null);
   const done = (stored: boolean) => stored && onClose();
@@ -204,11 +206,9 @@ function GoalSheet({ goal, goals, show, onClose }: { goal: PlanGoal | null; goal
         <Field label="Name" htmlFor="goal-name">
           <input id="goal-name" value={name} maxLength={60} autoComplete="off" onChange={(event) => setName(event.target.value)} />
         </Field>
-        <div className="plan-pair">
-          <AmountField id="goal-target" label="Target in CHF" value={target} onChange={setTarget} error={errorOf(amounts.target)} />
-          <AmountField id="goal-month" label="Per month" value={perMonth} onChange={setPerMonth} error={errorOf(amounts.perMonth)} placeholder="0" />
-        </div>
-        {main ? null : <AmountField id="goal-saved" label="Saved so far" value={saved} onChange={setTyped} error={errorOf(amounts.saved)} placeholder="0" />}
+        <AmountField id="goal-target" label="Target in CHF" value={target} onChange={setTarget} error={errorOf(amounts.target)} placeholder="0" stops={TARGET_STOPS} />
+        <AmountField id="goal-month" label="Per month" value={perMonth} onChange={setPerMonth} error={errorOf(amounts.perMonth)} placeholder="0" stops={MONTH_STOPS} />
+        {main ? null : <AmountField id="goal-saved" label="Saved so far" value={saved} onChange={setTyped} error={errorOf(amounts.saved)} placeholder="0" stops={stopsUpTo(most)} />}
         {/* There is always exactly one: another goal takes it over. */}
         {goal?.main || first ? null : (
           <label className="plan-switch">

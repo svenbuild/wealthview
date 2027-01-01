@@ -2,7 +2,7 @@
 import { useCallback, useRef, type ReactNode } from 'react';
 import type { ApiTypes, PlanResponse, RouteName } from '@wealthview/shared';
 import { apiRequest, type ApiInput } from '../../api/client';
-import { chfValueText } from '../../components/chfValue';
+import { chfValueText, parseChfValue } from '../../components/chfValue';
 import { formatShortDay } from '../../components/format';
 import { Field, useAction } from '../../components/manage/manage';
 import { MASK, useAmountsHidden } from '../../components/privacy';
@@ -104,12 +104,14 @@ interface AmountFieldProps {
   onBlur?(): void;
   error?: string | null;
   placeholder?: string;
+  /** With a slider under the field: the amounts it stops at, smallest first. */
+  stops?: number[];
 }
 
-/** CHF to type. Hidden amounts cannot be changed blind. */
-export function AmountField({ id, label, value, onChange, onBlur, error, placeholder }: AmountFieldProps) {
+/** CHF to type, and to slide. Hidden amounts cannot be changed blind. */
+export function AmountField({ id, label, value, onChange, onBlur, error, placeholder, stops }: AmountFieldProps) {
   const hidden = useAmountsHidden();
-  return (
+  const field = (
     <Field label={label} htmlFor={id} error={error}>
       <input
         id={id}
@@ -123,6 +125,42 @@ export function AmountField({ id, label, value, onChange, onBlur, error, placeho
       />
     </Field>
   );
+  if (!stops) return field;
+  return (
+    <div className="plan-slide">
+      {field}
+      {hidden || stops.length < 2 ? null : <Slider label={label} stops={stops} value={parseChfValue(value) ?? 0} onChange={(amount) => onChange(amountText(amount))} />}
+    </div>
+  );
+}
+
+/** Each stop is as far from the next one, so small amounts are as easy to hit as large ones. A typed amount stays as it is until the thumb moves. */
+function Slider({ label, stops, value, onChange }: { label: string; stops: number[]; value: number; onChange(amount: number): void }) {
+  const last = stops.length - 1;
+  const at = stops.reduce((best, stop, index) => (Math.abs(stop - value) < Math.abs(stops[best]! - value) ? index : best), 0);
+  return (
+    <div className="slider">
+      <i style={{ width: `${(at / last) * 100}%` }} />
+      <input type="range" min={0} max={last} step={1} value={at} aria-label={`Slide: ${label}`} aria-valuetext={`${value} CHF`} onChange={(event) => onChange(stops[Number(event.target.value)]!)} />
+    </div>
+  );
+}
+
+/** 0 up to the last of `parts`, each up to an amount in steps of its own. */
+const stopsOf = (...parts: [to: number, step: number][]) =>
+  parts.reduce<number[]>((stops, [to, step]) => {
+    const from = stops.at(-1)!;
+    return [...stops, ...Array.from({ length: Math.round((to - from) / step) }, (_, index) => from + (index + 1) * step)];
+  }, [0]);
+
+export const MONTH_STOPS = stopsOf([500, 10], [2000, 50], [5000, 100]);
+export const TARGET_STOPS = stopsOf([1000, 50], [5000, 100], [20_000, 500], [100_000, 5000]);
+
+/** Round amounts up to everything there is, which is the last stop to the rappen. */
+export function stopsUpTo(all: number): number[] {
+  if (all <= 0) return [0];
+  const step = [1, 5, 10, 50, 100, 500, 1000].find((size) => all / size <= 100) ?? 5000;
+  return [...Array.from({ length: Math.ceil(all / step) }, (_, index) => index * step), all];
 }
 
 /** A stored amount for a field; 0 is an empty one. */
