@@ -3,6 +3,7 @@ import { useCallback, useMemo } from 'react';
 import uPlot from 'uplot';
 import type { DisplayCurrency } from '@wealthview/shared';
 import { formatMonth, formatValue, type ValueFormat } from '../format';
+import { useLook } from '../look';
 import { useAmountsHidden } from '../privacy';
 import { ChartFrame, type Readout, type ReadoutItem } from './ChartFrame';
 import { baseOptions, cssColor, cssPixels, daySeconds, withAlpha } from './uplot';
@@ -26,6 +27,7 @@ export function MonthBars({ months, series, format, currency, height = 200 }: Mo
   const [up, down] = series;
   // Privacy mode rebuilds the chart without amount labels on its axis.
   const hidden = useAmountsHidden();
+  const look = useLook();
   const hasData = months.length > 0 && series.some((item) => item.values.some((value) => value !== 0));
 
   const config = useMemo(() => {
@@ -47,7 +49,8 @@ export function MonthBars({ months, series, format, currency, height = 200 }: Mo
     const half = 15 * 86400;
     options.scales!.x = { time: true, range: () => [x[0]! - half, x[x.length - 1]! + half] };
     return { options, data: [x, ...columns.map((column) => column.values)] as uPlot.AlignedData };
-  }, [months, up, down, height, format, currency, hasData, hidden]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the colors are read from the page
+  }, [months, up, down, height, format, currency, hasData, hidden, look]);
 
   const readoutAt = useCallback(
     (index: number): Readout => {

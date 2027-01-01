@@ -110,6 +110,8 @@
   border-bottom: 1px solid var(--line);
 }
 .manage .kind-picker button {
+  /* The signs under each other. */
+  justify-content: flex-start;
   margin-bottom: -1px;
   border-bottom: 1px solid transparent;
   border-radius: 0;
@@ -255,7 +257,7 @@
 .sheet .step-mark.done {
   border-color: transparent;
   background: var(--accent);
-  color: var(--bg);
+  color: var(--on-accent);
 }
 :is(.sheet, .choose) .drop-files {
   display: flex;
@@ -299,7 +301,6 @@
   }
 }
 .sheet .source-details > summary {
-  cursor: pointer;
   font-weight: 600;
 }
 
@@ -469,6 +470,7 @@
   border-radius: var(--radius-medium);
   background: transparent;
   text-align: left;
+  white-space: normal;
 }
 .manage .choose-kinds button[aria-pressed='true'] {
   border-color: var(--accent);

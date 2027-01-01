@@ -1,0 +1,1112 @@
+/* The styles Material You and Liquid Glass, over the plain one of the other stylesheets. Loaded only where one of them is
+   picked (main.tsx, pages/settings/Look.tsx). Colors, corners and sizes come from tokens.css. */
+
+/* ==== Both: the parts of a page are surfaces instead of lines ==== */
+
+@media (max-width: 900px) {
+  :root[data-style] .app {
+    --gutter: 12px;
+    --card-pad: 16px;
+  }
+  :root[data-style] .app .app-main {
+    padding-inline: var(--gutter);
+  }
+  :root[data-style] .app .views,
+  :root[data-style] .app .group-tabs {
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+  }
+}
+:root[data-style] .app {
+  --column-gap: 20px;
+  --in: 16px;
+}
+:root[data-style] .app main .card.card,
+:root[data-style] .app main .holdings,
+:root[data-style] .app main .totals,
+:root[data-style] .app .alerts {
+  margin-bottom: 12px;
+  padding: var(--in);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+:root[data-style] .app .alerts {
+  padding-block: 4px;
+}
+/* One left edge for everything that lies on the page: the sign at the top, titles, numbers, surfaces. */
+@media (max-width: 900px) {
+  :root[data-style] .app .app-top {
+    padding-left: var(--gutter);
+  }
+  :root[data-style] .app .app-status:not(:empty) {
+    margin-right: var(--space-2);
+  }
+}
+:root[data-style] .app .page-head {
+  align-items: center;
+}
+:root[data-style] .app .hero-chart.inset {
+  margin-inline: 0;
+}
+:root[data-style] .app .app-footer {
+  padding-inline: var(--in);
+  border: 0;
+}
+:root[data-style] .app .first-run,
+:root[data-style] .app .message-card {
+  padding: 24px var(--in);
+}
+:root[data-style] .app main .card.card.first-run {
+  padding-bottom: 120px;
+}
+:root[data-style] .app .data-table th:first-child,
+:root[data-style] .app .data-table td:first-child {
+  background: none;
+}
+:root[data-style] .app .table-box .data-table :is(th, td):first-child {
+  background: var(--under, var(--card));
+}
+:root[data-style] .app .logo-badge {
+  border-color: var(--surface);
+}
+:root[data-style] .manage .day-head {
+  background: none;
+}
+:root[data-style] .app .group-head {
+  border-bottom-color: var(--line);
+}
+:root[data-style] .app .group-head:first-child {
+  margin-top: 0;
+}
+:root[data-style] .app .held li:last-child .coin-row,
+:root[data-style] .app .range-pills {
+  border-bottom: 0;
+}
+:root[data-style] .app .range-pills::after {
+  display: none;
+}
+:root[data-style] .app .coin-share {
+  height: 4px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+:root[data-style] .app .coin-share::after {
+  border-radius: var(--radius-full);
+}
+:root[data-style] .app .plan-split {
+  height: 12px;
+  gap: 3px;
+}
+:root[data-style] .app .plan-split > i,
+:root[data-style] .app .plan-rail,
+:root[data-style] .app .plan-rail > i,
+:root[data-style] .app .plan-two h2 > i,
+:root[data-style] .app .sum dt > i,
+:root[data-style] .app .month-bars i {
+  border-radius: var(--radius-full);
+}
+:root[data-style] .app .month-bars .in i {
+  border-radius: var(--radius-small) var(--radius-small) 0 0;
+}
+:root[data-style] .app .month-bars .out i {
+  border-radius: 0 0 var(--radius-small) var(--radius-small);
+}
+:root[data-style] .app .plan-columns .grown {
+  border-radius: var(--radius-medium) var(--radius-medium) var(--radius-small) var(--radius-small);
+}
+:root[data-style] .app .plan-columns .paid {
+  border-radius: var(--radius-small) var(--radius-small) var(--radius-medium) var(--radius-medium);
+}
+:root[data-style] .app .plan-rail {
+  height: 8px;
+  overflow: hidden;
+}
+:root[data-style] .app .plan-two > div {
+  padding: var(--in);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+:root[data-style] .app .plan-two {
+  gap: 12px;
+}
+:root[data-style] .app .plan-overview {
+  margin-bottom: 0;
+  padding-bottom: 12px;
+}
+:root[data-style] .app .plan-two li:first-child {
+  border-top: 0;
+}
+:root[data-style] .app .bar-rail {
+  height: 8px;
+}
+:root[data-style] .app .skeleton {
+  border-radius: var(--radius-card);
+}
+
+/* The choice of one: a row with a surface under the picked one. */
+:root[data-style] .app .seg {
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background: var(--surface-2);
+}
+:root[data-style] .app .seg button,
+:root[data-style] .app .holdings-head > .seg button {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-sm);
+}
+/* As wide as its place, every part has the same share of it. */
+:root[data-style] .app .seg:not(.kind-picker) {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max-content, 1fr);
+}
+/* A finger's size of room around it. */
+:root[data-style] .app .seg button {
+  position: relative;
+}
+:root[data-style] .app .seg button::after {
+  content: '';
+  position: absolute;
+  inset: -3px 0;
+}
+:root[data-style] .app .seg.kind-picker {
+  border-radius: var(--radius-card);
+}
+:root[data-style] .app .seg.kind-picker button {
+  min-height: 44px;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-menu);
+}
+:root[data-style] .app .kind-picker + .form {
+  margin-top: var(--space-4);
+}
+:root[data-style] .app .holdings-head {
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+/* A drop of room for what floats or is higher than the plain bar. */
+@media (max-width: 900px) {
+  :root[data-style] .app .app-main {
+    padding-bottom: calc(var(--bar-room) + 20px);
+  }
+  :root[data-style] {
+    --bar-room: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
+    --toast-bottom: calc(var(--bar-room) + 12px);
+  }
+}
+
+/* ==== Material You ==== */
+
+:root[data-style='material'] .app .hero-value,
+:root[data-style='material'] .app .page-head h1 {
+  font-weight: 800;
+}
+:root[data-style='material'] .app .holdings.holdings,
+:root[data-style='material'] .app main .settings-group.card,
+:root[data-style='material'] .app main .card.entries {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  margin-bottom: 24px;
+}
+:root[data-style='material'] .app .settings-group > .with-info {
+  padding: 0 14px 8px;
+}
+:root[data-style='material'] .app .settings-group > .with-info h2,
+:root[data-style='material'] .app .settings-subhead {
+  font-size: var(--font-md);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--accent);
+}
+:root[data-style='material'] .app .settings-subhead {
+  margin: 16px 14px 8px;
+}
+/* Rows in one group: surfaces close together, round only at its ends. */
+:root[data-style='material'] .app :is(.setting-row, .look-part, .settings-group > .facts, .settings-group .list > li, .entries .list > li, .settings-group > .empty, .settings-group > .tf-steps, .settings-group > .paper-row) {
+  margin: 0 0 2px;
+  padding-inline: 14px;
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: var(--card);
+}
+:root[data-style='material'] .app .settings-group .list > li > .setting-row {
+  margin: 0;
+  padding-inline: 0;
+  background: none;
+}
+:root[data-style='material'] .app .coin-row {
+  border: 0;
+}
+/* The columns go through the whole list: its edge is the list's own, and every row reaches over it. */
+:root[data-style='material'] .app .holdings .held {
+  padding-inline: 14px;
+}
+:root[data-style='material'] .app .holdings .held li {
+  margin: 0 -14px 2px;
+  padding-inline: 14px;
+  border-radius: var(--radius-inner);
+  background: var(--card);
+}
+:root[data-style='material'] .app :is(.with-info + .setting-row, .with-info + .paper-row, .with-info + .look-part, .settings-subhead + .setting-row, .settings-group > .facts, .held li:first-child, .list > li:first-child) {
+  border-top-left-radius: var(--radius-card);
+  border-top-right-radius: var(--radius-card);
+}
+:root[data-style='material'] .app :is(.setting-row:last-child, .paper-row:last-of-type, .setting-row:has(+ .settings-subhead), .look-part:last-child, .settings-group > .facts, .held li:last-child, .list > li:last-child) {
+  border-bottom-left-radius: var(--radius-card);
+  border-bottom-right-radius: var(--radius-card);
+}
+:root[data-style='material'] .app .holdings .group-head {
+  padding: 0;
+  border: 0;
+  margin-top: 12px;
+}
+:root[data-style='material'] .app .facts :is(dt, dd) {
+  border: 0;
+  padding-block: 8px;
+}
+:root[data-style='material'] .app .plan-two li {
+  border: 0;
+  padding-block: 7px;
+}
+
+/* The bar at the bottom: on the edge, in a tone, the open page in a pill. */
+:root[data-style='material'] .app .app-tabbar {
+  border: 0;
+  background: var(--bar);
+}
+:root[data-style='material'] .app .app-tab {
+  position: relative;
+  color: var(--text-2);
+}
+:root[data-style='material'] .app .app-tab .icon {
+  z-index: 1;
+}
+:root[data-style='material'] .app .app-tab::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 60px;
+  height: 34px;
+  margin: -17px 0 0 -30px;
+  border-radius: var(--radius-full);
+  background: var(--tonal);
+  opacity: 0;
+  transform: scaleX(0.35);
+  transition:
+    transform 0.34s cubic-bezier(0.3, 1.5, 0.5, 1),
+    opacity var(--motion-fast);
+}
+:root[data-style='material'] .app .app-tab.active {
+  color: var(--text);
+}
+:root[data-style='material'] .app .app-tab.active .icon {
+  color: var(--on-tonal);
+}
+:root[data-style='material'] .app .app-tab.active::before {
+  opacity: 1;
+  transform: none;
+}
+
+/* Controls */
+:root[data-style='material'] .app :is(.page-controls, .form-actions, .buttons, .sheet-actions, .source-actions, .setting-control, .paper-head) :is(button, .button):not(.primary, .danger, .quiet, .seg button, .info) {
+  background: var(--tonal);
+  color: var(--on-tonal);
+}
+:root[data-style='material'] .sheet :is(.setup-steps .buttons > .button, .setup-steps .open-page, .setup-steps button.small, .list-field > button, .list-item-head > button, .copy):not(.primary),
+:root[data-style='material'] .sheet .setup-steps label.button,
+:root[data-style='material'] .app .price-source button,
+:root[data-style='material'] .setup-command button,
+:root[data-style='material'] .sheet .setup-steps button:not(.primary, .quiet, .info, .day-open, .danger, .seg button) {
+  background: var(--tonal);
+  color: var(--on-tonal);
+}
+/* Under the title of a group: quieter than that title. */
+:root[data-style='material'] .app h3.settings-subhead {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+:root[data-style='material'] .app .entries :is(.block-head, .table-bar, .day-head, .empty) {
+  padding-inline: 14px;
+}
+:root[data-style='material'] .app .holdings .held > div:first-child > .group-head {
+  margin-top: 0;
+}
+:root[data-style='material'] button:active:not(:disabled, .look-pick, .app-tab) {
+  opacity: 1;
+  border-radius: var(--radius-medium);
+}
+:root[data-style='material'] button {
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast),
+    border-radius var(--motion-slow) var(--ease);
+}
+:root[data-style='material'] .app .seg button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+:root[data-style='material'] .app .views button {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  color: var(--text-2);
+}
+:root[data-style='material'] .app .views {
+  gap: 8px;
+}
+:root[data-style='material'] .app .views button[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--tonal);
+  color: var(--on-tonal);
+}
+:root[data-style='material'] .app .range-pills {
+  gap: 2px;
+}
+:root[data-style='material'] .app .range-pills button {
+  border-radius: var(--radius-inner);
+  background: var(--card);
+}
+:root[data-style='material'] .app .range-pills button:first-child {
+  border-radius: var(--radius-medium) var(--radius-inner) var(--radius-inner) var(--radius-medium);
+}
+:root[data-style='material'] .app .range-pills button:last-child {
+  border-radius: var(--radius-inner) var(--radius-medium) var(--radius-medium) var(--radius-inner);
+}
+:root[data-style='material'] .app .range-pills button[aria-pressed='true'] {
+  border-radius: var(--radius-medium);
+  background: var(--tonal);
+  color: var(--on-tonal);
+}
+:root[data-style='material'] input:where(:not([type='checkbox'], [type='radio'], [type='range'])),
+:root[data-style='material'] textarea {
+  border-color: transparent;
+  background: var(--surface-2);
+}
+:root[data-style='material'] input:where(:not([type='checkbox'], [type='radio'], [type='range'])):focus,
+:root[data-style='material'] textarea:focus {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+:root[data-style='material'] input[type='checkbox'].switch {
+  width: 52px;
+  height: 32px;
+  border: 2px solid var(--line-strong);
+  background: var(--surface-2);
+}
+:root[data-style='material'] input[type='checkbox'].switch::after {
+  left: 6px;
+  top: 6px;
+  width: 16px;
+  height: 16px;
+  background: var(--muted);
+  transition:
+    transform 0.28s cubic-bezier(0.3, 1.4, 0.5, 1),
+    background-color var(--motion-fast);
+}
+:root[data-style='material'] input[type='checkbox'].switch:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+:root[data-style='material'] input[type='checkbox'].switch:checked::after {
+  background: var(--on-accent);
+  transform: translateX(20px) scale(1.5);
+}
+:root[data-style='material'] .app .slider {
+  --thumb: 28px;
+}
+:root[data-style='material'] .app .slider::before,
+:root[data-style='material'] .app .slider > i {
+  top: 14px;
+  height: 16px;
+  border-radius: var(--radius-small);
+}
+:root[data-style='material'] .app .slider::before {
+  background: var(--tonal);
+}
+/* At nothing there is nothing before the thumb. */
+:root[data-style='material'] .app .slider > i[style*='width: 0%'] {
+  opacity: 0;
+}
+:root[data-style='material'] .app .slider input::-webkit-slider-thumb {
+  width: 28px;
+  height: 44px;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent 6px, var(--card) 6px 12px, var(--accent) 12px 16px, var(--card) 16px 22px, transparent 22px);
+}
+:root[data-style='material'] .app .slider input::-moz-range-thumb {
+  width: 28px;
+  height: 44px;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent 6px, var(--card) 6px 12px, var(--accent) 12px 16px, var(--card) 16px 22px, transparent 22px);
+}
+:root[data-style='material'] .sheet-actions {
+  border: 0;
+}
+:root[data-style='material'] .sheet::before {
+  background: var(--line-strong);
+}
+:root[data-style='material'] .toast {
+  border: 0;
+  border-radius: var(--radius-medium);
+  background: var(--text);
+  color: var(--bg);
+}
+:root[data-style='material'] .app .group-tabs {
+  border: 0;
+}
+:root[data-style='material'] .app .group-tabs a.active {
+  border-bottom-width: 3px;
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+:root[data-style='material'] .app :is(.more-links, .more-group) {
+  gap: 2px;
+  margin-bottom: 12px;
+  border: 0;
+}
+:root[data-style='material'] .app .more-sheet :is(.app-more-link, .currency-setting, .app-logout) {
+  border: 0;
+  padding-inline: 16px;
+  border-radius: var(--radius-inner);
+  background: var(--surface-2);
+}
+:root[data-style='material'] .app .more-sheet .app-more-link:first-child {
+  border-radius: var(--radius-card) var(--radius-card) var(--radius-inner) var(--radius-inner);
+}
+:root[data-style='material'] .app .more-sheet .app-more-link:last-child {
+  border-radius: var(--radius-inner) var(--radius-inner) var(--radius-card) var(--radius-card);
+}
+:root[data-style='material'] .app .more-sheet .more-group > * {
+  border-radius: var(--radius-card);
+}
+
+/* ==== Liquid Glass ==== */
+
+:root[data-style='glass'] {
+  --aurora:
+    radial-gradient(70vmax 46vmax at 96% -6%, color-mix(in srgb, var(--glow-1) calc(var(--glow) * 100%), transparent), transparent 70%),
+    radial-gradient(64vmax 52vmax at -12% 46%, color-mix(in srgb, var(--glow-2) calc(var(--glow) * 78%), transparent), transparent 70%),
+    radial-gradient(70vmax 44vmax at 104% 104%, color-mix(in srgb, var(--glow-3) calc(var(--glow) * 88%), transparent), transparent 70%);
+}
+:root[data-style='glass'] body {
+  background: none;
+}
+/* The light lies still behind everything: painted once. */
+:root[data-style='glass'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  height: 100lvh;
+  background: var(--aurora);
+}
+.glass-filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* A pane: bent and blurred light from behind, its own faint color, a bright rim and a soft shade under it. */
+:root[data-style='glass'] :is(.app .app-tabbar, .glass-piece) {
+  border: 0;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--pane) max(var(--least-fill), var(--glass-fill)), transparent);
+  box-shadow:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 26%), transparent),
+    inset 0 1px 1px color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 62%), transparent),
+    inset 0 10px 14px -10px color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 42%), transparent),
+    inset 0 -9px 14px -11px color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 34%), transparent),
+    0 8px 26px -6px color-mix(in srgb, var(--shade) 46%, transparent),
+    0 1px 3px color-mix(in srgb, var(--shade) 24%, transparent);
+  --through: blur(var(--glass-blur)) saturate(1.4) brightness(var(--pane-light));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4) brightness(var(--pane-light));
+  backdrop-filter: var(--refract, blur(0)) var(--through);
+}
+:root[data-style='glass'] :is(.app .app-tabbar, .glass-piece).mirrored {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: none;
+}
+.glass-mirror {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.glass-mirror > span {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+  filter: var(--refract, blur(0)) blur(var(--glass-blur)) saturate(1.4) brightness(var(--pane-light));
+}
+/* The light behind the page, and on it the page as a live picture (Firefox) or as a copy (Safari). */
+.glass-mirror > span::before {
+  content: '';
+  position: absolute;
+  top: var(--light-y, 0);
+  left: var(--light-x, 0);
+  width: 100vw;
+  height: 100lvh;
+  background: var(--aurora);
+}
+.glass-mirror > span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--page, none) var(--page-x, 0) var(--page-y, 0) no-repeat;
+}
+/* The copy is a picture: nothing in it moves by itself. */
+.glass-mirror > span * {
+  animation: none !important;
+  transition: none !important;
+}
+/* The color of the glass, over the copy. */
+:root[data-style='glass'] :is(.app .app-tabbar, .glass-piece).mirrored::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--pane) max(var(--least-fill), var(--glass-fill)), transparent);
+}
+/* The rim: bright where the light falls in and where it leaves, faint between. */
+:root[data-style='glass'] :is(.app .app-tabbar, .glass-piece, .sheet, .app .info-tip, .toast, .app .day-pop, .app .tab-drop)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    128deg,
+    color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 78%), transparent),
+    color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 14%), transparent) 32% 66%,
+    color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 60%), transparent)
+  );
+  mask:
+    linear-gradient(var(--black) 0 0) content-box exclude,
+    linear-gradient(var(--black) 0 0);
+  pointer-events: none;
+}
+
+/* While pages glide the browser draws the bar on a frame of its own: round like the bar. */
+@media (max-width: 900px) {
+  :root[data-style='glass']::view-transition-group(bar) {
+    border-radius: var(--radius-full);
+  }
+}
+
+/* The floating bar */
+@media (max-width: 900px) {
+  :root[data-style='glass'] {
+    --bar-gap: max(14px, calc(env(safe-area-inset-bottom) + 4px));
+    --bar-room: calc(var(--tab-bar-height) + var(--bar-gap));
+  }
+}
+:root[data-style='glass'] .app .app-tabbar {
+  right: 12px;
+  bottom: var(--bar-gap);
+  left: 12px;
+  max-width: 460px;
+  display: flex;
+  height: var(--tab-bar-height);
+  margin-inline: auto;
+  padding: 0 4px;
+  isolation: isolate;
+  contain: layout style;
+  touch-action: pan-y;
+  user-select: none;
+}
+:root[data-style='glass'] .app .app-tab {
+  z-index: 2;
+  flex: 1 1 0;
+  color: var(--text);
+}
+:root[data-style='glass'] .app .app-tab.active {
+  color: var(--accent);
+}
+/* The drop under the open page. Its way from one to the next is drawn by TabBar.tsx. */
+:root[data-style='glass'] .app .tab-drop {
+  display: block;
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  z-index: 1;
+  border-radius: var(--radius-full);
+  /* Denser than the bar: the open page's name stays readable over anything. */
+  background: color-mix(in srgb, color-mix(in srgb, var(--edge) var(--drop-light, 20%), var(--pane)) 66%, transparent);
+  box-shadow:
+    inset 0 1px 1px color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 46%), transparent),
+    0 2px 8px -2px color-mix(in srgb, var(--shade) 34%, transparent);
+  will-change: transform;
+  transition:
+    scale 0.45s var(--spring),
+    opacity var(--motion-slow);
+}
+:root[data-style='glass'][data-color='light'] .app .tab-drop {
+  background: color-mix(in srgb, color-mix(in srgb, var(--shade) 9%, var(--pane)) 74%, transparent);
+}
+:root[data-style='glass'] .app .tab-drop.away {
+  opacity: 0;
+}
+/* Held by a finger: larger than the bar, clear like a lens. */
+:root[data-style='glass'] .app .app-tabbar.pulled .tab-drop {
+  scale: 1.1 1.22;
+}
+
+/* Surfaces of the page: light through frosted glass, without the work of a blur. */
+:root[data-style='glass'] .app main :is(.card.card, .holdings, .totals),
+:root[data-style='glass'] .app :is(.alerts, .plan-two > div) {
+  box-shadow:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 15%), transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 24%), transparent);
+}
+:root[data-style='glass'] .app .app-top,
+:root[data-style='glass'] .app::before {
+  background: none;
+}
+/* What scrolls under the clock fades out. */
+:root[data-style='glass'] .app::before {
+  height: calc(env(safe-area-inset-top) * 1.35);
+  background: linear-gradient(var(--bg) 40%, transparent);
+}
+/* It stays at the top while rows are picked: as wide as the list's surface and round like it. */
+:root[data-style] .app .holdings-head.picking {
+  border: 0;
+}
+:root[data-style='glass'] .app .holdings-head.picking {
+  margin: calc(-1 * var(--in)) calc(-1 * var(--in)) 8px;
+  padding: calc(env(safe-area-inset-top) + 14px) var(--in) 12px;
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+}
+
+/* Controls */
+:root[data-style='glass'] :where(button, .button) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 40%), transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 24%), transparent);
+}
+/* Text that can be tapped, rows, and the parts of a choice have no edge of their own. */
+:root[data-style='glass'] :where(.quiet, .danger, .seg button, .views button, .range-pills button, .look-pick, .look-dots button, .info, .info-face, .list-row, .plan-name, .plan-pot, .alert-main, .alert-action, .chart-tool, .top-button, .currency-switch, .group-head, .month-bars button, .month-pick button, .calendar-day, .app-logout, .login-toggle, .login-link, .pick-logo, .plan-x, .day-open) {
+  box-shadow: none;
+}
+:root[data-style='glass'] :is(button.primary, .button.primary) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--white) calc(var(--glass-shine) * 75%), transparent),
+    inset 0 -6px 10px -8px color-mix(in srgb, var(--white) calc(var(--glass-shine) * 60%), transparent),
+    0 6px 18px -8px var(--glow-of, var(--accent));
+}
+:root[data-style='glass'] button.danger {
+  --glow-of: var(--negative);
+}
+:root[data-style='glass'] :is(button, .button) {
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast),
+    opacity var(--motion-fast),
+    scale 0.45s var(--spring);
+}
+:root[data-style='glass'] :is(button, .button):active:not(:disabled, .list-row, .plan-pot, .group-head, .alert-main, .look-pick) {
+  opacity: 0.85;
+  scale: 1.06;
+}
+:root[data-style='glass'] .app .seg button[aria-pressed='true'],
+:root[data-style='glass'] .app .views button[aria-pressed='true'],
+:root[data-style='glass'] .app .range-pills button[aria-pressed='true'] {
+  background: var(--surface-3);
+  color: var(--text);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 50%), transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 26%), transparent);
+}
+:root[data-style='glass'][data-color='light'] .app :is(.seg, .range-pills, .views) button[aria-pressed='true'] {
+  background: var(--white);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--shade) 18%, transparent);
+}
+:root[data-style='glass'] .app .range-pills {
+  padding: 3px;
+  border-radius: var(--radius-menu);
+  background: var(--card);
+}
+:root[data-style='glass'] .app .range-pills button {
+  border-radius: var(--radius-medium);
+}
+/* The signs at the top in one capsule. */
+:root[data-style='glass'] .app .app-top .top-button {
+  color: var(--text);
+}
+:root[data-style='glass'] .app .app-top .top-button[aria-pressed='true'] {
+  color: var(--accent);
+}
+:root[data-style='glass'] .app .app-top {
+  gap: 0;
+  padding-right: 12px;
+}
+:root[data-style='glass'] .app .app-top > .top-button {
+  background: var(--surface-2);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 34%), transparent);
+  border-radius: 0;
+}
+:root[data-style='glass'] .app .app-top > .app-status + .top-button {
+  border-radius: var(--radius-full) 0 0 var(--radius-full);
+}
+:root[data-style='glass'] .app .app-top > .top-button:last-child {
+  border-radius: 0 var(--radius-full) var(--radius-full) 0;
+}
+:root[data-style='glass'] input[type='checkbox'].switch {
+  width: 58px;
+  height: 28px;
+  background: var(--surface-3);
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--shade) 30%, transparent);
+}
+:root[data-style='glass'] input[type='checkbox'].switch::after {
+  left: 2px;
+  top: 2px;
+  width: 35px;
+  height: 24px;
+  background: var(--white);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--black) 30%, transparent);
+  transition: transform 0.45s var(--spring);
+}
+:root[data-style='glass'] input[type='checkbox'].switch:checked {
+  background: var(--accent);
+}
+:root[data-style='glass'] input[type='checkbox'].switch:checked::after {
+  background: var(--white);
+  transform: translateX(19px);
+}
+:root[data-style='glass'] .app .slider {
+  --thumb: 38px;
+}
+:root[data-style='glass'] .app .slider input::-webkit-slider-thumb {
+  height: 24px;
+  background: var(--white);
+  box-shadow: 0 1px 6px color-mix(in srgb, var(--black) 34%, transparent);
+  transition: scale 0.4s var(--spring);
+}
+:root[data-style='glass'] .app .slider input:active::-webkit-slider-thumb {
+  scale: 1.22;
+  background: color-mix(in srgb, var(--white) 45%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--white) 80%, transparent),
+    inset 0 -4px 6px -3px var(--white),
+    0 3px 10px color-mix(in srgb, var(--black) 30%, transparent);
+}
+:root[data-style='glass'] .app .slider input::-moz-range-thumb {
+  height: 24px;
+  background: var(--white);
+  box-shadow: 0 1px 6px color-mix(in srgb, var(--black) 34%, transparent);
+}
+
+/* What comes over the page: frosted, so its text stands on a calm ground. */
+:root[data-style='glass'] .sheet,
+:root[data-style='glass'] .toast {
+  border: 0;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow: 0 16px 50px -12px color-mix(in srgb, var(--shade) 60%, transparent);
+}
+:root[data-style='glass'] .sheet-backdrop {
+  background: color-mix(in srgb, var(--scrim) 55%, transparent);
+}
+:root[data-style='glass'] .sheet-actions {
+  border: 0;
+}
+@media (max-width: 900px) {
+  :root[data-style='glass'] .sheet.sheet {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+    margin: 0 8px max(8px, env(safe-area-inset-bottom));
+    border-radius: var(--radius-large);
+  }
+}
+:root[data-style='glass'] .sheet::before {
+  background: var(--line-strong);
+}
+
+/* The piece of glass to try in the settings */
+.glass-try {
+  position: relative;
+  height: 128px;
+  margin-bottom: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-medium);
+  isolation: isolate;
+}
+.glass-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--surface-3);
+}
+.glass-scene > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 25%;
+  background: var(--data);
+  opacity: 0.8;
+}
+.glass-scene > i:nth-child(2) {
+  left: 25%;
+  background: var(--accent);
+}
+.glass-scene > i:nth-child(3) {
+  left: 50%;
+  background: var(--series-4);
+}
+.glass-scene > i:nth-child(4) {
+  left: 75%;
+  background: var(--series-3);
+}
+.glass-scene > b {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  font-size: var(--font-hero-phone);
+  line-height: 1.1;
+  color: var(--bg);
+}
+.glass-scene > span {
+  position: absolute;
+  bottom: 14px;
+  left: 16px;
+  font-size: var(--font-2xl);
+  font-weight: 700;
+  color: var(--bg);
+}
+.glass-piece {
+  /* Nothing to read on it: as bright as what lies behind. */
+  --pane-light: 1;
+  --least-fill: 0%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150px;
+  height: 64px;
+  margin: -32px 0 0 -75px;
+  cursor: grab;
+  touch-action: none;
+  isolation: isolate;
+}
+
+/* Less transparency is asked for: the same shapes, without what shines through. */
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-style='glass'] {
+    --glass-fill: 96% !important;
+  }
+  :root[data-style='glass'] :is(.sheet, .app .info-tip, .app .day-pop, .toast),
+  :root[data-style='glass'] .select select::picker(select) {
+    background: var(--surface);
+    backdrop-filter: none;
+  }
+}
+
+/* Very narrow phones: the ranges take all there is. */
+@media (max-width: 370px) {
+  :root[data-style] .app .range-pills {
+    gap: 1px;
+    margin-inline: -6px;
+    padding-inline: 1px;
+  }
+}
+
+/* ==== The sidebar of a wide screen ==== */
+
+:root[data-style] .app .app-side {
+  padding-inline: 12px;
+  border-right: 0;
+}
+:root[data-style] .app .app-side-foot .currency-toggle {
+  align-items: stretch;
+  padding: 0;
+}
+:root[data-style] .app .app-side-foot .currency-toggle > span:first-child {
+  padding-left: 10px;
+}
+:root[data-style] .app .app-side-foot .seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+:root[data-style] .app .app-side-foot .seg button {
+  min-height: 34px;
+  padding: 0;
+}
+:root[data-style] .app .app-side-foot .privacy-toggle {
+  gap: 8px;
+  padding-right: 6px;
+  font-size: var(--font-sm);
+}
+:root[data-style] .app .app-side-foot .switch.switch {
+  zoom: 0.8;
+}
+:root[data-style='material'] .app .app-side {
+  background: var(--card);
+}
+:root[data-style='material'] .app :is(.app-side-link, .app-side-more a, .app-logout, .app-side-foot .privacy-toggle) {
+  padding-inline: 16px 8px;
+  border-radius: var(--radius-full);
+}
+:root[data-style='material'] .app :is(.app-side-link, .app-side-more a).active,
+:root[data-style='material'] .app :is(.app-side-link, .app-side-more a).active .icon {
+  background: var(--tonal);
+  color: var(--on-tonal);
+}
+/* A pane of its own beside the page. Nothing moves behind it, so it needs no bending. */
+:root[data-style='glass'] .app.app-desktop {
+  grid-template-columns: calc(var(--nav-width) + 12px) minmax(0, 1fr);
+}
+:root[data-style='glass'] .app .app-side {
+  top: 12px;
+  height: calc(100vh - 24px);
+  margin: 12px 0 12px 12px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 26%), transparent),
+    inset 0 1px 1px color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 44%), transparent),
+    0 10px 30px -14px color-mix(in srgb, var(--shade) 46%, transparent);
+  scrollbar-width: none;
+}
+:root[data-style='glass'] .app :is(.app-side-link, .app-side-more a).active {
+  background: var(--surface-3);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 40%), transparent);
+}
+
+/* A field made of two parts is one surface, and a button that is off does not glow. */
+:root[data-style] .login-field input.login-password,
+:root[data-style] .login-field input {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-style='glass'] :is(button, button.primary.primary):disabled {
+  box-shadow: none;
+}
+
+/* A name that is changed in place stays plain text until it is touched. */
+:root[data-style='material'] .sheet input.account-label:not(:focus) {
+  background: none;
+}
+/* What scrolls in a sheet ends at its round corners. */
+:root[data-style] .sheet {
+  overflow: clip;
+}
+
+/* A choice beside a title is a pill like the buttons. */
+:root[data-style] .select.inline select {
+  border-radius: var(--radius-full);
+}
+:root[data-style] .manage .choose-kinds button {
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+:root[data-style] .manage .choose-kinds button[aria-pressed='true'] {
+  background: var(--surface-2);
+}
+/* The strip over the page lies on the same light as the page. */
+:root[data-style='glass'] .banner {
+  border: 0;
+  background: none;
+}
+:root[data-style='material'] .banner {
+  border: 0;
+}
+@media (min-width: 901px), (max-width: 345px) {
+  :root[data-style] .app .seg.kind-picker button {
+    gap: 6px;
+    padding: 0 7px;
+  }
+}
+:root[data-style='glass'] .update-tag {
+  background: var(--card);
+}
+
+/* ==== What opens over something: lists to pick from, the small calendar, the explanation behind an "i" ==== */
+
+:root[data-style] .select select::picker(select),
+:root[data-style] .app .day-pop,
+:root[data-style] .app .info-tip {
+  border: 0;
+  background: var(--menu);
+}
+:root[data-style] .select select::picker(select) {
+  margin: 6px 0;
+  padding: 5px;
+  border-radius: var(--radius-menu);
+}
+:root[data-style] .app .day-pop {
+  border-radius: var(--radius-card);
+}
+:root[data-style] .select option {
+  margin-bottom: 2px;
+  border-radius: var(--radius-option);
+}
+:root[data-style] .select option:last-of-type {
+  margin-bottom: 0;
+}
+:root[data-style='material'] .select select::picker(select),
+:root[data-style='material'] .app :is(.day-pop, .info-tip) {
+  box-shadow:
+    0 1px 3px color-mix(in srgb, var(--black) 24%, transparent),
+    0 8px 24px -6px color-mix(in srgb, var(--black) 38%, transparent);
+}
+:root[data-style='material'] .select option:checked {
+  background: var(--tonal);
+  color: var(--on-tonal);
+}
+/* Frosted glass with the bright rim of the other panes. */
+:root[data-style='glass'] .select select::picker(select),
+:root[data-style='glass'] .app :is(.day-pop, .info-tip) {
+  background: color-mix(in srgb, var(--menu) 84%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.7);
+  backdrop-filter: blur(20px) saturate(1.7);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 24%), transparent),
+    inset 0 1px 1px color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 48%), transparent),
+    0 1px 3px color-mix(in srgb, var(--black) 20%, transparent),
+    0 14px 40px -10px color-mix(in srgb, var(--black) 62%, transparent);
+}
+:root[data-style='glass'] .select option:checked {
+  background: var(--surface-3);
+}
+/* A pane within a pane cannot blur what the outer one shows: there it is solid. */
+:root[data-style='glass'] .sheet .day-pop.day-pop {
+  background: var(--menu);
+}
+:root[data-style='glass'][data-color='light'] .select select::picker(select),
+:root[data-style='glass'][data-color='light'] .app :is(.day-pop, .info-tip) {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--white) 80%, transparent),
+    0 1px 3px color-mix(in srgb, var(--dusk) 16%, transparent),
+    0 14px 40px -10px color-mix(in srgb, var(--dusk) 38%, transparent);
+}
+
+/* A check box is square, a radio button round. */
+:root[data-style] input[type='checkbox']:not(.switch) {
+  border-radius: var(--radius-check);
+}
+:root[data-style] .app .card > .seg {
+  display: grid;
+}

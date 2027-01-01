@@ -6,6 +6,7 @@ import { chfValueText, parseChfValue } from '../../components/chfValue';
 import { formatShortDay } from '../../components/format';
 import { Field, useAction } from '../../components/manage/manage';
 import { MASK, useAmountsHidden } from '../../components/privacy';
+import { Slider } from '../../components/Slider';
 import { Value } from '../../components/Value';
 
 /** Shows a new plan on the page. */
@@ -130,18 +131,6 @@ export function AmountField({ id, label, value, onChange, onBlur, error, placeho
     <div className="plan-slide">
       {field}
       {hidden || stops.length < 2 ? null : <Slider label={label} stops={stops} value={parseChfValue(value) ?? 0} onChange={(amount) => onChange(amountText(amount))} />}
-    </div>
-  );
-}
-
-/** Each stop is as far from the next one, so small amounts are as easy to hit as large ones. A typed amount stays as it is until the thumb moves. */
-function Slider({ label, stops, value, onChange }: { label: string; stops: number[]; value: number; onChange(amount: number): void }) {
-  const last = stops.length - 1;
-  const at = stops.reduce((best, stop, index) => (Math.abs(stop - value) < Math.abs(stops[best]! - value) ? index : best), 0);
-  return (
-    <div className="slider">
-      <i style={{ width: `${(at / last) * 100}%` }} />
-      <input type="range" min={0} max={last} step={1} value={at} aria-label={`Slide: ${label}`} aria-valuetext={`${value} CHF`} onChange={(event) => onChange(stops[Number(event.target.value)]!)} />
     </div>
   );
 }

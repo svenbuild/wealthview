@@ -43,7 +43,7 @@ a:active {
 button.primary,
 .button.primary {
   background: var(--accent);
-  color: var(--bg);
+  color: var(--on-accent);
 }
 @media (hover: hover) {
   button.primary:hover:not(:disabled),
@@ -140,7 +140,6 @@ textarea {
   color: var(--text);
   font: inherit;
   font-size: var(--font-md);
-  color-scheme: dark;
   transition: border-color var(--motion-fast);
 }
 textarea {
@@ -209,7 +208,44 @@ input[type='date']::-webkit-calendar-picker-indicator {
   width: auto;
 }
 
+/* The system's list (Firefox) in the colors of the page at least. */
+.select option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* What folds open: the same arrow as everywhere, not the browser's triangle. */
+summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:not(:has(> .icon))::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 3px 0 2px;
+  border: solid var(--muted);
+  border-width: 1.7px 1.7px 0 0;
+  transform: rotate(45deg);
+  transition: transform var(--motion-slow) var(--ease);
+}
+details[open] > summary:not(:has(> .icon))::before {
+  transform: translateY(-2px) rotate(135deg);
+}
+
 @supports (appearance: base-select) {
+  /* Inside the list its own surface shows. */
+  .select option {
+    background: none;
+  }
   .select select,
   .select select::picker(select) {
     appearance: base-select;
@@ -241,6 +277,9 @@ input[type='date']::-webkit-calendar-picker-indicator {
       transform var(--motion-fast),
       overlay var(--motion-fast) allow-discrete,
       display var(--motion-fast) allow-discrete;
+  }
+  :root[data-color='light']:not([data-style]) .select select::picker(select) {
+    background: var(--surface);
   }
   .select select:open::picker(select) {
     opacity: 1;
@@ -315,7 +354,7 @@ input[type='checkbox']:checked::after {
   top: 2px;
   width: 5px;
   height: 10px;
-  border: solid var(--bg);
+  border: solid var(--on-accent);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
@@ -357,7 +396,7 @@ input[type='checkbox'].switch:checked {
   background: var(--accent);
 }
 input[type='checkbox'].switch:checked::after {
-  background: var(--bg);
+  background: var(--on-accent);
   transform: translateX(16px);
 }
 input:disabled {

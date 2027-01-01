@@ -65,6 +65,11 @@ strong {
   color: var(--negative);
 }
 
+/* The sign of WealthView, in the accent color. */
+.logo-mark {
+  fill: var(--accent);
+}
+
 /* Boxes with one colored side (the box sets --edge-color): the color is a line along the straight part of the
    left side only, so it never bends around the rounded corners. */
 .warning-list,

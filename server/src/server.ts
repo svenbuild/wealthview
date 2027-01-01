@@ -12,6 +12,7 @@ import { authPlugin } from './auth/index';
 import { findSessionCookie } from './auth/sessions';
 import type { Db } from './db/db';
 import { registerCompression } from './compress';
+import { lookPages } from './look';
 import { notFound } from './notFound';
 import { demoRoutes, routeToDemo, type DemoLook } from './demo/look';
 import { redact } from './secrets/redact';
@@ -71,7 +72,12 @@ export async function buildServer(deps: ApiDeps, options: ServerOptions = {}): P
   });
 
   const hasWeb = existsSync(join(deps.config.webDir, 'index.html'));
+  const lookPage = hasWeb ? lookPages(deps.config.webDir) : () => null;
   if (hasWeb) {
+    app.addHook('preHandler', async (request, reply) => {
+      const page = request.method === 'GET' && request.url.split('?')[0] === '/' ? lookPage(request.headers.cookie) : null;
+      if (page) return reply.header('cache-control', NO_CACHE).type('text/html').send(page);
+    });
     await app.register(fastifyStatic, {
       root: deps.config.webDir,
       wildcard: true,
@@ -97,7 +103,9 @@ export async function buildServer(deps: ApiDeps, options: ServerOptions = {}): P
     const isPage = request.method === 'GET' && !isApi && (wantsHtml || !/\.[A-Za-z0-9]+$/.test(pathname));
     if (isPage && hasWeb) {
       // Client-side routes (e.g. /performance) get the app shell.
-      return reply.header('cache-control', NO_CACHE).type('text/html').sendFile('index.html');
+      const page = lookPage(request.headers.cookie);
+      reply.header('cache-control', NO_CACHE).type('text/html');
+      return page ? reply.send(page) : reply.sendFile('index.html');
     }
     return notFound(request, reply);
   });

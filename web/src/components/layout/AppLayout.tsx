@@ -12,8 +12,10 @@ import 'uplot/dist/uPlot.min.css';
 import '../ui.css';
 import { Icon, type IconName } from './icons';
 import { LogoutButton } from './LogoutButton';
+import { Mark } from './Mark';
 import { OldNumbers, PullToRefresh, RefreshButton, RefreshNote } from './Refresh';
 import { Sheet } from './Sheet';
+import { TabBar } from './TabBar';
 import { PrivacyButton, PrivacyToggle } from './Toggles';
 import { MENU_QUERY, useMedia } from './useNarrow';
 import { ViewBar } from './Views';
@@ -45,7 +47,7 @@ function groupPath(screens: Screen[], group: NavGroup): string {
 function Brand() {
   return (
     <Link to="/" className="app-brand" aria-label="WealthView">
-      <img className="app-mark" src="/logo.svg" alt="" width={29} height={13} />
+      <Mark className="app-mark" />
       <span className="app-wordmark">
         Wealth<span>View</span>
       </span>
@@ -180,14 +182,7 @@ export function AppLayout({ screens, status, controls, children }: AppLayoutProp
               </div>
             </Sheet>
           ) : null}
-          <nav className="app-tabbar" aria-label="Main">
-            {destinations().map((item) => (
-              <Link key={item} to={groupPath(screens, item)} className={item === group && !sheetOpen ? 'app-tab active' : 'app-tab'} aria-current={item === group ? 'page' : undefined}>
-                <Icon name={item} />
-                <span>{item}</span>
-              </Link>
-            ))}
-          </nav>
+          <TabBar tabs={destinations().map((name) => ({ name, path: groupPath(screens, name) }))} current={group === 'More' ? null : group} quiet={sheetOpen} />
         </>
       ) : null}
     </div>

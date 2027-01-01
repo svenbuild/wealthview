@@ -1,6 +1,7 @@
 /* Design tokens. Every color and corner radius of the web app is defined here (checked by components/styles.test.ts);
-   asset colors live in components/coins.ts. A page is black, its parts are divided by thin 1px lines; no shadows, no CSS
-   gradients. */
+   asset colors live in components/coins.ts. Who picks nothing sees a black page, its parts divided by thin 1px lines: no
+   shadows, no CSS gradients. Other colors, styles and accents are attributes of <html> (components/look.ts); what a style
+   draws beyond these values is in styles/looks.css. */
 
 /* Manrope (SIL Open Font License 1.1, see assets/fonts/OFL.txt), Latin subset, variable weight, in two files: the
    characters the app's own texts use (ASCII, the German umlauts, the punctuation and signs below), and the rest of
@@ -26,7 +27,8 @@
     U+00F7-00FB, U+00FD-00FF, U+0102, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2039-203A, U+2044, U+2122, U+2215;
 }
 
-:root {
+:root,
+[data-color='black'] {
   --bg: #000000;
   /* What lies over a page (sheets, a hovered row), then fields and buttons, then rails and pressed buttons. */
   --surface: #0f0f11;
@@ -55,8 +57,231 @@
 
   /* Soft backgrounds of a color (danger button) and the dimmed page behind a sheet. */
   --negative-soft: color-mix(in srgb, var(--negative) 14%, transparent);
-  --scrim: color-mix(in srgb, var(--bg) 72%, transparent);
+  --scrim: color-mix(in srgb, #000000 72%, transparent);
 
+  /* Under the parts of a page (the page itself in the plain style), and text on the accent. */
+  --card: var(--bg);
+  --on-accent: var(--bg);
+  /* A code for a camera: always dark on light. */
+  --qr-light: #f4f4f5;
+  --qr-dark: #000000;
+  /* For light and shade, whatever the page's color. */
+  --white: #ffffff;
+  --black: #000000;
+  --dusk: #1c1c30;
+  color-scheme: dark;
+}
+
+/* ---- Dark: gray instead of black ---- */
+[data-color='dark'] {
+  --bg: #19191c;
+  --surface: #212125;
+  --surface-2: #2c2c31;
+  --surface-3: #3b3b42;
+  --line: #313137;
+  --line-strong: #515159;
+  --text: #f1f1f3;
+  --text-2: #c0c0c7;
+  --muted: #a8a8b1;
+  --accent: #8fd3c7;
+  --positive: #6fd08c;
+  --negative: #f48484;
+  --warning: #e3c27a;
+  --data: #8db7e0;
+  --series-1: var(--data);
+  --series-2: #a9b8f0;
+  --series-3: #e3c27a;
+  --series-4: #d9a3c9;
+  --series-5: #9fd18b;
+  --series-6: #e8a87c;
+  --negative-soft: color-mix(in srgb, var(--negative) 14%, transparent);
+  --scrim: color-mix(in srgb, #000000 62%, transparent);
+  --card: var(--bg);
+  --on-accent: var(--bg);
+  color-scheme: dark;
+}
+
+/* ---- Light: the same colors, darker, so they read on white ---- */
+[data-color='light'] {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f1f1f4;
+  --surface-3: #e1e1e6;
+  --line: #e7e7eb;
+  --line-strong: #c2c2ca;
+  --text: #17171b;
+  --text-2: #43434b;
+  --muted: #5e5e67;
+  --accent: #0d685d;
+  --positive: #146c34;
+  --negative: #b32733;
+  --warning: #754b00;
+  --data: #2562a3;
+  --series-1: var(--data);
+  --series-2: #5661c2;
+  --series-3: #8a6100;
+  --series-4: #a04a88;
+  --series-5: #3b7a2b;
+  --series-6: #9b4510;
+  --negative-soft: color-mix(in srgb, var(--negative) 10%, transparent);
+  --scrim: color-mix(in srgb, #1c1c22 38%, transparent);
+  --card: var(--bg);
+  --on-accent: #ffffff;
+  color-scheme: light;
+}
+
+/* ---- The accent: one hue (and how strong it is) for both the light and the dark tone ---- */
+:root,
+[data-accent='mint'] {
+  --hue: 184;
+  --tint: 1;
+}
+[data-accent='cyan'] {
+  --hue: 222;
+  --tint: 1.25;
+}
+[data-accent='blue'] {
+  --hue: 256;
+  --tint: 1.45;
+}
+[data-accent='indigo'] {
+  --hue: 281;
+  --tint: 1.5;
+}
+[data-accent='violet'] {
+  --hue: 307;
+  --tint: 1.55;
+}
+[data-accent='pink'] {
+  --hue: 345;
+  --tint: 1.5;
+}
+[data-accent='silver'] {
+  --hue: 260;
+  --tint: 0.12;
+}
+[data-accent]:not([data-accent='mint']) {
+  --accent: oklch(0.82 calc(0.068 * var(--tint)) var(--hue));
+}
+[data-accent][data-color='light']:not([data-accent='mint']) {
+  --accent: oklch(0.465 calc(0.085 * var(--tint)) var(--hue));
+}
+
+/* ---- Material You: surfaces in tones of the accent ---- */
+[data-style='material'] {
+  --bg: oklch(0.2 calc(0.011 * var(--tint)) var(--hue));
+  --card: oklch(0.252 calc(0.012 * var(--tint)) var(--hue));
+  --surface: oklch(0.262 calc(0.013 * var(--tint)) var(--hue));
+  --surface-2: oklch(0.318 calc(0.016 * var(--tint)) var(--hue));
+  --surface-3: oklch(0.385 calc(0.02 * var(--tint)) var(--hue));
+  --line: oklch(0.32 calc(0.014 * var(--tint)) var(--hue));
+  --line-strong: oklch(0.5 calc(0.02 * var(--tint)) var(--hue));
+  --text: oklch(0.94 calc(0.006 * var(--tint)) var(--hue));
+  --text-2: oklch(0.84 calc(0.014 * var(--tint)) var(--hue));
+  --muted: oklch(0.77 calc(0.016 * var(--tint)) var(--hue));
+  --accent: oklch(0.84 calc(0.085 * var(--tint)) var(--hue));
+  --on-accent: oklch(0.27 calc(0.045 * var(--tint)) var(--hue));
+  --tonal: oklch(0.38 calc(0.045 * var(--tint)) var(--hue));
+  --on-tonal: oklch(0.93 calc(0.035 * var(--tint)) var(--hue));
+  --menu: oklch(0.33 calc(0.018 * var(--tint)) var(--hue));
+  --bar: oklch(0.262 calc(0.014 * var(--tint)) var(--hue));
+}
+[data-style='material'][data-color='black'] {
+  --bg: #000000;
+  --card: oklch(0.185 calc(0.012 * var(--tint)) var(--hue));
+  --surface: oklch(0.2 calc(0.013 * var(--tint)) var(--hue));
+  --surface-2: oklch(0.265 calc(0.016 * var(--tint)) var(--hue));
+  --surface-3: oklch(0.34 calc(0.02 * var(--tint)) var(--hue));
+  --line: oklch(0.28 calc(0.014 * var(--tint)) var(--hue));
+  --menu: oklch(0.27 calc(0.018 * var(--tint)) var(--hue));
+  --bar: oklch(0.185 calc(0.014 * var(--tint)) var(--hue));
+}
+[data-style='material'][data-color='light'] {
+  --bg: oklch(0.945 calc(0.013 * var(--tint)) var(--hue));
+  --card: oklch(0.99 calc(0.003 * var(--tint)) var(--hue));
+  --surface: oklch(0.965 calc(0.009 * var(--tint)) var(--hue));
+  --surface-2: oklch(0.915 calc(0.017 * var(--tint)) var(--hue));
+  --surface-3: oklch(0.865 calc(0.022 * var(--tint)) var(--hue));
+  --line: oklch(0.89 calc(0.014 * var(--tint)) var(--hue));
+  --line-strong: oklch(0.66 calc(0.02 * var(--tint)) var(--hue));
+  --text: oklch(0.21 calc(0.012 * var(--tint)) var(--hue));
+  --text-2: oklch(0.38 calc(0.018 * var(--tint)) var(--hue));
+  --muted: oklch(0.47 calc(0.018 * var(--tint)) var(--hue));
+  --accent: oklch(0.46 calc(0.085 * var(--tint)) var(--hue));
+  --on-accent: #ffffff;
+  --positive: #0f6029;
+  --negative: #a51f2b;
+  --tonal: oklch(0.885 calc(0.05 * var(--tint)) var(--hue));
+  --on-tonal: oklch(0.29 calc(0.055 * var(--tint)) var(--hue));
+  --menu: oklch(0.985 calc(0.005 * var(--tint)) var(--hue));
+  --bar: oklch(0.915 calc(0.017 * var(--tint)) var(--hue));
+}
+
+/* ---- Liquid Glass: colored light behind the page, parts that let it through ---- */
+[data-style='glass'] {
+  --ink: #ffffff;
+  --glow-1: oklch(0.46 calc(0.09 * var(--tint)) var(--hue));
+  --glow-2: oklch(0.42 0.12 275);
+  --glow-3: oklch(0.42 0.1 330);
+  --glow: 0.62;
+  --card: color-mix(in srgb, #ffffff 7%, transparent);
+  --surface: #1d1e24;
+  --menu: #2c2e37;
+  --surface-2: color-mix(in srgb, #ffffff 11%, transparent);
+  --surface-3: color-mix(in srgb, #ffffff 19%, transparent);
+  --line: color-mix(in srgb, #ffffff 10%, transparent);
+  --line-strong: color-mix(in srgb, #ffffff 24%, transparent);
+  --text-2: #d6d6de;
+  --muted: #b9b9c4;
+  --positive: #7fdc9b;
+  --negative: #ff9b9b;
+  --edge: #ffffff;
+  --shade: #000000;
+  /* What the glass is made of: its own color, at least how much of it, and how far it darkens what lies behind. */
+  --pane: #15161b;
+  --least-fill: 0%;
+  --pane-light: var(--glass-dim);
+}
+[data-style='glass'][data-color='black'] {
+  --menu: #23252c;
+  --surface: #131418;
+  --glow: 0.5;
+  --card: color-mix(in srgb, #ffffff 6%, transparent);
+  --pane: #0b0c0f;
+}
+[data-style='glass'][data-color='dark'] {
+  --positive: #97e8ae;
+  --negative: #ffaeae;
+  --muted: #c4c4ce;
+  --bg: #1a1b21;
+}
+[data-style='glass'][data-color='light'] {
+  --bg: #eceef4;
+  --ink: #000000;
+  --glow-1: oklch(0.86 calc(0.085 * var(--tint)) var(--hue));
+  --glow-2: oklch(0.86 0.07 275);
+  --glow-3: oklch(0.89 0.06 340);
+  --glow: 0.9;
+  --card: color-mix(in srgb, #ffffff 66%, transparent);
+  --surface: #f6f7fa;
+  --menu: #fbfbfd;
+  --surface-2: color-mix(in srgb, #1c1c30 7%, transparent);
+  --surface-3: color-mix(in srgb, #1c1c30 15%, transparent);
+  --line: color-mix(in srgb, #1c1c30 10%, transparent);
+  --line-strong: color-mix(in srgb, #1c1c30 26%, transparent);
+  --text-2: #3b3b44;
+  --muted: #4f4f5a;
+  --positive: #0f6029;
+  --negative: #a51f2b;
+  --warning: #6a4300;
+  --data: #1f5a99;
+  --series-6: #8c3c0b;
+  --pane: #ffffff;
+  --least-fill: 46%;
+  --pane-light: 1.12;
+}
+
+:root {
   --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 
@@ -98,9 +323,41 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --nav-width: 220px;
-  --tab-bar-height: 58px;
+  --tab-bar-height: 52px;
   /* Where toasts sit: above the tab bar on phones. */
   --toast-bottom: 24px;
+}
+
+/* ---- The corners of the styles ---- */
+[data-style='material'] {
+  --radius-small: 8px;
+  --radius-medium: 16px;
+  --radius-large: 28px;
+  --radius-card: 24px;
+  --radius-inner: 5px;
+  --radius-menu: 20px;
+  --radius-option: 15px;
+  --radius-check: 6px;
+  --tab-bar-height: 58px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+[data-style='glass'] {
+  --radius-small: 10px;
+  --radius-medium: 16px;
+  --radius-large: 34px;
+  --radius-card: 26px;
+  --radius-inner: 26px;
+  --radius-menu: 20px;
+  --radius-option: 15px;
+  --radius-check: 6px;
+  --tab-bar-height: 58px;
+  /* How strong the glass is: set by the sliders (components/look.ts), these are their starting places. */
+  --glass-blur: 2.6px;
+  --glass-fill: 34%;
+  --glass-dim: 0.62;
+  --glass-shine: 0.6;
+  /* Overshoots a little and comes back, like something soft. */
+  --spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
 }
 
 @media (max-width: 900px) {

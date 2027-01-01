@@ -1,6 +1,7 @@
 // Overview: everything that matters at a glance, without a tap. The net worth (its currency is a switch) with today's
 // change and the change of the picked range, the chart with the gain of every range under it, the coins (or sources)
 // with their share, value and move since yesterday, and all key figures. First run (no source yet): one card that leads to the sources.
+import { onPage } from '../../components/look';
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router';
 import { isFuturesPosition, PRESET_RANGES, TRANSIT_SOURCE_ID, type AllocationRow, type BarRow, type DisplayCurrency, type OverviewResponse, type PresetRange, type RangeKey, type RangeQuery, type SourceDto, type ViewGroup, type ViewItem, type Warning } from '@wealthview/shared';
@@ -281,7 +282,7 @@ interface RowsProps {
   kinds: Map<string, SourceDto['kind']>;
 }
 
-const rowStyle = (index: number, color: string, share: number | null) => ({ '--row': index, '--share': Math.max(0, Math.min(1, share ?? 0)), '--coin': color }) as CSSProperties;
+const rowStyle = (index: number, color: string, share: number | null) => ({ '--row': index, '--share': Math.max(0, Math.min(1, share ?? 0)), '--coin': onPage(color) }) as CSSProperties;
 const sourceColor = (index: number) => `var(${seriesVar(index)})`;
 
 const itemOfRow = (row: AllocationRow): ViewItem => (row.account ? (row.key as ViewItem) : `asset:${row.key}`);

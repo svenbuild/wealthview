@@ -37,6 +37,10 @@
   width: 29px;
   height: 13px;
 }
+/* The marker of the bar at the bottom: only the other styles show one (styles/looks.css). */
+.app .tab-drop {
+  display: none;
+}
 .app .app-wordmark {
   font-size: var(--font-sm);
   font-weight: 700;
@@ -291,8 +295,6 @@
   border-radius: 0;
   background: none;
   color: var(--muted);
-  font-size: var(--font-2xs);
-  font-weight: 600;
 }
 .app .app-tab .icon {
   transition: transform var(--motion-slow) var(--ease);
@@ -1095,6 +1097,9 @@
 .app .range-pills button > small {
   font-size: var(--font-2xs);
   font-weight: 600;
+}
+/* Quieter than the name over it; on other colors than black that would be too faint. */
+:root:is([data-color='black'], :not([data-color])):not([data-style]) .app .range-pills button:not([aria-pressed='true']) > small {
   opacity: 0.8;
 }
 .app .range-pills button[aria-pressed='true'] {
@@ -1104,9 +1109,6 @@
   .app .range-pills button:hover {
     color: var(--text);
   }
-}
-.app .range-pills button[aria-pressed='true'] > small {
-  opacity: 1;
 }
 .app .show-all {
   margin: var(--space-3) var(--space-4) 0 0;
@@ -1256,7 +1258,7 @@
 .app .calendar-day.end {
   background: var(--accent);
   font-weight: 700;
-  color: var(--bg);
+  color: var(--on-accent);
 }
 .app .calendar-day.first {
   border-radius: var(--radius-medium) 0 0 var(--radius-medium);
@@ -1319,6 +1321,10 @@
   font-size: calc(var(--logo-size) * 0.4);
   font-weight: 700;
   line-height: 1;
+}
+/* The colors are made for a dark page. */
+:root[data-color='light'] .app :is(.asset-icon-letters, .source-logo-letters) {
+  color: color-mix(in srgb, var(--asset) 45%, var(--text));
 }
 .app .source-logo-letters::before {
   content: attr(data-letters);
@@ -1466,7 +1472,7 @@
 }
 .app .holdings-head > button.primary {
   min-height: var(--control-small);
-  color: var(--bg);
+  color: var(--on-accent);
 }
 .app .holdings-head select {
   min-height: 44px;
@@ -2922,6 +2928,11 @@
 }
 .app .rest {
   border-top: 1px solid var(--line);
+}
+/* Its sign and its name stand under those of the rows with bars. */
+.app .list-row.rest {
+  grid-template-columns: 24px minmax(72px, 1fr) minmax(0, auto);
+  gap: var(--space-2);
 }
 .app .month-pick {
   display: flex;

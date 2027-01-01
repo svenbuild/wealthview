@@ -365,62 +365,6 @@
 .app .plan-slide .field-error {
   grid-column: 1 / -1;
 }
-.app .slider {
-  --thumb: 28px;
-  position: relative;
-  height: 44px;
-  padding: 0 calc(var(--thumb) / 2);
-}
-.app .slider::before,
-.app .slider > i {
-  content: '';
-  position: absolute;
-  top: 19px;
-  height: 6px;
-  border-radius: var(--radius-full);
-  background: var(--surface-3);
-}
-.app .slider::before {
-  inset-inline: 0;
-}
-/* The rail is as long as the way of the thumb's middle. */
-.app .slider > i {
-  position: relative;
-  display: block;
-  box-sizing: content-box;
-  margin-left: calc(var(--thumb) / -2);
-  padding-right: calc(var(--thumb) / 2);
-  background: var(--accent);
-}
-.app .slider input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  appearance: none;
-  cursor: pointer;
-  /* Up and down still scrolls the sheet. */
-  touch-action: pan-y;
-}
-.app .slider input::-webkit-slider-thumb {
-  appearance: none;
-  width: var(--thumb);
-  height: var(--thumb);
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--accent);
-}
-.app .slider input::-moz-range-thumb {
-  width: var(--thumb);
-  height: var(--thumb);
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--accent);
-}
 .app .plan-switch {
   display: flex;
   align-items: center;

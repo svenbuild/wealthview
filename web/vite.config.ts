@@ -53,7 +53,7 @@ export default defineConfig({
         // - charts: the chart parts built on it.
         // - ui: the shell and the parts the signed-in pages share (not the two charts only one page draws). The login
         //   page loads none of it.
-        // - base: what the start of the app needs besides its entry file (the API client and the route table).
+        // - base: what the start of the app needs besides its entry file (the API client, the route table and the look).
         // Each page is its own file (routes.tsx).
         codeSplitting: {
           // A group holds exactly the modules named here; what they import is placed on its own.
@@ -62,8 +62,8 @@ export default defineConfig({
             { name: 'vendor', test: /[\\/]node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
             { name: 'uplot', test: /[\\/]node_modules[\\/]uplot[\\/].*\.js$/ },
             { name: 'charts', test: /[\\/]src[\\/]components[\\/]charts[\\/](uplot|TimeChart|ChartFrame|zoom|markers|widest|MonthBars)\./ },
-            { name: 'ui', test: /[\\/]uPlot\.min\.css|[\\/]src[\\/](shell\.tsx|assets[\\/]sources[\\/]|api[\\/](ahead|currency|query|useApi|polling)|components[\\/](?!layout[\\/](Loading|SystemScreen)\.|charts[\\/](Donut|Heatmap)\.))/ },
-            { name: 'base', test: /[\\/]shared[\\/]src[\\/]|[\\/]src[\\/]api[\\/](client|cache|displayQuery|early)\.|[\\/]vite[\\/]preload-helper/ },
+            { name: 'ui', test: /[\\/]uPlot\.min\.css|[\\/]src[\\/](shell\.tsx|assets[\\/]sources[\\/]|api[\\/](ahead|currency|query|useApi|polling)|components[\\/](?!(look|deviceSwitch)\.|layout[\\/](Loading|SystemScreen|Mark|refract)\.|charts[\\/](Donut|Heatmap)\.))/ },
+            { name: 'base', test: /[\\/]shared[\\/]src[\\/]|[\\/]src[\\/]api[\\/](client|cache|displayQuery|early)\.|[\\/]src[\\/]components[\\/](look|deviceSwitch|layout[\\/]Mark)\.|[\\/]vite[\\/]preload-helper/ },
           ],
         },
       },

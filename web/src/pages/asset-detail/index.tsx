@@ -15,6 +15,7 @@ import { accountLink, assetPath } from '../../components/assetPath';
 import { BarRows } from '../../components/bars/BarRows';
 import { useLogScale } from '../../components/charts/scale';
 import { TimeChart, type TradeMarker } from '../../components/charts/TimeChart';
+import { onPage } from '../../components/look';
 import { assetColor } from '../../components/coins';
 import { Counted } from '../../components/Counted';
 import { formatLongDay, formatShortDay } from '../../components/format';
@@ -164,7 +165,7 @@ function AssetDetailContent({ data, range, waiting }: { data: AssetDetailRespons
   const logScale = useLogScale();
   const currency = data.currency;
   const { asset, fund } = data;
-  const color = assetColor(asset.symbol);
+  const color = onPage(assetColor(asset.symbol));
   const markers = useMemo<TradeMarker[]>(
     () => data.markers.map((marker) => ({ day: marker.time.slice(0, 10), side: marker.side, quantity: marker.quantity, price: marker.price })),
     [data.markers],
@@ -326,7 +327,7 @@ function MoneyContent({ data, range, waiting }: { data: AssetDetailResponse; ran
           {foreign ? <p className="hero-change">{own(asset.quantity)}</p> : null}
         </div>
         <div className="hero-chart">
-          <TimeChart data={data.quantityChart} format="number" currency={currency} height={height} color={assetColor(asset.symbol)} />
+          <TimeChart data={data.quantityChart} format="number" currency={currency} height={height} color={onPage(assetColor(asset.symbol))} />
         </div>
         {range}
         <Figures

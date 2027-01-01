@@ -49,11 +49,11 @@
   width: 184px;
   height: 184px;
   /* Light square behind dark modules: cameras need dark on light. */
-  background: var(--text);
+  background: var(--qr-light);
   border-radius: var(--radius-medium);
 }
 .manage .qr-dark {
-  fill: var(--bg);
+  fill: var(--qr-dark);
 }
 .manage .tf-key-box {
   display: grid;

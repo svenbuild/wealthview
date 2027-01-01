@@ -47,9 +47,9 @@ export function Spending({ data, month, shops, onShops, onChanged }: { shops: nu
         linkTo={(row) => `/transactions?${new URLSearchParams(filterOf(row.key))}`}
         empty="No spending this month"
       />
-      {shops > 0 ? <ListRow className="rest" icon={<WayIcon name="More" />} title={shops === 1 ? '1 shop to sort' : `${shops} shops to sort`} sub="Tell WealthView once what it is" onClick={onShops} /> : null}
+      {shops > 0 ? <ListRow className="rest" icon={<WayIcon name="More" size={24} />} title={shops === 1 ? '1 shop to sort' : `${shops} shops to sort`} sub="Tell WealthView once what it is" onClick={onShops} /> : null}
       {Math.abs(month.invested) >= 0.005 ? (
-        <ListRow className="rest" icon={<WayIcon name="Investments" />} title={month.invested > 0 ? 'Invested' : 'Withdrawn from investments'} sub="Not counted as spending" end={<Value value={Math.abs(month.invested)} format="money" currency={currency} />} />
+        <ListRow className="rest" icon={<WayIcon name="Investments" size={24} />} title={month.invested > 0 ? 'Invested' : 'Withdrawn from investments'} sub="Not counted as spending" end={<Value value={Math.abs(month.invested)} format="money" currency={currency} />} />
       ) : null}
       {editing ? <CategoriesSheet categories={categories} onClose={() => setEditing(false)} onChanged={onChanged} /> : null}
     </Section>

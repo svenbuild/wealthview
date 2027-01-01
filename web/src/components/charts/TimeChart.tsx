@@ -5,6 +5,7 @@ import { useCallback, useMemo, useRef, type ReactNode } from 'react';
 import type uPlot from 'uplot';
 import type { DisplayCurrency, TimeSeries } from '@wealthview/shared';
 import { formatCount, formatLongDay, formatNumber, formatQuantity, formatValue, type ValueFormat } from '../format';
+import { useLook } from '../look';
 import { useAmountsHidden } from '../privacy';
 import { ChartFrame, type Readout, type ReadoutItem } from './ChartFrame';
 import { bucketOf, drawTrades, type Trade, type TradeGroup, type TradeMarker } from './markers';
@@ -66,6 +67,7 @@ export function TimeChart({
 }: TimeChartProps) {
   // Privacy mode rebuilds the chart without amount labels on its axis.
   const hidden = useAmountsHidden();
+  const look = useLook();
   // Written on every drawing (also each frame of a zoom), read when the readout renders: a ref, not state.
   const tradeLayout = useRef<TradeLayout | null>(null);
   const chart = useMemo(() => {
@@ -97,7 +99,8 @@ export function TimeChart({
     // A single day: half a day on each side, so the axis shows that day and not some years around it.
     if (x.length === 1) options.scales!.x = { time: true, range: () => [x[0]! - 43200, x[0]! + 43200] };
     return { config: { options, data: [x, ...values] as uPlot.AlignedData }, trades };
-  }, [data, height, format, currency, dashed, markers, color, hidden, logScale]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the colors are read from the page
+  }, [data, height, format, currency, dashed, markers, color, hidden, logScale, look]);
 
   const readoutAt = useCallback(
     (index: number): Readout => {

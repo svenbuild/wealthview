@@ -24,6 +24,7 @@ import { AiSection } from './Ai';
 import { CoingeckoKey } from './Coingecko';
 import { AssetPrice, PriceOrigin, type PriceFields } from './AssetPrice';
 import { SettingRow, SettingsGroup } from './Groups';
+import { LookSection } from './Look';
 import { MasterKey } from './MasterKey';
 import { PhoneSection } from './Phone';
 import './settings.css';
@@ -115,6 +116,7 @@ export default function SettingsPage() {
       <PageHeader title="Settings" />
       <div className="settings">
         <div>
+        <LookSection />
         <SettingsGroup title="Display">
           <SettingRow label="Currency" info={`Every page shows money in this currency. ${MIXED_NOTE}.`}>
             <CurrencyToggle value={mode} onChange={setMode} note={false} />

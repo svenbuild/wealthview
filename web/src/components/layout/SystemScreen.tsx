@@ -1,5 +1,6 @@
 // Full-screen message outside the app shell (update required, an unexpected error): one card like the login card,
 // with the logo mark, a sentence-case heading, plain text and the one action.
+import { Mark } from './Mark';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 interface SystemScreenProps {
@@ -13,7 +14,7 @@ export function SystemScreen({ title, children, className }: SystemScreenProps) 
   return (
     <div className="center-screen">
       <main className={`panel ${className ?? ''}`.trim()}>
-        <img className="panel-mark" src="/logo.svg" alt="" width={44} height={20} />
+        <Mark className="panel-mark" />
         <h1>{title}</h1>
         {children}
       </main>

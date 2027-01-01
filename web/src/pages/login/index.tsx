@@ -1,4 +1,5 @@
 // Login (DESIGN.md 5): the password; with two-factor login on, a code step follows.
+import { Mark } from '../../components/layout/Mark';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { isHomeHost, MAX_PASSWORD_LENGTH } from '@wealthview/shared';
@@ -50,7 +51,7 @@ export function LoginFrame({ children }: { children: ReactNode }) {
       </svg>
       <main className="login-card">
         <div className="login-head">
-          <img className="login-mark" src="/logo.svg" alt="" />
+          <Mark className="login-mark" />
           <h1 className="login-brand">
             Wealth<em>View</em>
           </h1>

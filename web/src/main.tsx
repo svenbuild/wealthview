@@ -5,6 +5,7 @@ import { BrowserRouter, matchPath } from 'react-router';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/controls.css';
+import { pickedStyle, startLook } from './components/look';
 import { startBoot } from './api/boot';
 import { startNumbers } from './api/early';
 import { App, loadGate, loadShell } from './app';
@@ -20,6 +21,8 @@ import { isAndroidShell } from './update/apkUpdater';
 // it had arrived.
 const screen = SCREENS.find((item) => matchPath(item.path, window.location.pathname));
 const scripts: Promise<unknown>[] = [];
+startLook();
+if (pickedStyle.get() !== 'plain') scripts.push(import('./styles/looks.css'));
 if (screen) scripts.push(LOAD_PAGE[screen.id]!());
 if (screen?.auth) {
   startBoot();

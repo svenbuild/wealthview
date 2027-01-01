@@ -2,6 +2,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router';
 import { useGlidingLocation } from './components/layout/glide';
 import { Loading } from './components/layout/Loading';
+import { useLook } from './components/look';
 import { MENU_QUERY } from './components/layout/useNarrow';
 import { part } from './part';
 import { PAGES } from './routes';
@@ -25,6 +26,8 @@ function NotFound() {
 }
 
 export function App() {
+  // Another look: everything that picks a color in a script draws again.
+  useLook();
   // The keyboard can shrink only the visible area, or the whole window. Keep the field above it and the tabs.
   useEffect(() => {
     const viewport = window.visualViewport;

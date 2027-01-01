@@ -1,5 +1,6 @@
 // Design rule check: no shadows and no CSS gradients in any web stylesheet or in the inline styles of components and
-// pages (the soft fill under a chart line is drawn on the canvas and is allowed). Corner radii must come from the
+// pages (the soft fill under a chart line is drawn on the canvas and is allowed). Only the styles a user can pick draw
+// with them, in styles/looks.css, every rule of it under the attribute of its style, and their small pictures in the settings. Corner radii must come from the
 // radius tokens of styles/tokens.css (or be 0), so every page uses the same few corner sizes. Colors are written
 // only in styles/tokens.css and, for the asset colors, components/coins.ts: everything else uses the tokens (no hex,
 // rgb() or hsl() values). Every font size is one of the type scale tokens (--font-*), so no page grows its own sizes.
@@ -9,6 +10,9 @@ import { describe, expect, it } from 'vitest';
 
 const WEB_SRC = join(__dirname, '..');
 const TOKENS_FILE = join(WEB_SRC, 'styles', 'tokens.css');
+const LOOKS_FILE = join(WEB_SRC, 'styles', 'looks.css');
+/** Where shadows and gradients may stand. */
+const SHADOW_FILES = [LOOKS_FILE, join(WEB_SRC, 'pages', 'settings', 'settings.css')];
 /** The only files that may write colors as hex values. */
 const COLOR_FILES = [TOKENS_FILE, join(WEB_SRC, 'components', 'coins.ts')];
 
@@ -31,7 +35,7 @@ function radiusTokens(text: string): string[] {
 /** A radius value is allowed when every part of it is 0 or one of the tokens. */
 function allowedRadius(value: string, tokens: string[]): boolean {
   const plain = value.replace(/^['"]|['"]$/g, '').trim();
-  return plain.split(/[\s/]+/).every((part) => /^0(px)?$/.test(part) || tokens.some((token) => part === `var(${token})`));
+  return plain.split(/[\s/]+/).every((part) => /^(0(px)?|inherit)$/.test(part) || tokens.some((token) => part === `var(${token})`));
 }
 
 /** Shadows, gradients and corner radii not taken from the tokens in a style text. */
@@ -104,7 +108,7 @@ describe('design rules', () => {
     expect(styleProblems('.a { border-radius: 0; } .b { border: 1px solid; }', tokens)).toEqual([]);
     expect(styleProblems('.a { border-radius: var(--radius-small) 0 0 var(--radius-small); }', tokens)).toEqual([]);
     expect(styleProblems('.a { border-top-left-radius: var(--radius-medium); }', tokens)).toEqual([]);
-    expect(styleProblems('.a { border-radius: inherit; }', tokens)).toEqual(['border-radius: inherit']);
+    expect(styleProblems('.a { border-radius: inherit; }', tokens)).toEqual([]);
     expect(styleProblems('.a { border-radius: var(--radius-small)\n    4px; }', tokens)).toEqual(['border-radius: var(--radius-small)\n    4px']);
     expect(styleProblems('.a { BORDER-RADIUS: 4px; }', tokens)).toEqual(['BORDER-RADIUS: 4px']);
     expect(styleProblems("style={{ 'borderRadius': 6 }}", tokens)).toEqual(['borderRadius: 6']);
@@ -118,8 +122,16 @@ describe('design rules', () => {
     expect(definedTokens.length).toBeGreaterThan(0);
     const files = sourceFiles(WEB_SRC);
     expect(files.some((path) => path.endsWith('ui.css'))).toBe(true);
-    const problems = files.flatMap((path) => styleProblems(readFileSync(path, 'utf8'), definedTokens).map((problem) => `${path}: ${problem}`));
+    const problems = files.flatMap((path) => styleProblems(readFileSync(path, 'utf8'), definedTokens).filter((problem) => !(SHADOW_FILES.includes(path) && /^(shadow|gradient)$/.test(problem))).map((problem) => `${path}: ${problem}`));
     expect(problems).toEqual([]);
+  });
+
+  it('a style changes nothing where it is not picked', () => {
+    const css = withoutComments(readFileSync(LOOKS_FILE, 'utf8')).replace(/@keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*[^}]*\}/g, '');
+    const selectors = [...css.matchAll(/([^{}]+)\{/g)].map((match) => match[1]!.trim()).filter((selector) => !selector.startsWith('@'));
+    expect(selectors.length).toBeGreaterThan(100);
+    // The glass has parts of its own that are drawn only with it.
+    expect(selectors.filter((selector) => !/^(:root\[data-style|\.glass-)/.test(selector))).toEqual([]);
   });
 
   it('every stylesheet closes its blocks', () => {
