@@ -2,6 +2,7 @@
 // filter on the overview. In memory only: opening the app always shows everything. The saved views come with the app's
 // start answer and are the same on every device.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router';
 import { sameView, type AnalyticsBase, type SavedView, type ViewFilter, type ViewGroup, type ViewItem, type ViewsResponse } from '@wealthview/shared';
 import { useBoot } from './boot';
 import { apiRequest } from './client';
@@ -10,6 +11,9 @@ import { useReloadOnRefresh } from './refresh';
 export const ALL_VIEW: ViewFilter = { group: null, without: [] };
 
 export const GROUP_NAMES: Record<ViewGroup, string> = { crypto: 'Crypto', bank: 'Bank', funds: 'Invest' };
+
+/** A link to the bookings of a category, an account or a kind means all of them, whatever view is shown. */
+const OF_EVERYTHING = /[?&](category|account|kind)=/;
 
 /** Away for this long, coming back counts as opening the app again. */
 const FORGET_MS = 10 * 60_000;
@@ -30,6 +34,14 @@ export function ViewProvider({ children }: { children: ReactNode }) {
   const [views, setViews] = useState(boot.views);
   const [shown, setShown] = useState<Pick<ViewState, 'view' | 'labels'>>({ view: ALL_VIEW, labels: {} });
   const show = useCallback((view: ViewFilter, labels: ViewState['labels'] = {}) => setShown((before) => ({ view, labels: { ...before.labels, ...labels } })), []);
+  const { pathname, search, key } = useLocation();
+  const [been, setBeen] = useState({ pathname, keys: [key] });
+  const isNew = !been.keys.includes(key);
+  // While rendering: the list never asks for the old view first. Not on the way back, and not for a filter picked in the list.
+  if (isNew || pathname !== been.pathname) {
+    setBeen({ pathname, keys: isNew ? [...been.keys, key] : been.keys });
+    if (isNew && pathname !== been.pathname && pathname === '/transactions' && OF_EVERYTHING.test(search)) setShown((before) => ({ ...before, view: ALL_VIEW }));
+  }
   // A source added meanwhile can bring a new group, another device a new view.
   useReloadOnRefresh(useCallback(() => void apiRequest('views').then(setViews, () => {}), []));
   useEffect(() => {

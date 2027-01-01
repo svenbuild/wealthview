@@ -94,7 +94,7 @@ export default function TransactionsPage() {
       sources={sources.data?.sources ?? []}
       assets={settings.data?.assets ?? []}
       kinds={kinds}
-      categories={withBank ? (categories.data?.categories ?? []) : []}
+      categories={withBank || filters.category ? (categories.data?.categories ?? []) : []}
       kindLabels={view.group === 'bank' ? BANK_KIND_LABELS : KIND_LABELS}
       onChange={changeFilter}
     />

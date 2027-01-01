@@ -62,6 +62,28 @@ describe('money page', () => {
     expect(screen.getByRole('link', { name: 'Food and drink' }).getAttribute('href')).toBe('/transactions?category=food&from=2026-02-01&to=2026-02-28');
   });
 
+  it('shows those bookings also when another view was picked before', async () => {
+    const calls = stubApi((call) => (call.name === 'money' ? data : undefined));
+    const { container } = await renderApp('/');
+    const nav = (name: string) => fireEvent.click(screen.getAllByRole('link', { name })[0]!);
+    const pressed = () => container.querySelector('.views [aria-pressed="true"]')?.textContent;
+    fireEvent.click(screen.getByRole('button', { name: 'Crypto' }));
+    await waitFor(() => expect(pressed()).toBe('Crypto'));
+    nav('Transactions');
+    await waitFor(() => expect(callsOf(calls, 'operations').at(-1)?.query.get('group')).toBe('crypto'));
+    nav('Money');
+    const before = callsOf(calls, 'operations').length;
+    fireEvent.click(await screen.findByRole('link', { name: 'Food and drink' }));
+    await waitFor(() => expect(callsOf(calls, 'operations').length).toBeGreaterThan(before));
+    const asked = callsOf(calls, 'operations').slice(before).map((call) => [call.query.get('category'), call.query.get('group')]);
+    expect(asked).toEqual(asked.map(() => ['food', null]));
+    expect(pressed()).toBe('All');
+    // Picked there by hand, the filter that empties the list stays in sight.
+    fireEvent.click(screen.getByRole('button', { name: 'Crypto' }));
+    await waitFor(() => expect(callsOf(calls, 'operations').at(-1)!.query.get('group')).toBe('crypto'));
+    expect(await screen.findByRole('combobox', { name: 'Spent on' })).toBeTruthy();
+  });
+
   it('asks what the shops are the app does not know: a category, or words', async () => {
     const shops = [{ entryId: 'a', name: 'Praxis Neu', day: '2026-03-02', amount: 85, text: null }, { entryId: 'b', name: 'Laden Xy', day: '2026-03-01', amount: 40, text: 'Geschenk' }];
     const calls = stubApi((call) => (call.name === 'money' ? data : call.name === 'unknownShops' ? { shops, categories: data.categories, words: true } : call.name === 'answerShop' ? { name: 'Praxis Neu', category: { id: 'own1', name: 'Health', own: true } } : undefined));
