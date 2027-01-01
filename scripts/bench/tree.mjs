@@ -20,6 +20,8 @@ export async function bundle(script, tree, outFile) {
     format: 'esm',
     target: 'node24',
     external,
+    // As in server/build.mjs.
+    banner: { js: "import { createRequire as __createRequire } from 'node:module';const require = __createRequire(import.meta.url);" },
     alias: { '@tree': resolve(tree), '@wealthview/shared': join(resolve(tree), 'shared/src/index.ts') },
     logLevel: 'warning',
   });
