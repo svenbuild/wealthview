@@ -29,7 +29,7 @@ const CURRENCY_MOCKS = [
 ] as const;
 /** Routes with market prices: a third file for the mixed mode (prices in USD, amounts in CHF), named `<route>.MIXED`. */
 const MIXED_MOCKS = ['overview', 'assets', 'assetDetail'] as const;
-const SINGLE_MOCKS = ['sources', 'connectors', 'reconciliation', 'settings', 'androidManifest', 'twoFactor', 'logos', 'manualOptions', 'categories', 'plan', 'unknownShops'] as const;
+const SINGLE_MOCKS = ['sources', 'connectors', 'reconciliation', 'settings', 'androidManifest', 'twoFactor', 'security', 'logos', 'manualOptions', 'categories', 'plan', 'unknownShops'] as const;
 
 /** The asset of the asset detail mock. */
 const DETAIL_ASSET = 'BTC';

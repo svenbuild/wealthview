@@ -13,9 +13,10 @@ import { createTestServer } from '../testServer';
 import { PASSWORD_HASH_SETTING, setPassword } from './cliPassword';
 import { authPlugin, CONTENT_SECURITY_POLICY } from './index';
 import { DEVICE_COOKIE } from './device';
+import { SESSION_MS } from './lock';
 import { hashPassword } from './password';
 import type * as PasswordModule from './password';
-import { COOKIE_NAME, createSession, EXTEND_AFTER_MS, hashSessionId, SESSION_MS } from './sessions';
+import { COOKIE_NAME, createSession, EXTEND_AFTER_MS, hashSessionId } from './sessions';
 import { cookieOf } from './testSession';
 import { LoginThrottle, MAX_ATTEMPTS } from './throttle';
 
@@ -170,7 +171,7 @@ describe('session check', () => {
     expect((await app.inject({ url: '/api/health' })).statusCode).toBe(200);
     expect((await app.inject({ method: 'HEAD', url: '/api/health' })).statusCode).toBe(200);
     const publicNames = (Object.keys(API_ROUTES) as RouteName[]).filter((name) => API_ROUTES[name].public);
-    expect(publicNames.sort()).toEqual(['accountFeed', 'bankCallback', 'health', 'login', 'loginCode', 'planFeed', 'setup']);
+    expect(publicNames.sort()).toEqual(['accountFeed', 'bankCallback', 'health', 'login', 'loginCode', 'passkeyLogin', 'passkeyLoginStart', 'planFeed', 'setup']);
   });
 
   it('lets a valid session through and rejects a forged, malformed or deleted one', async () => {

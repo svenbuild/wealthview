@@ -31,13 +31,14 @@ import reconciliation from './reconciliation.json';
 import settings from './settings.json';
 import androidManifest from './androidManifest.json';
 import twoFactor from './twoFactor.json';
+import security from './security.json';
 import logos from './logos.json';
 import manualOptions from './manualOptions.json';
 
 export const CURRENCY_MOCK_ROUTES = ['overview', 'assets', 'assetDetail', 'accountDetail', 'transactions', 'operations', 'investments', 'money', 'transferReview'] as const;
 /** Routes with market prices: their answer in the mixed mode (prices in USD, amounts in CHF) has its own file. */
 export const MIXED_MOCK_ROUTES = ['overview', 'assets', 'assetDetail'] as const;
-export const SINGLE_MOCK_ROUTES = ['sources', 'connectors', 'reconciliation', 'settings', 'androidManifest', 'twoFactor', 'logos', 'manualOptions', 'categories', 'plan', 'unknownShops'] as const;
+export const SINGLE_MOCK_ROUTES = ['sources', 'connectors', 'reconciliation', 'settings', 'androidManifest', 'twoFactor', 'security', 'logos', 'manualOptions', 'categories', 'plan', 'unknownShops'] as const;
 export type CurrencyMockRoute = (typeof CURRENCY_MOCK_ROUTES)[number];
 export type SingleMockRoute = (typeof SINGLE_MOCK_ROUTES)[number];
 type MixedMockRoute = (typeof MIXED_MOCK_ROUTES)[number];
@@ -70,6 +71,7 @@ const singleMocks: { [N in SingleMockRoute]: Response<N> } = {
   settings: settings as Response<'settings'>,
   androidManifest: androidManifest as Response<'androidManifest'>,
   twoFactor: twoFactor as Response<'twoFactor'>,
+  security: security as Response<'security'>,
   logos: logos as Response<'logos'>,
   manualOptions: manualOptions as Response<'manualOptions'>,
   categories: categories as Response<'categories'>,

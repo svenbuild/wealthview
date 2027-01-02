@@ -1,6 +1,7 @@
 // Typed API client: one function for every route of the shared route table.
 import { API_ROUTES, buildPath, buildQuery, type ApiTypes, type RouteName } from '@wealthview/shared';
 import { forgetAnswers, type TaggedAnswer } from './cache';
+import { awayHeader } from './browserLock';
 import { noteSignedOut } from './displayQuery';
 
 export class ApiError extends Error {
@@ -79,6 +80,7 @@ export async function taggedRequest<N extends RouteName>(
     credentials: 'same-origin',
     headers: {
       accept: 'application/json',
+      ...awayHeader(),
       ...(hasBody ? { 'content-type': file ? 'application/zip' : 'application/json' } : {}),
       ...(held?.etag ? { 'if-none-match': held.etag } : {}),
     },

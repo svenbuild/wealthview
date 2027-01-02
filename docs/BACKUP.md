@@ -44,7 +44,7 @@ docker compose run --rm wealthview wv restore wealthview-2026-12-30.db
 docker compose up -d
 ```
 
-A restore also brings back the password and two-factor login from that day.
+A restore also brings back the password, two-factor login and passkeys from that day.
 
 ## On another machine
 

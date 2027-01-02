@@ -17,7 +17,7 @@ describe('server', () => {
     const { app } = await createTestServer();
     const response = await app.inject({ method: 'GET', url: '/api/health' });
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ version: rootPackage.version, demo: true, setupRequired: false });
+    expect(response.json()).toEqual({ version: rootPackage.version, demo: true, setupRequired: false, passkeys: false });
   });
 
   it('logs no line for a good health check, one for a failed one, and both lines for other requests', async () => {

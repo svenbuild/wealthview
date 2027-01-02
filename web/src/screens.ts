@@ -183,6 +183,7 @@ export const SHOTS: Shot[] = [
   { id: 'not-found', url: '/no-such-page', owner: 'wp8', auth: true, expectText: 'Page not found' },
   // Two-factor login steps. Demo mode opens them by URL (see pages/settings/TwoFactor.tsx and pages/login/CodeStep.tsx).
   { id: 'login-code', url: '/login?twofactor=code', owner: 'wp1', auth: false, expectText: 'Code from the authenticator app' },
+  { id: 'settings-passkey', url: '/settings?passkey=add', owner: 'wp1', auth: true, expectText: 'Enter your password once' },
   { id: 'settings-2fa-setup', url: '/settings?twofactor=setup', owner: 'wp1', auth: true, expectText: 'Add WealthView to the authenticator app' },
   { id: 'settings-2fa-codes', url: '/settings?twofactor=codes', owner: 'wp1', auth: true, expectText: 'Save these recovery codes now' },
   { id: 'settings-2fa-disable', url: '/settings?twofactor=disable', owner: 'wp1', auth: true, expectText: 'Turning it off requires your password' },

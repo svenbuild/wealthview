@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Over the web view while the app is locked. Clickable: no touch goes through it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/app_background"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="32dp">
+
+    <ImageView
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_launcher_foreground" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/lock_title"
+        android:textColor="@color/app_text"
+        android:textSize="18sp" />
+
+    <TextView
+        android:id="@+id/lock_note"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center"
+        android:minLines="2"
+        android:textColor="@color/app_muted"
+        android:textSize="14sp" />
+
+    <Button
+        android:id="@+id/lock_open"
+        style="@style/Widget.AppCompat.Button.Borderless"
+        android:layout_width="220dp"
+        android:layout_height="52dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/lock_button"
+        android:text="@string/lock_open"
+        android:textAllCaps="false"
+        android:textColor="@color/app_background"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <Button
+        android:id="@+id/lock_password"
+        style="@style/Widget.AppCompat.Button.Borderless"
+        android:layout_width="220dp"
+        android:layout_height="52dp"
+        android:layout_marginTop="8dp"
+        android:text="@string/lock_password"
+        android:textAllCaps="false"
+        android:textColor="@color/app_muted"
+        android:textSize="14sp" />
+</LinearLayout>

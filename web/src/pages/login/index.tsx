@@ -1,9 +1,11 @@
 // Login (DESIGN.md 5): the password; with two-factor login on, a code step follows.
 import { Mark } from '../../components/layout/Mark';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { isHomeHost, MAX_PASSWORD_LENGTH } from '@wealthview/shared';
 import { ApiError, apiRequest } from '../../api/client';
+import { canUsePasskeys, logInWithPasskey } from '../../api/passkey';
+import { deviceSwitch } from '../../components/deviceSwitch';
 import { clearWidget } from '../../update/homeWidget';
 import { changeServer, useChosenServer } from '../../update/server';
 import { CodeStep, useDemoCodeStep } from './CodeStep';
@@ -71,14 +73,28 @@ export function LoginFrame({ children }: { children: ReactNode }) {
   );
 }
 
+/** This device logged in with a passkey before: it is offered at once, and first. */
+const usesPasskey = deviceSwitch('wealthview.passkey');
+
+/** The page that was open when the browser was locked (`next`), if it is one of ours; else the start page. */
+export function pageAfter(next: string | null): string {
+  const url = next?.startsWith('/') ? URL.parse(next, window.location.origin) : null;
+  return url?.origin === window.location.origin && !/^\/(login|setup|api)\b/i.test(url.pathname) ? url.pathname + url.search : '/';
+}
+
 export default function LoginPage() {
   const navigate = useNavigate();
+  const after = pageAfter(useSearchParams()[0].get('next'));
+  // Read once: it must not move the cursor while somebody types.
+  const [passkeyFirst] = useState(() => canUsePasskeys() && usesPasskey.get());
+  const [passkeys, setPasskeys] = useState(passkeyFirst);
   // A fresh instance has no password yet: its owner sets one on the setup page first.
   useEffect(() => {
     const controller = new AbortController();
     apiRequest('health', { signal: controller.signal })
       .then((health) => {
         if (health.setupRequired) navigate('/setup', { replace: true });
+        setPasskeys(health.passkeys && canUsePasskeys());
       })
       .catch(() => {});
     return () => controller.abort();
@@ -108,7 +124,7 @@ export default function LoginPage() {
         setChallenge(result.challenge);
         return;
       }
-      navigate('/', { replace: true });
+      navigate(after, { replace: true });
     } catch (caught) {
       setError({ message: loginErrorMessage(caught), rejected: caught instanceof ApiError && caught.status === 401 });
       setPassword('');
@@ -117,11 +133,28 @@ export default function LoginPage() {
     }
   }
 
+  async function withPasskey() {
+    if (pending) return;
+    setPending(true);
+    setError(null);
+    try {
+      if (await logInWithPasskey()) {
+        usesPasskey.set(true);
+        navigate(after, { replace: true });
+        return;
+      }
+    } catch (caught) {
+      setError({ message: caught instanceof ApiError && caught.status === 401 ? caught.message : loginErrorMessage(caught), rejected: false });
+    }
+    setPending(false);
+  }
+
   return (
     <LoginFrame>
       {challenge ? (
         <CodeStep
           challenge={challenge}
+          after={after}
           onBack={(message) => {
             setChallenge(null);
             setError(message ? { message, rejected: false } : null);
@@ -141,7 +174,7 @@ export default function LoginPage() {
               name="password"
               type={visible ? 'text' : 'password'}
               autoComplete="current-password"
-              autoFocus
+              autoFocus={!passkeyFirst}
               maxLength={MAX_PASSWORD_LENGTH}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -160,6 +193,11 @@ export default function LoginPage() {
           <button type="submit" className="primary login-submit" disabled={pending || password === '' || overInternetHttp()} aria-busy={pending}>
             {pending ? 'Logging in…' : 'Log in'}
           </button>
+          {passkeys ? (
+            <button type="button" className="login-passkey" disabled={pending} autoFocus={passkeyFirst} onClick={() => void withPasskey()}>
+              Use a passkey
+            </button>
+          ) : null}
         </form>
       )}
     </LoginFrame>

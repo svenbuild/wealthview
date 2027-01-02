@@ -9,6 +9,7 @@ ext {
     androidxFragmentVersion = '1.8.9'
     coreSplashScreenVersion = '1.2.0'
     androidxWebkitVersion = '1.14.0'
+    androidxBiometricVersion = '1.1.0'
     zxingVersion = '3.5.3'
     junitVersion = '4.13.2'
     orgJsonVersion = '20250517'

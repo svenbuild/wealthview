@@ -13,7 +13,7 @@ describe('route table', () => {
     const publicRoutes = Object.entries(API_ROUTES)
       .filter(([, route]) => route.public)
       .map(([name]) => name);
-    expect(publicRoutes.sort()).toEqual(['accountFeed', 'bankCallback', 'health', 'login', 'loginCode', 'planFeed', 'setup']);
+    expect(publicRoutes.sort()).toEqual(['accountFeed', 'bankCallback', 'health', 'login', 'loginCode', 'passkeyLogin', 'passkeyLoginStart', 'planFeed', 'setup']);
   });
 });
 

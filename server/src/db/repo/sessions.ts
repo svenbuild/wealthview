@@ -52,3 +52,9 @@ export function deleteExpiredSessions(db: Db, now: string): number {
 export function deleteOtherSessions(db: Db, keepIdHash: string | null): void {
   db.prepare('DELETE FROM session WHERE id_hash IS NOT ?').run(keepIdHash);
 }
+
+/** No session ends later than `latest`, except those of a browser `except` says yes to. */
+export function shortenBrowserSessions(db: Db, latest: string, except: (userAgent: string | null) => boolean): void {
+  const rows = db.prepare('SELECT id_hash, user_agent FROM session WHERE expires_at > ?').all(latest) as Pick<SessionDbRow, 'id_hash' | 'user_agent'>[];
+  for (const row of rows) if (!except(row.user_agent)) extendSession(db, row.id_hash, latest);
+}

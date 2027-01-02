@@ -5,6 +5,7 @@ import { Outlet, useLocation } from 'react-router';
 import { currenciesOf, type BootResponse, type DisplayMode } from '@wealthview/shared';
 import { usePagesAhead } from './api/ahead';
 import { BootProvider, useBoot } from './api/boot';
+import { setBrowserLock, useLockWhenAway } from './api/browserLock';
 import { apiRequest } from './api/client';
 import { CurrencyProvider, useCurrency } from './api/currency';
 import { feeMode } from './api/displayQuery';
@@ -17,6 +18,7 @@ import { CurrencyToggle } from './components/layout/Toggles';
 import { loadServerLogos, setServerLogos } from './components/logos';
 import { LOAD_PAGE } from './routes';
 import { SCREENS } from './screens';
+import { isAndroidShell } from './update/apkUpdater';
 
 /** The other pages' scripts, once this one is drawn and the browser has nothing to do: a tap then opens a page at once. */
 function loadPages(): void {
@@ -51,6 +53,7 @@ function Layout() {
   const { mode, setMode, saveFailed } = useCurrency();
   const { demo, demoLook, displayMode } = useBoot();
   useRefreshOnReturn();
+  useLockWhenAway();
   useEffect(() => takePreload(displayMode), [displayMode]);
   useEffect(loadPages, []);
   usePagesAhead();
@@ -94,11 +97,14 @@ function SignedIn() {
 }
 
 /** The icons know the server's logos before the first page renders, so none loads a bundled logo first. */
-const keepLogos = (boot: BootResponse) => setServerLogos(boot.logos);
+const keepAnswer = (boot: BootResponse) => {
+  setServerLogos(boot.logos);
+  setBrowserLock(isAndroidShell() ? null : boot.lockSeconds);
+};
 
 export default function Shell() {
   return (
-    <BootProvider onLoad={keepLogos}>
+    <BootProvider onLoad={keepAnswer}>
       <SignedIn />
     </BootProvider>
   );

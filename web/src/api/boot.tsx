@@ -10,7 +10,7 @@ import { ApiError, apiRequest } from './client';
 import { rememberMode } from './displayQuery';
 
 /** The app works without the answer: CHF, no demo badge, the bundled logos. Each page reports its own failed request. */
-const WITHOUT_ANSWER: BootResponse = { demo: false, displayMode: DEFAULT_MODE, logos: {}, views: { groups: [], priceSources: {}, saved: [] }, newer: null, demoLook: false };
+const WITHOUT_ANSWER: BootResponse = { demo: false, displayMode: DEFAULT_MODE, logos: {}, views: { groups: [], priceSources: {}, saved: [] }, newer: null, demoLook: false, lockSeconds: null };
 
 const BootContext = createContext<BootResponse>(WITHOUT_ANSWER);
 

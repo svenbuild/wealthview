@@ -74,7 +74,7 @@ async function main(command: string | undefined, argument: string | undefined): 
       if (process.stdin.isTTY && (await readSecretLine('Repeat password: ')) !== password) throw new Error('The passwords don\'t match. Nothing was changed.');
       await setPassword(db, password, { demo: false });
       db.close();
-      console.log('Password set. All sessions were logged out.');
+      console.log('Password set. All sessions were logged out and all passkeys removed.');
       return;
     }
     case 'disable-2fa': {

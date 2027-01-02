@@ -1,6 +1,7 @@
 // Password hooks used by the CLI (`set-password`), the first-run setup screen (setup.ts) and the demo start (DESIGN.md 4).
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@wealthview/shared';
 import type { Db } from '../db/db';
+import { deleteAllPasskeys } from '../db/repo/passkeys';
 import { deleteAllSessions } from '../db/repo/sessions';
 import { deleteSetting, getSetting, setSetting } from '../db/repo/settings';
 import { hashPassword, passwordLength } from './password';
@@ -45,9 +46,11 @@ function storeHash(db: Db, hash: string): void {
   setSetting(db, PASSWORD_HASH_SETTING, hash);
   deleteSetting(db, SETUP_CODE_SETTING);
   deleteAllSessions(db);
+  // Whoever sets a new password because someone else got in wants them out: a passkey needs no password.
+  deleteAllPasskeys(db);
 }
 
-/** Validates the password (see passwordProblem), hashes it with scrypt, stores it under PASSWORD_HASH_SETTING and deletes all sessions. */
+/** Validates the password (see passwordProblem), hashes it with scrypt, stores it under PASSWORD_HASH_SETTING and deletes all sessions and passkeys. */
 export async function setPassword(db: Db, password: string, options: { demo: boolean }): Promise<void> {
   const hash = await checkedHash(password, options);
   db.transaction(() => {

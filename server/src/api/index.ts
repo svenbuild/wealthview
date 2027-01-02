@@ -2,6 +2,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { Connector, Logger, RateLimitedHttp, SourceKind } from '@wealthview/shared';
 import type { Config } from '../config';
+import { hasPasskey } from '../db/repo/passkeys';
 import type { Db } from '../db/db';
 import { setupOpen, type SetupCode } from '../auth/setup';
 import type { MasterKey } from '../secrets/index';
@@ -40,7 +41,12 @@ export interface ApiDeps {
 }
 
 export async function registerApi(app: FastifyInstance, deps: ApiDeps): Promise<void> {
-  defineRoute(app, 'health', async () => ({ version: deps.config.version, demo: deps.config.demo, setupRequired: setupOpen(deps.db, deps.setupCode ?? null) }));
+  defineRoute(app, 'health', async (request) => ({
+    version: deps.config.version,
+    demo: deps.config.demo,
+    setupRequired: setupOpen(deps.db, deps.setupCode ?? null),
+    passkeys: hasPasskey(deps.db, request.hostname),
+  }));
   await app.register(analyticsRoutes, deps);
   await app.register(transactionsRoutes, deps);
   await app.register(manualRoutes, deps);

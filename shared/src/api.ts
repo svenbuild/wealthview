@@ -133,6 +133,8 @@ export interface HealthResponse {
   demo: boolean;
   /** A fresh instance without a password: the web app shows the first-run setup (needs the code from the log). */
   setupRequired: boolean;
+  /** A passkey for the address this was asked at can log in. */
+  passkeys: boolean;
 }
 
 export interface LoginRequest {
@@ -198,6 +200,66 @@ export interface TwoFactorDisableRequest {
   password: string;
   /** 6 digits from the app, or a recovery code. */
   code: string;
+}
+
+// ---- Passkeys and the browser lock (DESIGN.md 4) ----
+
+export interface Passkey {
+  id: string;
+  /** Where it was added: "Chrome on Windows". */
+  name: string;
+  /** The address it works at; a passkey belongs to one. */
+  host: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
+/** Seconds a browser may be closed or out of focus before it has to log in again. */
+export const LOCK_SECONDS = [30, 60, 300, 900, 3600, 28_800, 86_400] as const;
+
+export interface SecurityResponse {
+  passkeys: Passkey[];
+  /** One of LOCK_SECONDS; null: the login lasts 30 days. Browsers only, the Android app locks itself. */
+  lockSeconds: number | null;
+}
+
+export interface LockRequest {
+  seconds: number | null;
+}
+
+/** What the browser needs to make a passkey (options of navigator.credentials.create, as JSON). */
+export interface PasskeyStartResponse {
+  options: {
+    challenge: string;
+    rp: { id: string; name: string };
+    user: { id: string; name: string; displayName: string };
+    pubKeyCredParams: { type: 'public-key'; alg: number }[];
+    excludeCredentials: { type: 'public-key'; id: string }[];
+    authenticatorSelection: { residentKey: 'required'; userVerification: 'required' };
+    attestation: 'none';
+    timeout: number;
+  };
+}
+
+/** Fields of the browser's answer (PublicKeyCredential.toJSON), base64url. */
+export interface AddPasskeyRequest {
+  id: string;
+  clientDataJSON: string;
+  authenticatorData: string;
+  /** SubjectPublicKeyInfo. */
+  publicKey: string;
+}
+
+/** What the browser needs to log in with a passkey (options of navigator.credentials.get, as JSON). */
+export interface PasskeyLoginStartResponse {
+  options: { challenge: string; rpId: string; userVerification: 'required'; timeout: number };
+}
+
+export interface PasskeyLoginRequest {
+  id: string;
+  clientDataJSON: string;
+  authenticatorData: string;
+  signature: string;
 }
 
 // ---- Analytics ----
@@ -1082,6 +1144,8 @@ export interface BootResponse {
   newer: NewerVersion | null;
   /** The demo is shown inside a real WealthView, and the user can go back to it (leaveDemo). */
   demoLook: boolean;
+  /** SecurityResponse.lockSeconds. */
+  lockSeconds: number | null;
 }
 
 // ---- Views ----
@@ -1130,6 +1194,14 @@ export const API_ROUTES = {
   startTwoFactor: { method: 'POST', path: '/api/auth/two-factor/start', public: false, body: 'json' },
   confirmTwoFactor: { method: 'POST', path: '/api/auth/two-factor/confirm', public: false, body: 'json' },
   disableTwoFactor: { method: 'POST', path: '/api/auth/two-factor/disable', public: false, body: 'json' },
+
+  passkeyLoginStart: { method: 'POST', path: '/api/auth/passkey/start', public: true, body: 'json' },
+  passkeyLogin: { method: 'POST', path: '/api/auth/passkey', public: true, body: 'json' },
+  security: { method: 'GET', path: '/api/auth/security', public: false, body: 'json' },
+  setLock: { method: 'PUT', path: '/api/auth/lock', public: false, body: 'json' },
+  startPasskey: { method: 'POST', path: '/api/auth/passkeys/start', public: false, body: 'json' },
+  addPasskey: { method: 'POST', path: '/api/auth/passkeys', public: false, body: 'json' },
+  deletePasskey: { method: 'DELETE', path: '/api/auth/passkeys/:passkeyId', public: false, body: 'json' },
 
   overview: { method: 'GET', path: '/api/overview', public: false, body: 'json' },
   assets: { method: 'GET', path: '/api/assets', public: false, body: 'json' },
@@ -1281,6 +1353,13 @@ export interface ApiTypes {
   startTwoFactor: Endpoint<NoParams, NoParams, EmptyBody, TwoFactorStartResponse>;
   confirmTwoFactor: Endpoint<NoParams, NoParams, TwoFactorConfirmRequest, TwoFactorConfirmResponse>;
   disableTwoFactor: Endpoint<NoParams, NoParams, TwoFactorDisableRequest, OkResponse>;
+  passkeyLoginStart: Endpoint<NoParams, NoParams, EmptyBody, PasskeyLoginStartResponse>;
+  passkeyLogin: Endpoint<NoParams, NoParams, PasskeyLoginRequest, OkResponse>;
+  security: Endpoint<NoParams, NoParams, undefined, SecurityResponse>;
+  setLock: Endpoint<NoParams, NoParams, LockRequest, OkResponse>;
+  startPasskey: Endpoint<NoParams, NoParams, LoginRequest, PasskeyStartResponse>;
+  addPasskey: Endpoint<NoParams, NoParams, AddPasskeyRequest, OkResponse>;
+  deletePasskey: Endpoint<{ passkeyId: string }, NoParams, EmptyBody, OkResponse>;
   overview: Endpoint<NoParams, RangeQuery, undefined, OverviewResponse>;
   assets: Endpoint<NoParams, RangeQuery, undefined, AssetsResponse>;
   assetDetail: Endpoint<{ assetId: string }, RangeQuery, undefined, AssetDetailResponse>;

@@ -65,7 +65,7 @@ A firewall like ufw does not block ports that Docker opens. On a server on the i
 | Command | |
 | --- | --- |
 | `docker exec wealthview wv setup-code` | shows the code for the first start |
-| `docker exec -it wealthview wv set-password` | sets a new password, even if you forgot the old one |
+| `docker exec -it wealthview wv set-password` | sets a new password, even if you forgot the old one. Logs out every device and removes all passkeys |
 | `docker exec wealthview wv disable-2fa` | turns off two-factor login if you lost your phone and have no recovery codes left |
 | `docker exec wealthview wv backup` | makes a backup now |
 

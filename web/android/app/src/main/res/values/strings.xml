@@ -13,6 +13,11 @@
     <string name="widget_refresh">Reload</string>
     <string name="messages_channel">Plan</string>
     <string name="messages_not_saved">Not saved, tap to open</string>
+    <string name="lock_title">WealthView is locked</string>
+    <string name="lock_open">Unlock</string>
+    <string name="lock_password">Log in with your password</string>
+    <string name="lock_change">Change the lock</string>
+    <string name="lock_impossible">This phone has no screen lock anymore. Set one up, or log in with your password.</string>
     <string name="downloaded">Saved in Downloads</string>
     <string name="download_failed">Download failed. Try again.</string>
 </resources>

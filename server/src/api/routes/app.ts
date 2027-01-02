@@ -7,6 +7,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import type { AndroidManifestResponse } from '@wealthview/shared';
 import { apkFileName, isVersionCode, MIN_SHELL_VERSION_CODE, parseManifest, versionNameOf } from '@wealthview/shared';
 import type { Config } from '../../config';
+import { lockSeconds } from '../../auth/lock';
 import { updateSettings } from '../../updates/index';
 import { defineRoute, savedMode } from '../define';
 import type { ApiDeps } from '../index';
@@ -83,5 +84,5 @@ export const appRoutes: FastifyPluginAsync<ApiDeps> = async (app, deps) => {
   });
 
   // Everything the signed-in app asks for when it starts, in one answer.
-  defineRoute(app, 'boot', async () => ({ demo: deps.config.demo, displayMode: savedMode(deps.db), logos: logoAddresses(deps), views: viewsAnswer(deps.db), newer: updateSettings(deps).newer, demoLook: deps.config.demoLook === true }));
+  defineRoute(app, 'boot', async () => ({ demo: deps.config.demo, displayMode: savedMode(deps.db), logos: logoAddresses(deps), views: viewsAnswer(deps.db), newer: updateSettings(deps).newer, demoLook: deps.config.demoLook === true, lockSeconds: lockSeconds(deps.db) }));
 };

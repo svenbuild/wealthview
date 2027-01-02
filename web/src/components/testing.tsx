@@ -43,8 +43,8 @@ function defaultAnswer(call: ApiCall): unknown {
   const currency = (call.query.get('currency') ?? 'CHF') as DisplayCurrency;
   const priceCurrency = (call.query.get('priceCurrency') ?? currency) as DisplayCurrency;
   // The mocks are an instance with a password (no first-run setup).
-  if (call.name === 'health') return { version: '0.0.0', demo: true, setupRequired: false };
-  if (call.name === 'boot') return { demo: true, displayMode: mockResponse('settings').displayMode, logos: mockResponse('logos').logos, views: VIEWS, newer: null, demoLook: false };
+  if (call.name === 'health') return { version: '0.0.0', demo: true, setupRequired: false, passkeys: false };
+  if (call.name === 'boot') return { demo: true, displayMode: mockResponse('settings').displayMode, logos: mockResponse('logos').logos, views: VIEWS, newer: null, demoLook: false, lockSeconds: null };
   if (call.name === 'views') return VIEWS;
   if (MOCKED.has(call.name)) return structuredClone(mockResponse(call.name as MockRoute, currency, priceCurrency));
   const body = call.body as Record<string, unknown>;

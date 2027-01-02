@@ -25,11 +25,13 @@ export function useDemoCodeStep(open: (challenge: string) => void): void {
 
 interface CodeStepProps {
   challenge: string;
+  /** The page to open then. */
+  after: string;
   /** Back to the password step, with a message to show there (or none). */
   onBack(message: string | null): void;
 }
 
-export function CodeStep({ challenge, onBack }: CodeStepProps) {
+export function CodeStep({ challenge, after, onBack }: CodeStepProps) {
   const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
   const [recovery, setRecovery] = useState(false);
@@ -45,7 +47,7 @@ export function CodeStep({ challenge, onBack }: CodeStepProps) {
     setError(null);
     try {
       await apiRequest('loginCode', { body: { challenge, code } });
-      navigate('/', { replace: true });
+      navigate(after, { replace: true });
     } catch (caught) {
       // Expired, 3 wrong codes or the password changed meanwhile: only the password step can start again.
       if (caught instanceof ApiError && caught.code === 'login_expired') return onBack(EXPIRED_MESSAGE);

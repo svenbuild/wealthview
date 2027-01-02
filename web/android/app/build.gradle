@@ -112,6 +112,8 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation "androidx.webkit:webkit:$androidxWebkitVersion"
+    // Asks for the fingerprint, the same way on every Android version.
+    implementation "androidx.biometric:biometric:$androidxBiometricVersion"
     implementation project(':capacitor-android')
     // Reads the QR code with the address of the server out of a photo.
     implementation "com.google.zxing:core:$zxingVersion"

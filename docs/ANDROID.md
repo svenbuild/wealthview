@@ -25,6 +25,10 @@ With `http`, do not use the app on someone else's network: another device there 
 
 **A login in front of WealthView** (Authelia, Authentik, Cloudflare Access and others): the app cannot get past it. Exclude WealthView's address from that login and turn on two-factor login in WealthView.
 
+## Lock it with your fingerprint
+
+*Settings*, *Security*, *Fingerprint lock*: choose whether the app asks every time or only after it has been closed for a while. It accepts your fingerprint, your face or the phone's PIN. If the phone no longer has a screen lock, log in with your password instead. The home screen widget keeps showing your net worth; the eye icon hides it there too.
+
 ## If it does not connect
 
 The app tells you what is wrong: the name was not found, nothing answers, the certificate is not trusted, was issued for another name or has expired, or something other than WealthView answers at that address. If the server becomes unreachable later, the *No connection* page tells you the same and opens WealthView automatically once the server is back.

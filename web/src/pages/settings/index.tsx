@@ -1,5 +1,5 @@
 // Settings (DESIGN.md 5) as grouped rows: display (currency, privacy), price sources of coins, funds and shares (unpriced first,
-// where each price comes from, a coin mapped to a CoinGecko id), the filter (hidden sources and assets), automatic sync per source, two-factor login, backup and versions.
+// where each price comes from, a coin mapped to a CoinGecko id), the filter (hidden sources and assets), automatic sync per source, security, two-factor login, backup and versions.
 import { Fragment, useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import { isFuturesPosition, type AssetSettingRow, type SettingsResponse } from '@wealthview/shared';
@@ -28,6 +28,7 @@ import { LookSection } from './Look';
 import { MasterKey } from './MasterKey';
 import { PhoneSection } from './Phone';
 import './settings.css';
+import { SecuritySection } from './Security';
 import { TwoFactorSection } from './TwoFactor';
 import { UpdatesSection } from './Updates';
 import { YahooPrices } from './YahooPrices';
@@ -238,6 +239,7 @@ export default function SettingsPage() {
           </>
         ) : null}
 
+        <SecuritySection />
         <TwoFactorSection />
         <PhoneSection />
 

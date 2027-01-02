@@ -1,6 +1,6 @@
 // Auth plugin (DESIGN.md 4). Registered by server.ts before all other routes, not encapsulated, so its hooks apply to
-// every route: session check (401 for every /api route except the public ones of API_ROUTES), sliding 30-day
-// sessions, login with throttle (and the optional second factor), security headers, JSON-only for requests that change
+// every route: session check (401 for every /api route except the public ones of API_ROUTES), sliding
+// sessions (30 days, or the browser lock), login with throttle (and the optional second factor), security headers, JSON-only for requests that change
 // something.
 import fp from 'fastify-plugin';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -13,7 +13,9 @@ import { getSetting } from '../db/repo/settings';
 import type { MasterKey } from '../secrets/index';
 import { PASSWORD_HASH_SETTING } from './cliPassword';
 import { knownDevice, newDeviceCookie } from './device';
+import { isAway, sessionLength } from './lock';
 import { LoginChallenges } from './loginChallenges';
+import { passkeyRoutes } from './passkeyRoutes';
 import { verifyPassword } from './password';
 import {
   clearCookie,
@@ -22,7 +24,6 @@ import {
   hashSessionId,
   findSessionCookie,
   readSessionCookies,
-  SESSION_MS,
   sessionCookie,
 } from './sessions';
 import { openedOver, refusesPlainHttp } from './plainHttp';
@@ -281,9 +282,10 @@ export const authPlugin = fp<AuthOptions>(
         return null;
       }
       let expiresAt = new Date(row.expiresAt);
-      const slid = new Date(now.getTime() + SESSION_MS);
-      // The database is written at most once per EXTEND_AFTER_MS.
-      if (slide && slid.getTime() - expiresAt.getTime() >= EXTEND_AFTER_MS) {
+      const length = sessionLength(db, row.userAgent);
+      const slid = new Date(now.getTime() + length);
+      // The database is written at most once per EXTEND_AFTER_MS, for a short login more often.
+      if (slide && slid.getTime() - expiresAt.getTime() >= Math.min(EXTEND_AFTER_MS, length / 6)) {
         extendSession(db, idHash, slid.toISOString());
         expiresAt = slid;
       }
@@ -293,8 +295,9 @@ export const authPlugin = fp<AuthOptions>(
     app.addHook('onRequest', async (request, reply) => {
       if (needsSession(request)) {
         // Logout ends the session, so it is not extended (the clearing cookie must be the only cookie sent). The Android
-        // widget asks by itself every half hour: only a person who opens the app keeps the login alive.
-        const session = authenticate(request, request.routeOptions.url !== API_ROUTES.logout.path && request.headers['x-wealthview-widget'] === undefined);
+        // widget asks by itself every half hour: only a person who opens the app keeps the login alive, and with the browser lock on only one who
+        // looks at the page.
+        const session = authenticate(request, request.routeOptions.url !== API_ROUTES.logout.path && request.headers['x-wealthview-widget'] === undefined && !isAway(db, request));
         if (!session) return reply.code(401).send({ error: 'unauthorized', message: 'Login required' });
         active.set(request, session);
       }
@@ -408,6 +411,7 @@ export const authPlugin = fp<AuthOptions>(
     });
 
     await app.register(twoFactorRoutes, { db, config, masterKey, checks });
+    await app.register(passkeyRoutes, { db, config, checks });
     await app.register(setupRoutes, { db, setupCode, checks });
 
     defineRoute(app, 'logout', async (request, reply) => {

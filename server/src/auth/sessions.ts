@@ -5,9 +5,8 @@ import type { FastifyRequest } from 'fastify';
 import type { Config } from '../config';
 import type { Db } from '../db/db';
 import { findSession, insertSession } from '../db/repo/sessions';
+import { sessionLength } from './lock';
 
-const SESSION_DAYS = 30;
-export const SESSION_MS = SESSION_DAYS * 86_400_000;
 /** Sliding expiry is written at most once a minute, so a page with many requests does not write on each one. */
 export const EXTEND_AFTER_MS = 60_000;
 /** `__Host-` needs Secure, Path=/ and no Domain: no other (sub)domain can set or replace this cookie. */
@@ -64,7 +63,7 @@ export const clearCookie = (http: boolean) => cookieLine(cookieName(http), '', 0
 export function createSession(db: Db, config: Config, userAgent: string | undefined): { id: string; expiresAt: Date } {
   const now = config.now();
   const id = randomBytes(32).toString('base64url');
-  const expiresAt = new Date(now.getTime() + SESSION_MS);
+  const expiresAt = new Date(now.getTime() + sessionLength(db, userAgent));
   insertSession(db, {
     idHash: hashSessionId(id),
     createdAt: now.toISOString(),

@@ -10,7 +10,7 @@ import com.getcapacitor.Bridge
 import com.getcapacitor.BridgeWebViewClient
 
 /** Only the pages of the chosen server open in the app; when none can, the page "No connection" says why. */
-class ServerPages(private val bridge: Bridge) : BridgeWebViewClient(bridge) {
+class ServerPages(private val bridge: Bridge, private val onShown: () -> Unit) : BridgeWebViewClient(bridge) {
     /** A page of the server is on the screen. */
     private var open = false
 
@@ -29,6 +29,7 @@ class ServerPages(private val bridge: Bridge) : BridgeWebViewClient(bridge) {
     override fun onPageCommitVisible(view: WebView, url: String) {
         super.onPageCommitVisible(view, url)
         open = isOurs(Uri.parse(url))
+        onShown()
     }
 
     /** A certificate the phone does not accept: without this the screen stays black. */

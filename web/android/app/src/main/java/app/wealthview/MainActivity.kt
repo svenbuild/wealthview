@@ -4,6 +4,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Environment
 import android.webkit.CookieManager
+import app.wealthview.lock.AppLock
+import app.wealthview.lock.AppLockPlugin
 import app.wealthview.messages.MessagesJob
 import app.wealthview.messages.MessagesPlugin
 import app.wealthview.server.ServerAddress
@@ -22,12 +24,17 @@ class MainActivity : BridgeActivity() {
         const val PAGE = "page"
     }
 
+    /** Null until a server was chosen. */
+    var lock: AppLock? = null
+        private set
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Local plugins are registered before the bridge starts.
         registerPlugin(ApkUpdaterPlugin::class.java)
         registerPlugin(HomeWidgetPlugin::class.java)
         registerPlugin(MessagesPlugin::class.java)
         registerPlugin(ServerPlugin::class.java)
+        registerPlugin(AppLockPlugin::class.java)
         registerPlugins(listOf(NoHttp::class.java, NoCookies::class.java, NoFiles::class.java))
         // Android starts the app again with its last intent: the message was opened back then.
         if (savedInstanceState != null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) intent.removeExtra(PAGE)
@@ -47,7 +54,8 @@ class MainActivity : BridgeActivity() {
         ServerAddress.keepFixed(this)
         config = if (ServerAddress.fixed(this) == null) shellConfig(this, server) else null
         super.load()
-        bridge.setWebViewClient(ServerPages(bridge))
+        lock = AppLock(this)
+        bridge.setWebViewClient(ServerPages(bridge) { lock?.onPage() })
         bridge.webView.setDownloadListener(Downloads(this, bridge.serverUrl))
     }
 
@@ -61,6 +69,17 @@ class MainActivity : BridgeActivity() {
         super.onStart()
         MessagesJob.start(this)
         ServerAddress.offerChange(this)
+        lock?.onStart()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        lock?.onResume()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        lock?.onStop()
     }
 
     override fun onPause() {

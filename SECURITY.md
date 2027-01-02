@@ -8,7 +8,8 @@ Only the latest version gets fixes.
 
 ## What protects you
 
-- One password, hashed with scrypt, optional two-factor login, a limit on login attempts, and sessions in a cookie that scripts cannot read.
+- One password, hashed with scrypt, optional two-factor login and passkeys, a limit on login attempts, and sessions in a cookie that scripts cannot read.
+- If you want: a fingerprint lock in the Android app, and browsers that log out after a time you choose.
 - The first password can only be set with a code from the server's log.
 - Exchange API keys, the mailbox password and your tax documents are encrypted with a master key that is not in the database. If a provider reveals what a key may do, WealthView refuses keys that can trade or withdraw.
 - Pages load nothing from other sites (strict Content Security Policy).
