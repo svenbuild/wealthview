@@ -63,7 +63,7 @@ describe('numbers of the next tap', () => {
 
   it('on Money are also the operations behind the bars', async () => {
     let held = false;
-    const money = { ...mockResponse('money'), monthly: [{ month: '2026-03', in: 2000, out: 1500, invested: 0, interest: 0, fees: 0 }], spending: [{ month: '2026-03', category: 'food', value: 900 }, { month: '2026-03', category: 'transport', value: 600 }] };
+    const money = { ...mockResponse('money'), monthly: [{ month: '2026-03', in: 2000, out: 1500, invested: 0, returned: 0, interest: 0, fees: 0 }], spending: [{ month: '2026-03', category: 'food', value: 900 }, { month: '2026-03', category: 'transport', value: 600 }] };
     const calls = stubApi((call) => (held ? new Promise(() => {}) : call.name === 'money' ? money : undefined));
     const { container } = await renderApp('/money');
     await settle();

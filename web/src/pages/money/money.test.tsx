@@ -5,11 +5,11 @@ import { mockResponse } from '../../api/mock/index';
 import { wholeMonth } from './index';
 import { callsOf, renderApp, stubApi } from '../../components/testing';
 
-const month = (name: string, income: number, out: number, changes: Partial<MoneyResponse['monthly'][number]> = {}) => ({ month: name, in: income, out, invested: 0, interest: 0, fees: 0, ...changes });
+const month = (name: string, income: number, out: number, changes: Partial<MoneyResponse['monthly'][number]> = {}) => ({ month: name, in: income, out, invested: 0, returned: 0, interest: 0, fees: 0, ...changes });
 const months = Array.from({ length: 14 }, (_, index) => `${index < 11 ? 2025 : 2026}-${String(index < 11 ? index + 2 : index - 10).padStart(2, '0')}`);
 const data: MoneyResponse = {
   ...mockResponse('money'),
-  monthly: months.map((name, index) => (index === 13 ? month(name, 2000, 1500, { invested: 300, fees: 5 }) : index === 12 ? month(name, 1000, 1200, { interest: 3 }) : month(name, 100, 50))),
+  monthly: months.map((name, index) => (index === 13 ? month(name, 2000, 1500, { invested: 300, fees: 5 }) : index === 12 ? month(name, 1000, 1200, { interest: 3, returned: 400, invested: 100 }) : month(name, 100, 50))),
   spending: [{ month: '2026-03', category: 'food', value: 900 }, { month: '2026-03', category: 'transport', value: 600 }, { month: '2026-02', category: 'food', value: 1200 }],
 };
 const answer = () => stubApi((call) => (call.name === 'money' ? data : undefined));
@@ -20,10 +20,12 @@ describe('money page', () => {
   it('starts with this month: what is left over, and the sum that leads to it', async () => {
     answer();
     const { container } = await renderApp('/money');
-    expect(left(container)).toBe('+495.00');
-    expect(lines(container)).toEqual([['In', "2'000.00"], ['Out', "1'500.00"], ['Bank fees', '5.00']]);
-    // What was invested stands apart from what was spent.
-    expect(screen.getByText('Invested').closest('.list-row')!.textContent).toContain('300.00');
+    expect(left(container)).toBe('+195.00');
+    expect(lines(container)).toEqual([['In', "2'000.00"], ['Spent', "1'500.00"], ['Invested', '300.00'], ['Bank fees', '5.00']]);
+    // What was invested went out like the rest, and leads to its bookings.
+    const invested = screen.getByRole('link', { name: 'Invested' });
+    expect(invested.getAttribute('href')).toBe('/transactions?category=invested&from=2026-03-01&to=2026-03-31');
+    expect(invested.closest('.bar-item')!.textContent).toContain('16.7%');
   });
 
   it('shows another month after a tap on its bar, with the arrows too, a year at a time', async () => {
@@ -32,8 +34,8 @@ describe('money page', () => {
     const bars = () => [...container.querySelectorAll<HTMLElement>('.month-bars button')];
     await waitFor(() => expect(bars()).toHaveLength(12));
     fireEvent.click(bars().at(-2)!);
-    await waitFor(() => expect(left(container)).toBe('-197.00'));
-    expect(lines(container)).toEqual([['In', "1'000.00"], ['Interest', '3.00'], ['Out', "1'200.00"]]);
+    await waitFor(() => expect(left(container)).toBe('+103.00'));
+    expect(lines(container)).toEqual([['In', "1'000.00"], ['From investments', '400.00'], ['Interest', '3.00'], ['Spent', "1'200.00"], ['Invested', '100.00']]);
     expect(bars().at(-2)!.getAttribute('aria-pressed')).toBe('true');
     for (let step = 0; step < 12; step++) fireEvent.click(screen.getByRole('button', { name: 'Previous month' }));
     await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Previous month' }).disabled).toBe(true));
@@ -49,11 +51,11 @@ describe('money page', () => {
       const [income, out, total] = [...bar.querySelectorAll('.num')].map((number) => whole(number.textContent!)) as [number, number, number];
       expect(income - out).toBe(total);
     }
-    expect(bars.at(-1)!.querySelector('b')!.textContent).toBe('+495');
-    expect(left(container)).toBe('+495.00');
-    expect(bars.at(-2)!.getAttribute('aria-label')).toBe("Feb 2026: in 1'003, out 1'200, left -197");
+    expect(bars.at(-1)!.querySelector('b')!.textContent).toBe('+195');
+    expect(left(container)).toBe('+195.00');
+    expect(bars.at(-2)!.getAttribute('aria-label')).toBe("Feb 2026: in 1'403, out 1'300, left 103");
     // Rappen: the three still add up.
-    expect(wholeMonth({ month: '2026-01', in: 10.4, out: 4.6, invested: 0, interest: 0.3, fees: 0.3 })).toEqual({ in: 11, out: 5, left: 6 });
+    expect(wholeMonth({ in: 10.4, out: 4.6, invested: 0, returned: 0, interest: 0.3, fees: 0.3 })).toEqual({ in: 11, out: 5, left: 6 });
   });
 
   it('leads from a category to its bookings of that month', async () => {

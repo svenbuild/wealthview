@@ -15,6 +15,7 @@ import {
   type TransactionsQuery,
   type TransferLink,
   type ViewFilter,
+  INVESTED,
 } from '@wealthview/shared';
 import type { Db } from '../../db/db';
 import { keepUntilChanged } from '../../db/kept';
@@ -29,7 +30,7 @@ import { routeAnswers } from '../answerCache';
 import { currencyOf, defineRoute } from '../define';
 import type { ApiDeps } from '../index';
 import { useErrorAnswers } from './errors';
-import { effectiveKind, isDay, loadPortfolio, spentOn, sumQuantity, symbolOf, transactionContext, transactionRow, type Portfolio, type TransactionContext } from './portfolio';
+import { effectiveKind, isDay, loadPortfolio, isInvested, spentOn, sumQuantity, symbolOf, transactionContext, transactionRow, type Portfolio, type TransactionContext } from './portfolio';
 import { viewOf } from './views';
 
 const DEFAULT_LIMIT = 50;
@@ -104,7 +105,7 @@ function query(db: Db, p: Portfolio, filter: TransactionsQuery, page?: { offset:
   if (filter.kind) rows = rows.filter((entry) => effectiveKind(context, entry) === filter.kind);
   if (filter.category) {
     const { category } = filter;
-    rows = rows.filter((entry) => spentOn(context, entry) === category);
+    rows = rows.filter((entry) => (category === INVESTED ? isInvested(context, entry) : spentOn(context, entry) === category));
   }
   if (view) {
     const leftOut = viewCheck(db, view);

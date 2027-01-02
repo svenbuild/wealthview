@@ -465,14 +465,29 @@ export interface InvestmentsResponse extends AnalyticsBase {
 }
 
 /** What money at the banks did: earned, spent on what, put into investments. Moves between own accounts are none of it. */
+export interface MoneySums {
+  in: number;
+  out: number;
+  invested: number;
+  returned: number;
+  interest: number;
+  fees: number;
+}
+
 export interface MoneyResponse extends AnalyticsBase {
-  /** `out`: spent, without what was invested. */
-  tiles: { in: number; out: number; invested: number; interest: number; fees: number };
-  monthly: { month: string; in: number; out: number; invested: number; interest: number; fees: number }[];
+  /**
+   * `out`: spent, without what was invested. `invested`: put into investments; `returned`: what came back from them. Together
+   * they are every franc that reached or left the banks.
+   */
+  tiles: MoneySums;
+  monthly: ({ month: string } & MoneySums)[];
   /** Spent per month and category; together they are `out`. What a shop gave back is taken off. */
   spending: { month: string; category: string; value: number }[];
   categories: SpendingCategory[];
 }
+
+/** In place of a category: money put into investments, or back from them. */
+export const INVESTED = 'invested';
 
 /** In the order they are listed. */
 export interface SpendingCategory {
@@ -504,7 +519,7 @@ export interface TransactionsQuery extends ViewQuery {
   swissDays?: '1';
   /** Free text over asset, note, tx hash, external id. */
   q?: string;
-  /** What bank bookings were spent on. */
+  /** What bank bookings were spent on, or INVESTED. */
   category?: string;
   offset?: number;
   limit?: number;

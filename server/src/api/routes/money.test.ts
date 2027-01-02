@@ -54,9 +54,9 @@ describe('/api/money', () => {
     expect(data.tiles.out).toBeCloseTo(230, 6);
     expect(data.tiles.invested).toBeCloseTo(140, 6);
     // Together they are what the accounts hold now.
-    const { in: income, out, invested, interest, fees } = data.tiles;
+    const { in: income, out, invested, returned, interest, fees } = data.tiles;
     expect(interest).toBeCloseTo(3, 6);
-    expect(income + interest - out - invested - fees).toBeCloseTo((await get<OverviewResponse>('/api/overview?currency=CHF&group=bank')).tiles.netWorth, 6);
+    expect(income + returned + interest - out - invested - fees).toBeCloseTo((await get<OverviewResponse>('/api/overview?currency=CHF&group=bank')).tiles.netWorth, 6);
     expect(data.monthly.map((row) => [row.month, row.in, row.out])).toEqual([['2026-01', 100, 50], ['2026-02', 2000, 50], ['2026-03', 0, 130]]);
   });
 
@@ -77,6 +77,8 @@ describe('/api/money', () => {
     // Fees, interest and moves are in no category.
     expect(await rows('&category=other')).toBe(0);
     expect(await rows('&category=people')).toBe(1);
+    // The exchange and the fund.
+    expect(await rows('&category=invested')).toBe(2);
     expect([await rows(`&category=${id}`), await rows('&category=food')]).toEqual([2, 1]);
     // Without the category its shops go back to the rules.
     await send('DELETE', `/api/categories/${id}`);

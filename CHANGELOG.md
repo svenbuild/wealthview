@@ -4,6 +4,8 @@ What is new for WealthView users. If a version has a "Security" section, update 
 
 ## Unreleased
 
+- Money: the chart and "Left over" now count everything that reaches or leaves your bank accounts, also what you invest and what you get back from investments. Only transfers between your own bank accounts stay out. "Where it went" lists "Invested" like the other categories, and a tap shows its transactions.
+
 ## 1.3.9 (2027-01-02)
 
 - Android app: the fingerprint question now opens by itself every time the app is locked. On some phones you had to tap "Unlock" first. Needs the new app.

@@ -748,6 +748,10 @@ export function spentOn(context: TransactionContext, entry: Entry): string | nul
   return use?.kind === 'spent' ? use.category : null;
 }
 
+/** Money a bank booking put into investments, or got back from them. */
+export const isInvested = (context: TransactionContext, entry: Entry): boolean =>
+  !context.overrides.get(entry.id)?.ignored && entry.kind !== 'adjustment' && entry.kind !== 'fee' && moneyUse(context, entry)?.kind === 'invested';
+
 export function transactionRow(context: TransactionContext, entry: Entry): TransactionRow {
   const { p } = context;
   const account = p.accounts.get(entry.accountId);

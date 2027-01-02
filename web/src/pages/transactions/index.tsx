@@ -3,7 +3,7 @@
 // Filters, page and the open entry live in the URL.
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { BANK_KINDS, viewQuery, type EntryKind, type TransactionRow, type SourceKind } from '@wealthview/shared';
+import { BANK_KINDS, INVESTED, viewQuery, type EntryKind, type TransactionRow, type SourceKind } from '@wealthview/shared';
 import { apiUrl } from '../../api/client';
 import { operationsQuery } from '../../api/displayQuery';
 import { useCurrency } from '../../api/currency';
@@ -94,7 +94,7 @@ export default function TransactionsPage() {
       sources={sources.data?.sources ?? []}
       assets={settings.data?.assets ?? []}
       kinds={kinds}
-      categories={withBank || filters.category ? (categories.data?.categories ?? []) : []}
+      categories={categories.data && (withBank || filters.category) ? [...categories.data.categories, { id: INVESTED, name: 'Invested', own: false }] : []}
       kindLabels={view.group === 'bank' ? BANK_KIND_LABELS : KIND_LABELS}
       onChange={changeFilter}
     />

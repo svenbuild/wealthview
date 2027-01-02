@@ -2,7 +2,7 @@
 // months as bars (a tap picks one), what the money went to, and the accounts with their balance.
 import { useLayoutEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import type { DisplayCurrency, HoldingRow, MoneyResponse } from '@wealthview/shared';
+import type { DisplayCurrency, HoldingRow, MoneyResponse, MoneySums } from '@wealthview/shared';
 import { useCurrency } from '../../api/currency';
 import { moneyQuery } from '../../api/displayQuery';
 import { useSteadyApi } from '../../api/useApi';
@@ -53,9 +53,9 @@ export default function MoneyPage() {
       },
       { replace: true },
     );
-  const left = month ? month.in + month.interest - month.out - month.fees : null;
+  const left = month ? leftOf(month) : null;
   const rows = accounts.data?.rows ?? [];
-  if (data && months.every((row) => row.in === 0 && row.out === 0 && row.invested === 0) && accounts.data && rows.length === 0) {
+  if (data && months.every((row) => row.in === 0 && row.out === 0 && row.invested === 0 && row.returned === 0) && accounts.data && rows.length === 0) {
     return (
       <>
         <PageHeader title="Money" />
@@ -70,7 +70,7 @@ export default function MoneyPage() {
       <Counted items={rows.flatMap((row) => (row.account ? [{ name: row.account.name, kind: row.account.sourceKind, accountId: row.account.id }] : []))} />
       <TabHero
         label="Left over"
-        info="Income minus spending. Transfers between your own accounts don't count, and investments don't count as spending. For a shared account, only your half counts."
+        info="Everything that reached your bank accounts minus everything that left them, including what you invested. Only transfers between your own bank accounts don't count. For a shared account, only your half counts."
         ready={data !== null}
         waiting={waiting}
         value={data ? <BigValue value={left} currency={data.currency} signed /> : null}
@@ -90,8 +90,10 @@ export default function MoneyPage() {
                 currency={data.currency}
                 lines={[
                   { label: 'In', value: month.in },
+                  ...(month.returned ? [{ label: 'From investments', value: month.returned }] : []),
                   ...(month.interest ? [{ label: 'Interest', value: month.interest }] : []),
-                  { label: 'Out', value: month.out, minus: true },
+                  { label: 'Spent', value: month.out, minus: true },
+                  ...(month.invested ? [{ label: 'Invested', value: month.invested, minus: true }] : []),
                   ...(month.fees ? [{ label: 'Bank fees', value: month.fees, minus: true }] : []),
                 ]}
               />
@@ -121,10 +123,12 @@ export default function MoneyPage() {
   );
 }
 
-/** A month in whole francs that add up: with interest and bank fees, so that `left` is what stands as "Left over". */
-export function wholeMonth({ in: cameIn, out, interest, fees }: MoneyResponse['monthly'][number]) {
-  const left = Math.round(cameIn + interest - out - fees);
-  const all = Math.round(cameIn + interest);
+const leftOf = (month: MoneySums) => month.in + month.returned + month.interest - month.out - month.invested - month.fees;
+
+/** A month in whole francs that add up: everything that came in and went out, so that `left` is what stands as "Left over". */
+export function wholeMonth(month: MoneySums) {
+  const left = Math.round(leftOf(month));
+  const all = Math.round(month.in + month.returned + month.interest);
   return { in: all, out: all - left, left };
 }
 

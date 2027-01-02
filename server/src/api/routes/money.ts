@@ -1,6 +1,6 @@
 // What money at the banks did (bank/spending.ts), and the categories of spending the user can change.
 import type { FastifyPluginAsync } from 'fastify';
-import { newId, type DailyFlow, type Entry, type MoneyResponse, type SpendingCategory } from '@wealthview/shared';
+import { newId, type DailyFlow, type Entry, type MoneyResponse, type MoneySums, type SpendingCategory } from '@wealthview/shared';
 import { aiOf } from '../../ai/index';
 import { CATEGORIES } from '../../bank/categories';
 import { partyOf } from '../../bank/party';
@@ -56,13 +56,13 @@ export function bankMoves(db: Db, p: Portfolio, all: Portfolio): BankMove[] {
 
 function money(db: Db, p: Portfolio, all: Portfolio, range: ReturnType<typeof resolveRange>): Omit<MoneyResponse, 'currency' | 'range' | 'days' | 'asOf'> {
   const months = [...new Set(rangeDays(p, range).map((day) => day.slice(0, 7)))];
-  const monthly = new Map(months.map((month) => [month, { month, in: 0, out: 0, invested: 0, interest: 0, fees: 0 }]));
+  const monthly = new Map(months.map((month) => [month, { month, in: 0, out: 0, invested: 0, returned: 0, interest: 0, fees: 0 }]));
   const spending = new Map<string, Map<string, number>>();
   for (const { flow, use } of bankMoves(db, p, all)) {
     const row = monthly.get(flow.day.slice(0, 7));
     if (!row || !inRange(range, flow.day)) continue;
     if (use.kind === 'in') row.in += flow.value;
-    if (use.kind === 'invested') row.invested -= flow.value;
+    if (use.kind === 'invested') row[flow.value < 0 ? 'invested' : 'returned'] += Math.abs(flow.value);
     if (use.kind !== 'spent') continue;
     row.out -= flow.value;
     const ofMonth = spending.get(row.month) ?? new Map<string, number>();
@@ -75,9 +75,9 @@ function money(db: Db, p: Portfolio, all: Portfolio, range: ReturnType<typeof re
     if (row && isFee(flow)) row.fees += flow.value ?? 0;
   }
   const rows = [...monthly.values()];
-  const total = (key: 'in' | 'out' | 'invested' | 'interest' | 'fees') => rows.reduce((sum, row) => sum + row[key], 0);
+  const total = (key: keyof MoneySums) => rows.reduce((sum, row) => sum + row[key], 0);
   return {
-    tiles: { in: total('in'), out: total('out'), invested: total('invested'), interest: total('interest'), fees: total('fees') },
+    tiles: { in: total('in'), out: total('out'), invested: total('invested'), returned: total('returned'), interest: total('interest'), fees: total('fees') },
     monthly: rows,
     spending: [...spending].flatMap(([month, values]) => [...values].filter(([, value]) => Math.abs(value) > 0.005).map(([category, value]) => ({ month, category, value }))),
     categories: categoriesOf(db),
