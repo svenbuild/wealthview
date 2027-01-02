@@ -24,6 +24,11 @@ import app.wealthview.widget.WidgetStore
 private val state = LockState()
 private const val SECONDS = "seconds"
 private const val LOGIN = "/login"
+/** Nobody reads and cancels a question faster. */
+private const val TOO_FAST_MS = 1000
+private const val MOST_RETRIES = 3
+private const val RETRY_MS = 300L
+private const val SETTLED_MS = 800L
 /** The same as the lock of the phone itself: fingerprint, face, or its PIN. */
 private const val WAYS = BIOMETRIC_WEAK or DEVICE_CREDENTIAL
 
@@ -38,7 +43,15 @@ class AppLock(private val activity: MainActivity) {
 
     /** Android's question is open. */
     private var asking = false
-    private var askOnResume = false
+
+    /** The user closed the question: the page with the button stays, until the app is opened again. */
+    private var declined = false
+
+    /** Questions Android closed by itself since the app was opened. */
+    private var closedByAndroid = 0
+
+    /** The app was left while the question was open; a phone that puts the app to sleep tells so only when it is back. */
+    private var leftWhileAsking = false
 
     /** Logging in with the password instead: covered until the login page is there. */
     private var signingOut = false
@@ -56,7 +69,10 @@ class AppLock(private val activity: MainActivity) {
 
     init {
         activity.addContentView(cover, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        cover.findViewById<View>(R.id.lock_open).setOnClickListener { askToOpen() }
+        cover.findViewById<View>(R.id.lock_open).setOnClickListener {
+            closedByAndroid = MOST_RETRIES
+            askToOpen()
+        }
         cover.findViewById<View>(R.id.lock_password).setOnClickListener { signOut() }
         activity.onBackPressedDispatcher.addCallback(activity, stay)
         hideFromRecents()
@@ -67,16 +83,20 @@ class AppLock(private val activity: MainActivity) {
         // Android's own page for the PIN was in front: its answer follows.
         if (asking) return
         state.back(SystemClock.elapsedRealtime(), seconds)
-        askOnResume = state.locked && !signingOut
+        declined = false
+        closedByAndroid = 0
         draw()
     }
 
-    fun onResume() {
-        if (askOnResume) askToOpen()
-        askOnResume = false
+    /** In front and ready: asked earlier, while the app is still opening, some phones close the question again. */
+    fun onFocus() {
+        if (state.locked && !asking && !declined && !signingOut) askToOpen()
     }
 
-    fun onStop() = state.left(SystemClock.elapsedRealtime())
+    fun onStop() {
+        leftWhileAsking = asking
+        state.left(SystemClock.elapsedRealtime())
+    }
 
     /** A page is on the screen of the web view. */
     fun onPage(page: Uri) {
@@ -107,13 +127,32 @@ class AppLock(private val activity: MainActivity) {
 
     private fun askToOpen() = ask(R.string.lock_title) { }
 
+    /**
+     * The question is gone without an answer. Android gives the same reason when the user cancels and when it closes the
+     * question itself, because another app or the list of open apps comes to the front or the app was just opening.
+     */
+    private fun closed(code: Int, afterMs: Long) {
+        val byAndroid = code == BiometricPrompt.ERROR_CANCELED || code == BiometricPrompt.ERROR_HW_UNAVAILABLE || leftWhileAsking || afterMs < TOO_FAST_MS
+        if (byAndroid && closedByAndroid < MOST_RETRIES) {
+            closedByAndroid++
+            cover.postDelayed({ if (activity.hasWindowFocus()) onFocus() }, RETRY_MS)
+            return
+        }
+        declined = true
+        // Somewhere else by now: no "no" from the user. Asked again when the app is back in front.
+        cover.postDelayed({ if (!activity.hasWindowFocus()) declined = false }, SETTLED_MS)
+    }
+
     private fun ask(title: Int, done: (Boolean) -> Unit) {
         if (asking) return done(false)
         if (!possible) {
             cover.findViewById<TextView>(R.id.lock_note).setText(R.string.lock_impossible)
+            declined = true
             return done(false)
         }
         asking = true
+        leftWhileAsking = false
+        val askedAt = SystemClock.elapsedRealtime()
         val answer = object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                 asking = false
@@ -127,6 +166,7 @@ class AppLock(private val activity: MainActivity) {
                 // The app may have been left while the question was open.
                 state.back(SystemClock.elapsedRealtime(), seconds)
                 draw()
+                if (state.locked) closed(code, SystemClock.elapsedRealtime() - askedAt)
                 done(false)
             }
         }

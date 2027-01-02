@@ -4,6 +4,8 @@ What is new for WealthView users. If a version has a "Security" section, update 
 
 ## Unreleased
 
+- Android app: the fingerprint question now opens by itself every time the app is locked. On some phones you had to tap "Unlock" first. Needs the new app.
+
 ## 1.3.8 (2027-01-02)
 
 New under Settings, Security. Everything is off until you turn it on.

@@ -72,9 +72,9 @@ class MainActivity : BridgeActivity() {
         lock?.onStart()
     }
 
-    override fun onResume() {
-        super.onResume()
-        lock?.onResume()
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) lock?.onFocus()
     }
 
     override fun onStop() {
