@@ -107,21 +107,23 @@ export function AppLayout({ screens, status, controls, children }: AppLayoutProp
         <header className="app-top">
           <Brand />
           <div className="app-status">{status}</div>
-          <RefreshButton />
-          <PrivacyButton />
-          <button
-            type="button"
-            ref={moreButton}
-            className={group === 'More' || sheetOpen ? 'top-button active' : 'top-button'}
-            aria-label="More"
-            title="More"
-            aria-expanded={sheetOpen}
-            aria-controls="app-more"
-            onClick={() => setSheetPicked((open) => !open)}
-          >
-            <Icon name="Gear" size={20} />
-            {newer ? <i className="news-dot" aria-hidden="true" /> : null}
-          </button>
+          <div className="top-signs">
+            <RefreshButton />
+            <PrivacyButton />
+            <button
+              type="button"
+              ref={moreButton}
+              className={group === 'More' || sheetOpen ? 'top-button active' : 'top-button'}
+              aria-label="More"
+              title="More"
+              aria-expanded={sheetOpen}
+              aria-controls="app-more"
+              onClick={() => setSheetPicked((open) => !open)}
+            >
+              <Icon name="Gear" size={20} />
+              {newer ? <i className="news-dot" aria-hidden="true" /> : null}
+            </button>
+          </div>
         </header>
       ) : (
         <nav className="app-side" aria-label="Main">

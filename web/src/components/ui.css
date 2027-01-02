@@ -220,6 +220,10 @@
   margin-left: var(--space-2);
 }
 /* The signs at the top: load everything again, hide the amounts, more. */
+.app .top-signs {
+  display: flex;
+  gap: var(--space-1);
+}
 .app .top-button {
   width: 44px;
   min-width: 44px;

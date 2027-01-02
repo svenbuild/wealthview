@@ -749,7 +749,7 @@
 :root[data-style='glass'] .app .range-pills button {
   border-radius: var(--radius-medium);
 }
-/* The signs at the top in one capsule. */
+/* The signs at the top in one capsule, drawn as one piece: where two would meet, a screen shows a gap. */
 :root[data-style='glass'] .app .app-top .top-button {
   color: var(--text);
 }
@@ -760,16 +760,11 @@
   gap: 0;
   padding-right: 12px;
 }
-:root[data-style='glass'] .app .app-top > .top-button {
+:root[data-style='glass'] .app .top-signs {
+  gap: 0;
+  border-radius: var(--radius-full);
   background: var(--surface-2);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--edge) calc(var(--glass-shine) * 34%), transparent);
-  border-radius: 0;
-}
-:root[data-style='glass'] .app .app-top > .app-status + .top-button {
-  border-radius: var(--radius-full) 0 0 var(--radius-full);
-}
-:root[data-style='glass'] .app .app-top > .top-button:last-child {
-  border-radius: 0 var(--radius-full) var(--radius-full) 0;
 }
 :root[data-style='glass'] input[type='checkbox'].switch {
   width: 58px;
