@@ -4,6 +4,8 @@ What is new for WealthView users. If a version has a "Security" section, update 
 
 ## Unreleased
 
+## 1.3.11 (2027-01-02)
+
 - Liquid Glass on a phone: the line along the top of the three signs no longer has two small gaps.
 
 ## 1.3.10 (2027-01-02)
