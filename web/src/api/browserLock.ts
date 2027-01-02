@@ -2,19 +2,47 @@
 // again. The server ends the login by itself; this part tells it when somebody is looking at the page, and takes the
 // numbers off the screen of a page that stayed open. The Android app has a lock of its own (update/appLock.ts).
 import { useEffect, useSyncExternalStore } from 'react';
+import { LOCK_SECONDS } from '@wealthview/shared';
 import { forgetAnswers } from './cache';
+import { notifyLogout } from './otherTabs';
 
 /** When any tab was looked at last (ms): a second tab in the background must not end the login of the one in use. */
 const SEEN_KEY = 'wealthview.seen';
+/** The picked time, for the other tabs and for a start the server does not answer. */
+const LOCK_KEY = 'wealthview.lock';
 const CHECK_MS = 1000;
+
+export function rememberedLock(): number | null {
+  try {
+    const stored = Number(localStorage.getItem(LOCK_KEY));
+    return LOCK_SECONDS.find((option) => option === stored) ?? null;
+  } catch {
+    return null;
+  }
+}
 
 let seconds: number | null = null;
 const listeners = new Set<() => void>();
 
-export function setBrowserLock(next: number | null): void {
+function follow(next: number | null): void {
   seconds = next;
   for (const listener of listeners) listener();
 }
+
+export function setBrowserLock(next: number | null): void {
+  try {
+    if (next === null) localStorage.removeItem(LOCK_KEY);
+    else localStorage.setItem(LOCK_KEY, String(next));
+  } catch {
+    // Blocked storage: the other tabs learn it when they load again.
+  }
+  follow(next);
+}
+
+/** Picked in another tab. */
+window.addEventListener('storage', (event) => {
+  if (event.key === LOCK_KEY) follow(rememberedLock());
+});
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -50,6 +78,7 @@ const keepLogin = () => void fetch('/api/auth/session', { credentials: 'same-ori
 async function lock(): Promise<void> {
   document.documentElement.hidden = true;
   forgetAnswers();
+  notifyLogout();
   const ended = fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'content-type': 'application/json' }, body: '{}' });
   // A server that cannot be reached ends the login by itself.
   await Promise.race([ended.catch(() => {}), new Promise((resolve) => setTimeout(resolve, 2000))]);

@@ -78,8 +78,13 @@ const usesPasskey = deviceSwitch('wealthview.passkey');
 
 /** The page that was open when the browser was locked (`next`), if it is one of ours; else the start page. */
 export function pageAfter(next: string | null): string {
-  const url = next?.startsWith('/') ? URL.parse(next, window.location.origin) : null;
-  return url?.origin === window.location.origin && !/^\/(login|setup|api)\b/i.test(url.pathname) ? url.pathname + url.search : '/';
+  if (!next?.startsWith('/')) return '/';
+  try {
+    const { origin, pathname, search } = new URL(next, window.location.origin);
+    return origin === window.location.origin && !/^\/(\/|(login|setup|api)\b)/i.test(pathname) ? pathname + search : '/';
+  } catch {
+    return '/';
+  }
 }
 
 export default function LoginPage() {

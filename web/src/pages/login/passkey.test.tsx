@@ -66,6 +66,8 @@ describe('the page after the login', () => {
     [null, '/'],
     ['//evil.example.com/x', '/'],
     ['/\\evil.example.com', '/'],
+    ['/.//evil.example.com', '/'],
+    ['//', '/'],
     ['https://evil.example.com', '/'],
     ['javascript:alert(1)', '/'],
     ['/login?next=/login', '/'],

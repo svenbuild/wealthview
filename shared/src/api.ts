@@ -1201,7 +1201,7 @@ export const API_ROUTES = {
   setLock: { method: 'PUT', path: '/api/auth/lock', public: false, body: 'json' },
   startPasskey: { method: 'POST', path: '/api/auth/passkeys/start', public: false, body: 'json' },
   addPasskey: { method: 'POST', path: '/api/auth/passkeys', public: false, body: 'json' },
-  deletePasskey: { method: 'DELETE', path: '/api/auth/passkeys/:passkeyId', public: false, body: 'json' },
+  deletePasskey: { method: 'DELETE', path: '/api/auth/passkeys', public: false, body: 'json' },
 
   overview: { method: 'GET', path: '/api/overview', public: false, body: 'json' },
   assets: { method: 'GET', path: '/api/assets', public: false, body: 'json' },
@@ -1359,7 +1359,8 @@ export interface ApiTypes {
   setLock: Endpoint<NoParams, NoParams, LockRequest, OkResponse>;
   startPasskey: Endpoint<NoParams, NoParams, LoginRequest, PasskeyStartResponse>;
   addPasskey: Endpoint<NoParams, NoParams, AddPasskeyRequest, OkResponse>;
-  deletePasskey: Endpoint<{ passkeyId: string }, NoParams, EmptyBody, OkResponse>;
+  /** The id in the body: some devices make ones too long for an address. */
+  deletePasskey: Endpoint<NoParams, NoParams, { id: string }, OkResponse>;
   overview: Endpoint<NoParams, RangeQuery, undefined, OverviewResponse>;
   assets: Endpoint<NoParams, RangeQuery, undefined, AssetsResponse>;
   assetDetail: Endpoint<{ assetId: string }, RangeQuery, undefined, AssetDetailResponse>;

@@ -1,6 +1,6 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { awayHeader, setBrowserLock, useLockWhenAway } from './browserLock';
+import { awayHeader, rememberedLock, setBrowserLock, useLockWhenAway } from './browserLock';
 
 let focused = true;
 let asked: string[] = [];
@@ -104,5 +104,24 @@ describe('browser lock', () => {
     vi.setSystemTime(Date.now() + 3_600_000);
     await wait(1_000);
     expect(replace).toHaveBeenCalledOnce();
+  });
+
+  it('follows a time picked in another tab, and tells the others when it locks', async () => {
+    render(<Page />);
+    localStorage.setItem('wealthview.lock', '30');
+    act(() => void window.dispatchEvent(new StorageEvent('storage', { key: 'wealthview.lock', newValue: '30' })));
+    const told = vi.spyOn(Storage.prototype, 'setItem');
+    look(false);
+    await wait(31_000);
+    expect(replace).toHaveBeenCalledOnce();
+    expect(told).toHaveBeenCalledWith('wealthview.logout', '1');
+  });
+
+  it('is remembered for a start the server does not answer', () => {
+    expect(rememberedLock()).toBeNull();
+    setBrowserLock(300);
+    expect(rememberedLock()).toBe(300);
+    localStorage.setItem('wealthview.lock', '7');
+    expect(rememberedLock()).toBeNull();
   });
 });

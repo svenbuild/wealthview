@@ -1,6 +1,7 @@
 package app.wealthview.lock
 
 import android.content.Context
+import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
 import android.view.View
@@ -22,6 +23,7 @@ import app.wealthview.widget.WidgetStore
 
 private val state = LockState()
 private const val SECONDS = "seconds"
+private const val LOGIN = "/login"
 /** The same as the lock of the phone itself: fingerprint, face, or its PIN. */
 private const val WAYS = BIOMETRIC_WEAK or DEVICE_CREDENTIAL
 
@@ -77,11 +79,21 @@ class AppLock(private val activity: MainActivity) {
     fun onStop() = state.left(SystemClock.elapsedRealtime())
 
     /** A page is on the screen of the web view. */
-    fun onPage() {
-        if (!signingOut) return
-        signingOut = false
-        state.open()
-        draw()
+    fun onPage(page: Uri) {
+        // A page that was still loading comes first: the old numbers. Also uncovered: "No connection", a page of the app.
+        val ours = "${page.scheme}://${page.authority}" == activity.bridge.serverUrl
+        if (!signingOut || (ours && page.path != LOGIN)) return
+        // An answer to the page before may have brought the login back.
+        forgetLogin {
+            signingOut = false
+            state.open()
+            draw()
+        }
+    }
+
+    private fun forgetLogin(then: () -> Unit) = CookieManager.getInstance().removeAllCookies {
+        CookieManager.getInstance().flush()
+        then()
     }
 
     /** Changes the lock, once the phone confirmed who is there. */
@@ -126,12 +138,17 @@ class AppLock(private val activity: MainActivity) {
     private fun signOut() {
         if (signingOut) return
         signingOut = true
-        CookieManager.getInstance().removeAllCookies {
-            CookieManager.getInstance().flush()
+        // Without a screen lock nobody could open or change it: off, until it is picked again.
+        if (!possible) {
+            saved.edit().remove(SECONDS).apply()
+            hideFromRecents()
+        }
+        activity.bridge.webView.stopLoading()
+        forgetLogin {
             WidgetStore(activity).forget()
             PlanNotifications.clear(activity)
             NetWorthWidget.draw(activity)
-            activity.bridge.webView.loadUrl("${activity.bridge.serverUrl}/login")
+            activity.bridge.webView.loadUrl(activity.bridge.serverUrl + LOGIN)
         }
     }
 

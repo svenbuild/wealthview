@@ -357,7 +357,7 @@ Shows what the Plan page has to say (salary, a question, a tight month) as phone
 
 Off until it is picked in Settings, Security. `lock/AppLock.kt` lays a page over the web view and asks Android (`androidx.biometric`) for the fingerprint, the face or the phone's PIN: at every start of the app, and when it comes back after the picked time (0 s to 1 h). When to ask is decided in `LockState.kt`, without Android and unit tested. The web view stays loaded below (invisible, no touch and no screen reader gets through), so the open page is there again. Changing or switching off the lock asks as well. The time is kept on the phone, never on the server.
 
-- The way out without a screen lock on the phone: *Log in with your password* throws the login away (cookies, widget numbers, messages) before the page opens.
+- The way out without a screen lock on the phone: *Log in with your password* throws the login away (cookies, widget numbers, messages) before the page opens, and switches the lock off if the phone cannot ask anymore.
 - While it is on, Android keeps no picture of the app for the list of open apps (before Android 13 this also forbids screenshots).
 - The widget and the messages keep working. The eye icon hides their amounts.
 - Passkeys do not work in the app: its web view has none.

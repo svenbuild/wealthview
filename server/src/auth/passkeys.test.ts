@@ -23,10 +23,10 @@ async function server() {
   const config = { ...loadConfig({ WV_DATA_DIR: TEST_DATA_DIR }), now: () => new Date(clock.now), webDir: '/none' };
   const test = await createTestServer({ config });
   await setPassword(test.db, PASSWORD, { demo: false });
-  const call = (name: keyof typeof API_ROUTES, body: unknown, headers: Record<string, string> = {}, path = '') =>
+  const call = (name: keyof typeof API_ROUTES, body: unknown, headers: Record<string, string> = {}) =>
     test.app.inject({
       method: API_ROUTES[name].method,
-      url: API_ROUTES[name].path.replace(/\/:\w+$/, '') + path,
+      url: API_ROUTES[name].path,
       headers: { host: HOST, 'user-agent': CHROME, 'content-type': 'application/json', ...headers },
       payload: API_ROUTES[name].method === 'GET' ? undefined : JSON.stringify(body ?? {}),
     });
@@ -142,7 +142,7 @@ describe('passkeys', () => {
     const test = await withPasskey();
     const { call, device, challenge, db } = test;
     expect((await call('health', null, { host: 'other.example.com' })).json()).toMatchObject({ passkeys: false });
-    expect((await call('deletePasskey', {}, test.session, `/${b64(device.id)}`)).statusCode).toBe(200);
+    expect((await call('deletePasskey', { id: b64(device.id) }, test.session)).statusCode).toBe(200);
     expect((await call('passkeyLogin', device.logIn(await challenge()))).statusCode).toBe(401);
 
     const again = await withPasskey();
@@ -153,7 +153,7 @@ describe('passkeys', () => {
 
   it('changes nothing in the demo', async () => {
     const { inject } = await createTestServer();
-    for (const [method, url, payload] of [['POST', '/api/auth/passkeys/start', { password: 'demo' }], ['PUT', '/api/auth/lock', { seconds: 60 }], ['DELETE', '/api/auth/passkeys/x', {}]] as const)
+    for (const [method, url, payload] of [['POST', '/api/auth/passkeys/start', { password: 'demo' }], ['PUT', '/api/auth/lock', { seconds: 60 }], ['DELETE', '/api/auth/passkeys', { id: 'x' }]] as const)
       expect((await inject({ method, url, payload })).json()).toMatchObject({ error: 'demo' });
   });
 
@@ -213,7 +213,6 @@ describe('browser lock', () => {
     const session = await test.signIn();
     await test.call('setLock', { seconds: 60 }, session);
     await test.call('setLock', { seconds: null }, session);
-    await ask(test, session);
     const id = session.cookie.split('=')[1]!;
     expect(findSession(test.db, hashSessionId(id))!.expiresAt).toBe(new Date(test.clock.now + SESSION_MS).toISOString());
   });

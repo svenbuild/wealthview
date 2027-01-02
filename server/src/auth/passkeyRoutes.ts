@@ -4,12 +4,12 @@ import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import type { Config } from '../config';
 import type { Db } from '../db/db';
 import { deletePasskey, findPasskey, insertPasskey, listPasskeys, usedPasskey } from '../db/repo/passkeys';
-import { findSession } from '../db/repo/sessions';
+import { extendSession, findSession } from '../db/repo/sessions';
 import { getSetting } from '../db/repo/settings';
 import { defineRoute } from '../api/define';
 import { PASSWORD_HASH_SETTING } from './cliPassword';
 import type { LoginChecks } from './index';
-import { isLockSeconds, lockSeconds, setLock } from './lock';
+import { isLockSeconds, lockSeconds, sessionLength, setLock } from './lock';
 import { findSessionCookie, hashSessionId } from './sessions';
 import { ALGORITHMS, browserName, CHALLENGE_MS, challengeOf, counterOf, PasskeyChallenges, readPublicKey, signatureFits } from './webauthn';
 
@@ -55,6 +55,9 @@ export const passkeyRoutes: FastifyPluginAsync<PasskeyRouteOptions> = async (app
     const seconds = request.body?.seconds;
     if (seconds !== null && !isLockSeconds(seconds)) return refuse(reply, 400, 'bad_request', 'Pick one of the offered times');
     setLock(db, seconds, config.now());
+    // A longer time counts for this browser at once, also when it is closed right now.
+    const cookie = findSessionCookie(db, request);
+    if (cookie) extendSession(db, hashSessionId(cookie.id), new Date(config.now().getTime() + sessionLength(db, request.headers['user-agent'])).toISOString());
     return { ok: true };
   });
 
@@ -106,7 +109,8 @@ export const passkeyRoutes: FastifyPluginAsync<PasskeyRouteOptions> = async (app
 
   defineRoute(app, 'deletePasskey', async (request, reply) => {
     if (config.demo) return demoRefusal(reply);
-    if (!deletePasskey(db, request.params.passkeyId)) return refuse(reply, 404, 'not_found', 'This passkey is already gone.');
+    const id = request.body?.id;
+    if (typeof id !== 'string' || !deletePasskey(db, id)) return refuse(reply, 404, 'not_found', 'This passkey is already gone.');
     request.log.info('passkey removed');
     return { ok: true };
   });

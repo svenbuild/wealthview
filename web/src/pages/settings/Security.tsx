@@ -136,7 +136,7 @@ function PasskeyRow({ passkey, onRemoved }: { passkey: Passkey; onRemoved(): voi
   const [sure, setSure] = useState(false);
   const remove = () =>
     void action.run(async () => {
-      await apiRequest('deletePasskey', { params: { passkeyId: passkey.id }, body: {} });
+      await apiRequest('deletePasskey', { body: { id: passkey.id } });
       onRemoved();
       return null;
     });

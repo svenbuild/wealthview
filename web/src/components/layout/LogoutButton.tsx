@@ -1,7 +1,7 @@
 // Ends the session (POST /api/auth/logout) and returns to the login page.
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { notifyLogout } from '../../api/boot';
+import { notifyLogout } from '../../api/otherTabs';
 import { ApiError, apiRequest } from '../../api/client';
 import { Icon } from './icons';
 

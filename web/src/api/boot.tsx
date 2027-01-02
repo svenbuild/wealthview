@@ -5,26 +5,16 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { useNavigate } from 'react-router';
 import { DEFAULT_MODE, type BootResponse } from '@wealthview/shared';
 import { Loading } from '../components/layout/Loading';
+import { rememberedLock } from './browserLock';
 import { forgetAnswers } from './cache';
 import { ApiError, apiRequest } from './client';
 import { rememberMode } from './displayQuery';
+import { LOGOUT_KEY } from './otherTabs';
 
 /** The app works without the answer: CHF, no demo badge, the bundled logos. Each page reports its own failed request. */
 const WITHOUT_ANSWER: BootResponse = { demo: false, displayMode: DEFAULT_MODE, logos: {}, views: { groups: [], priceSources: {}, saved: [] }, newer: null, demoLook: false, lockSeconds: null };
 
 const BootContext = createContext<BootResponse>(WITHOUT_ANSWER);
-
-const LOGOUT_KEY = 'wealthview.logout';
-
-/** Tell other open tabs about an explicit logout. A rejected login in another tab must not close this one. */
-export function notifyLogout(): void {
-  try {
-    localStorage.setItem(LOGOUT_KEY, '1');
-    localStorage.removeItem(LOGOUT_KEY);
-  } catch {
-    // Storage blocked: the server session has still ended.
-  }
-}
 
 let early: Promise<BootResponse> | null = null;
 
@@ -67,7 +57,7 @@ export function BootProvider({ onLoad, children }: { onLoad(boot: BootResponse):
     request.current
       .catch((error: unknown) => {
         if (active && error instanceof ApiError && error.status === 401) navigate.current('/login');
-        return WITHOUT_ANSWER;
+        return { ...WITHOUT_ANSWER, lockSeconds: rememberedLock() };
       })
       .then((answer) => {
         if (!active) return;

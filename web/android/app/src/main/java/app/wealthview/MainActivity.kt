@@ -55,7 +55,7 @@ class MainActivity : BridgeActivity() {
         config = if (ServerAddress.fixed(this) == null) shellConfig(this, server) else null
         super.load()
         lock = AppLock(this)
-        bridge.setWebViewClient(ServerPages(bridge) { lock?.onPage() })
+        bridge.setWebViewClient(ServerPages(bridge) { lock?.onPage(it) })
         bridge.webView.setDownloadListener(Downloads(this, bridge.serverUrl))
     }
 
