@@ -4,6 +4,13 @@ What is new for WealthView users. If a version has a "Security" section, update 
 
 ## Unreleased
 
+New under Settings, Security. Everything is off until you turn it on.
+
+- Android app: a fingerprint lock. It asks for your fingerprint, your face or the phone's PIN every time you open the app, or only after it has been closed for a while. Needs the new app.
+- Browser: log out automatically when WealthView has been closed or out of focus for a time you choose, from 30 seconds to a day.
+- Browser: passkeys. Log in with your fingerprint, face or PIN instead of your password and code. Needs https.
+- Setting a new password with `wv set-password` also removes all passkeys.
+
 ## 1.3.7 (2027-01-01)
 
 - New under Settings, Appearance: pick how WealthView looks on this device. Color: Light, Dark, Pure black, or the same as your system. Style: Classic, Material You or Liquid Glass. And one of seven accent colors. If you pick nothing, the colors stay as they are.
