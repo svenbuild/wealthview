@@ -4,6 +4,8 @@ What is new for WealthView users. If a version has a "Security" section, update 
 
 ## Unreleased
 
+## 1.3.8 (2027-01-02)
+
 New under Settings, Security. Everything is off until you turn it on.
 
 - Android app: a fingerprint lock. It asks for your fingerprint, your face or the phone's PIN every time you open the app, or only after it has been closed for a while. Needs the new app.
